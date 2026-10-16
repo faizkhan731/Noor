@@ -1,0 +1,64 @@
+<!--
+  Sign-in code email.
+
+  Uses {{ .Token }}, NOT {{ .ConfirmationURL }}. Supabase's default magic-link
+  template sends a clickable link, which is precisely what docs/05 D8 rejected:
+  magic links break inside the Gmail, Instagram and Facebook in-app browsers,
+  which is where a large share of this audience opens email. The link opens a
+  webview with its own cookie jar, the session lands there, and the user returns
+  to their browser still signed out.
+
+  A typed code has no such problem — and the UI asks for six digits, so an email
+  containing only a link leaves the user stuck with nothing to type.
+-->
+<div
+  style="
+    font-family:
+      ui-sans-serif,
+      system-ui,
+      -apple-system,
+      'Segoe UI',
+      sans-serif;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 32px 24px;
+    color: #22302b;
+  "
+>
+  <p style="font-size: 20px; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 4px">Noor</p>
+  <div
+    style="
+      height: 1px;
+      background: linear-gradient(90deg, #c9a227, #e8d9a0, #c9a227);
+      margin: 0 0 24px;
+    "
+  ></div>
+
+  <h1 style="font-size: 22px; font-weight: 600; margin: 0 0 12px">Your sign-in code</h1>
+
+  <p style="font-size: 15px; line-height: 1.6; color: #4a5a52; margin: 0 0 24px">
+    Enter this code to sign in to Noor. It expires in 10 minutes and can only be used once.
+  </p>
+
+  <p
+    style="
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-align: center;
+      background: #f2f7f4;
+      border: 1px solid #d9e6df;
+      border-radius: 12px;
+      padding: 20px;
+      margin: 0 0 24px;
+      font-variant-numeric: tabular-nums;
+    "
+  >
+    {{ .Token }}
+  </p>
+
+  <p style="font-size: 13px; line-height: 1.6; color: #6b7d74; margin: 0">
+    If you did not ask to sign in, you can safely ignore this email — nobody can access your account
+    without this code.
+  </p>
+</div>

@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Read the newest Noor sign-in code out of Mailpit, without opening the inbox.
+#
+#   otp                      # newest code for anyone
+#   otp admin                # newest code for admin@example.test
+#   otp seeker@example.test  # full address also works
+#
+# Noor is passwordless by design (docs/09-auth-flow.md: email OTP, magic links
+# deliberately rejected because they break in Gmail/Instagram in-app browsers).
+# So this does not bypass auth — it just saves you a trip to http://localhost:54324.
+#
+# Order matters: request the code in the UI FIRST, then run this. Clicking
+# "send code" again mints a new code and invalidates the previous one.
+set -euo pipefail
+
+MAILPIT="http://127.0.0.1:54324"
+who="${1:-}"
+case "$who" in
+  "")            match="" ;;
+  *@*)           match="$who" ;;
+  *)             match="${who}@example.test" ;;
+esac
+
+if ! curl -s -o /dev/null --max-time 3 "$MAILPIT/api/v1/messages"; then
+  echo "Mailpit is not answering on $MAILPIT — is the Supabase stack up? (pnpm db:start)" >&2
+  exit 1
+fi
+
+curl -s "$MAILPIT/api/v1/messages?limit=50" \
+| MATCH="$match" MAILPIT="$MAILPIT" python3 -c '
+import json, os, re, sys, urllib.request
+
+match   = os.environ["MATCH"].lower()
+mailpit = os.environ["MAILPIT"]
+msgs    = json.load(sys.stdin).get("messages", [])
+
+for m in msgs:                      # newest first
+    to = " ".join(a.get("Address", "") for a in (m.get("To") or [])).lower()
+    if match and match not in to:
+        continue
+    mid = m["ID"]
+    raw = urllib.request.urlopen(mailpit + "/api/v1/message/" + mid).read().decode()
+    msg = json.loads(raw)
+    text = msg.get("Text") or msg.get("HTML") or ""
+    code = re.search(r"\b(\d{6})\b", text)
+    if code:
+        print(code.group(1))
+        sys.stderr.write("  for " + to.strip() + "  (" + str(m.get("Created", "")) + ")\n")
+        sys.exit(0)
+
+print("no 6-digit code found" + (f" for {match}" if match else "") +
+      " — request one in the UI first", file=sys.stderr)
+sys.exit(1)
+'

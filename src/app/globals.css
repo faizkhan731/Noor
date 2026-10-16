@@ -1,0 +1,1088 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+/* next-themes writes `class="dark"` on <html>. `:where` keeps specificity at 0 so
+   utilities still win. Matches the element itself as well as its descendants. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   RAW PALETTE
+   OKLCH so perceptual lightness is uniform across the ramp: emerald-600 on ivory
+   and emerald-400 on Layl carry the same visual weight, which an HSL ramp cannot
+   guarantee. Components must NOT consume these directly — use the semantic layer.
+   ──────────────────────────────────────────────────────────────────────────── */
+@theme {
+  /* Emerald — primary. Hue 164°: jade, not corporate mint. */
+  --color-emerald-50: oklch(0.975 0.014 164);
+  --color-emerald-100: oklch(0.945 0.03 164);
+  --color-emerald-200: oklch(0.895 0.055 164);
+  --color-emerald-300: oklch(0.825 0.08 164);
+  --color-emerald-400: oklch(0.725 0.105 164);
+  --color-emerald-500: oklch(0.63 0.118 164);
+  --color-emerald-600: oklch(0.545 0.115 165);
+  --color-emerald-700: oklch(0.455 0.098 166);
+  --color-emerald-800: oklch(0.375 0.078 167);
+  --color-emerald-900: oklch(0.3 0.06 168);
+  --color-emerald-950: oklch(0.215 0.042 168);
+
+  /* Gold — accent. Punctuation, never a fill. gold-700 is the lightest that
+     reaches 4.5:1 on ivory, so it is the only one allowed for text. */
+  --color-gold-50: oklch(0.985 0.014 90);
+  --color-gold-100: oklch(0.96 0.032 89);
+  --color-gold-200: oklch(0.92 0.06 88);
+  --color-gold-300: oklch(0.87 0.085 87);
+  --color-gold-400: oklch(0.82 0.105 86);
+  --color-gold-500: oklch(0.77 0.115 85);
+  --color-gold-600: oklch(0.68 0.11 82);
+  /* L nudged 0.575 → 0.545: at 0.575 this measured 4.30:1 on ivory and missed
+     AA for the overline, which is 12px text. The shift is imperceptible. */
+  --color-gold-700: oklch(0.545 0.098 79);
+  --color-gold-800: oklch(0.47 0.078 76);
+  --color-gold-900: oklch(0.385 0.062 74);
+
+  /* Sand — warm neutrals. A cool grey would read clinical against emerald. */
+  --color-sand-50: oklch(0.99 0.004 95);
+  --color-sand-100: oklch(0.972 0.006 95);
+  --color-sand-200: oklch(0.936 0.008 95);
+  --color-sand-300: oklch(0.88 0.01 95);
+  --color-sand-400: oklch(0.76 0.012 95);
+  --color-sand-500: oklch(0.63 0.012 100);
+  --color-sand-600: oklch(0.52 0.012 110);
+  --color-sand-700: oklch(0.42 0.014 130);
+  --color-sand-800: oklch(0.32 0.016 150);
+  --color-sand-900: oklch(0.24 0.018 160);
+  --color-sand-950: oklch(0.175 0.02 163);
+
+  /* Status */
+  --color-success: oklch(0.62 0.13 155);
+  --color-warning: oklch(0.78 0.13 78);
+  --color-danger: oklch(0.58 0.17 27);
+  --color-info: oklch(0.62 0.1 232);
+
+  /* Type */
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-arabic: var(--font-amiri), 'Noto Naskh Arabic', 'Geeza Pro', serif;
+
+  /* Radius */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-2xl: 2rem;
+  --radius-3xl: 2.5rem;
+
+  /* Elevation — emerald-tinted. Black shadows on warm ivory read as dirt.
+     Each step is one composite of three layers (contact, key, ambient), so a
+     surface reads as lifted rather than as smudged. The values live in the
+     semantic layer (`--elevation-*`) because Layl needs a different tint *and*
+     a heavier alpha: an ivory-tuned shadow on emerald-950 is invisible. */
+  --shadow-xs: var(--elevation-xs);
+  --shadow-sm: var(--elevation-sm);
+  --shadow-md: var(--elevation-md);
+  --shadow-lg: var(--elevation-lg);
+  --shadow-xl: var(--elevation-xl);
+  --shadow-2xl: var(--elevation-2xl);
+  --shadow-gold: var(--elevation-gold);
+
+  /* Motion — mirrors shared/motion/variants.ts. Keep the two in sync. */
+  --ease-out-expressive: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
+  /* Drawing a line. Slower off the mark than --ease-out-expressive: ornament
+     that appears at speed reads as a glitch rather than as ink being laid down. */
+  --ease-draw: cubic-bezier(0.32, 0, 0.24, 1);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   SEMANTIC LAYER — the only tokens components are allowed to reference.
+   ──────────────────────────────────────────────────────────────────────────── */
+:root {
+  --background: var(--color-sand-50);
+  --surface: oklch(1 0 0);
+  --surface-raised: oklch(1 0 0);
+  --surface-sunken: var(--color-sand-100);
+  --foreground: var(--color-sand-900);
+  /* sand-600, not sand-500: this token labels form hints and metadata at
+     `text-xs`, which is normal-size text and so needs 4.5:1, not the 3:1 that
+     sand-500 (3.4:1 on the page, 3.2:1 on a sunken surface) delivers. axe found
+     41 failing nodes in the browse filter panel alone. */
+  --muted-foreground: var(--color-sand-600);
+  --subtle-foreground: var(--color-sand-700);
+  --border: var(--color-sand-200);
+  --border-strong: var(--color-sand-300);
+
+  --primary: var(--color-emerald-600);
+  --primary-hover: var(--color-emerald-700);
+  --primary-foreground: oklch(1 0 0);
+  --primary-subtle: var(--color-emerald-50);
+  --primary-subtle-foreground: var(--color-emerald-800);
+
+  /* Status colours as *text*.
+     The raw `--color-success` / `--color-danger` ramp is tuned for fills, badges
+     and borders, where 3:1 is the bar (WCAG 1.4.11, non-text). Used as text it
+     misses 4.5:1 — measured 3.17:1 for success and 4.29:1 for danger against the
+     surfaces they actually land on. These darker variants are for text only; the
+     raw tokens stay exactly as they are for everything else. */
+  --success-text: oklch(0.5 0.13 155);
+  --danger-text: oklch(0.52 0.17 27);
+
+  --accent: var(--color-gold-600);
+  --accent-text: var(--color-gold-700); /* AA on light; gold-500 is 2.1:1 — banned */
+  /* Gold text sitting *on* --accent-subtle, not on a page or card surface.
+     --accent-text is gold-700, which is AA on sand-50 but only 4.43:1 on
+     gold-100 — a fail that axe caught on the verified badge. Gold-800 clears it
+     with headroom. */
+  --accent-on-subtle: var(--color-gold-800);
+  --accent-subtle: var(--color-gold-100);
+
+  --ring: oklch(0.63 0.118 164 / 0.45);
+  /* Opaque, and darker than --ring: this one is the WCAG 2.4.11 focus outline,
+     which needs 3:1 against whatever it lands on. emerald-500 measured 3.05:1 on
+     the sunken panel — passing by 0.05. emerald-600 gives 4.31:1. */
+  --focus-ring: var(--color-emerald-600);
+  --overlay: oklch(0.215 0.042 168 / 0.45);
+
+  --glass-bg: oklch(1 0 0 / 0.72);
+  --glass-border: oklch(1 0 0 / 0.5);
+
+  --gradient-dawn: linear-gradient(
+    165deg,
+    oklch(0.985 0.012 95) 0%,
+    oklch(0.955 0.03 150) 45%,
+    oklch(0.93 0.045 168) 100%
+  );
+  --gradient-mihrab: radial-gradient(
+    120% 90% at 50% 0%,
+    oklch(0.94 0.05 164 / 0.55) 0%,
+    transparent 62%
+  );
+  --gradient-gold-rule: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-gold-500) 18%,
+    var(--color-gold-300) 50%,
+    var(--color-gold-500) 82%,
+    transparent
+  );
+  /* The ink band's ground: a crown of light where the arch would be, a warm
+     gold breath at the foot, deepening between. The fourth signature gradient,
+     defined once like the other three. Declared here, on :root, so it resolves
+     against whichever theme's --ink-* the root carries. */
+  --gradient-ink:
+    radial-gradient(90% 70% at 50% 0%, var(--ink-glow) 0%, transparent 70%),
+    radial-gradient(60% 50% at 50% 115%, oklch(0.68 0.11 82 / 0.12) 0%, transparent 70%),
+    linear-gradient(180deg, var(--ink) 0%, var(--ink-deep) 100%);
+
+  /* ── ORNAMENT ───────────────────────────────────────────────────────────────
+     Decoration carries its own alpha, so a pattern is a *colour* rather than an
+     `opacity` multiplier. One number to tune per theme, and no compositing
+     surprise when two decorative layers stack — which is what happens the
+     moment a page has both an edge band and a hero plane.
+
+     Deliberately NOT named `--color-*`. tests/unit/contrast.test.ts pulls every
+     `--color-…: oklch(…)` declaration in this file into its AA matrix, and
+     these are pure decoration that no text and no state-bearing border ever
+     uses. They reach Tailwind through @theme inline below, where the value is a
+     var() and so is equally invisible to that regex.
+
+     The alpha tiers map to the three-zone rule (docs/06-design-system.md):
+     `strong` and the plain `ink` are for ground nothing sits on — edge bands,
+     divider strips, muqarnas, the field around an auth card. `quiet` is for a
+     plane that carries display text. Body copy gets no pattern at all.
+     ─────────────────────────────────────────────────────────────────────── */
+  --ornament-ink: oklch(0.455 0.098 166 / 0.16); /* emerald-700 */
+  --ornament-ink-strong: oklch(0.455 0.098 166 / 0.24);
+  --ornament-ink-quiet: oklch(0.455 0.098 166 / 0.08);
+  --ornament-gold: oklch(0.68 0.11 82 / 0.3); /* gold-600 */
+  --ornament-gold-line: oklch(0.68 0.11 82 / 0.55);
+  /* The colour a muqarnas cell or a strapwork band is separated with. Defaults
+     to the page, but a component sitting on a sunken surface overrides it —
+     the seam is meant to disappear, and the wrong one reads as a halo. */
+  --ornament-seam: var(--background);
+
+  /* ── ELEVATION ──────────────────────────────────────────────────────────────
+     Contact + key + ambient, emerald-tinted. Consumed through Tailwind's
+     `shadow-xs … shadow-2xl` (mapped in @theme above), never directly. */
+  --elevation-xs: 0 1px 2px oklch(0.3 0.05 168 / 0.06);
+  --elevation-sm:
+    0 1px 2px oklch(0.3 0.05 168 / 0.05), 0 2px 6px -1px oklch(0.3 0.05 168 / 0.06),
+    0 6px 14px -6px oklch(0.3 0.05 168 / 0.06);
+  --elevation-md:
+    0 1px 2px oklch(0.3 0.05 168 / 0.05), 0 4px 10px -2px oklch(0.3 0.05 168 / 0.07),
+    0 14px 28px -10px oklch(0.3 0.05 168 / 0.12);
+  --elevation-lg:
+    0 2px 4px oklch(0.3 0.05 168 / 0.05), 0 10px 20px -6px oklch(0.3 0.05 168 / 0.08),
+    0 28px 52px -16px oklch(0.3 0.05 168 / 0.18);
+  --elevation-xl:
+    0 2px 6px oklch(0.3 0.05 168 / 0.06), 0 18px 36px -10px oklch(0.3 0.05 168 / 0.1),
+    0 44px 84px -24px oklch(0.3 0.05 168 / 0.24);
+  --elevation-2xl:
+    0 4px 10px oklch(0.3 0.05 168 / 0.06), 0 30px 60px -16px oklch(0.3 0.05 168 / 0.16),
+    0 70px 120px -40px oklch(0.3 0.05 168 / 0.3);
+  --elevation-gold: 0 10px 30px -8px oklch(0.7 0.11 82 / 0.32);
+  /* The lit top edge of a raised control — the bevel that makes a button read
+     as an object. Composed into btn-depth*, never applied on its own. */
+  --highlight-inset: inset 0 1px 0 oklch(1 0 0 / 0.2);
+
+  /* ── INK ────────────────────────────────────────────────────────────────────
+     The deep-emerald surface for dramatic bands: interior page heroes, CTA
+     bands, the footer. Consumed through the `surface-ink` utility, which remaps
+     the semantic layer inside it so every primitive (Button, Badge, Card,
+     type-overline, GoldRule) just works on it. Text is measured against the
+     *lightest* point of the gradient, `--ink-glow`, in
+     tests/unit/contrast.test.ts. */
+  --ink: oklch(0.235 0.05 168);
+  --ink-deep: oklch(0.2 0.045 168);
+  --ink-glow: oklch(0.33 0.07 166);
+  --ink-raised: oklch(0.29 0.05 167);
+  --ink-foreground: oklch(0.97 0.012 110);
+  --ink-subtle-foreground: oklch(0.88 0.022 150);
+  --ink-muted-foreground: oklch(0.8 0.03 155);
+  --ink-border: oklch(0.4 0.05 166);
+
+  /* ── TINT ───────────────────────────────────────────────────────────────────
+     A soft emerald wash for alternating sections. Lighter-touch than ink; text
+     keeps the page's own tokens and is measured against it. */
+  --tint: oklch(0.965 0.02 160);
+
+  /* ── MOTION ─────────────────────────────────────────────────────────────────
+     Mirrors `duration` in shared/motion/variants.ts. Keep the two in sync. */
+  --duration-fast: 180ms;
+  --duration-base: 320ms;
+  --duration-slow: 550ms;
+  --duration-reveal: 700ms;
+}
+
+/* Layl — deep emerald night. Never neutral grey, never pure black. */
+.dark {
+  --background: var(--color-emerald-950);
+  --surface: oklch(0.245 0.03 168);
+  --surface-raised: oklch(0.285 0.032 168);
+  --surface-sunken: oklch(0.195 0.028 168);
+  --foreground: oklch(0.955 0.01 120);
+  --muted-foreground: oklch(0.72 0.015 140);
+  --subtle-foreground: oklch(0.84 0.014 130);
+  --border: oklch(0.34 0.028 168);
+  --border-strong: oklch(0.42 0.03 168);
+
+  --primary: var(--color-emerald-400);
+  --primary-hover: var(--color-emerald-300);
+  --primary-foreground: var(--color-emerald-950);
+  --primary-subtle: oklch(0.3 0.05 167);
+  --primary-subtle-foreground: var(--color-emerald-200);
+
+  /* Inverted for Layl: on a dark page these lighten rather than darken. Danger
+     was the worse of the two at 3.45:1 — the account-deletion warning, which is
+     precisely the text that must not be hard to read. */
+  --success-text: oklch(0.7 0.13 155);
+  --danger-text: oklch(0.72 0.17 27);
+
+  --accent: var(--color-gold-400);
+  --accent-text: var(--color-gold-300);
+  /* On Layl the subtle accent is a dark gold, so this lightens rather than
+     darkens — gold-200 against oklch(0.32 …) instead of gold-800. */
+  --accent-on-subtle: var(--color-gold-200);
+  --accent-subtle: oklch(0.32 0.05 82);
+
+  --ring: oklch(0.825 0.08 164 / 0.45);
+  /* Inverted for Layl: a dark ring on a dark page is no ring at all. */
+  --focus-ring: var(--color-emerald-300);
+  --overlay: oklch(0.145 0.03 168 / 0.65);
+
+  --glass-bg: oklch(0.245 0.03 168 / 0.72);
+  --glass-border: oklch(1 0 0 / 0.08);
+
+  --gradient-dawn: linear-gradient(
+    165deg,
+    oklch(0.245 0.03 168) 0%,
+    oklch(0.26 0.045 166) 45%,
+    oklch(0.29 0.055 164) 100%
+  );
+  --gradient-mihrab: radial-gradient(
+    120% 90% at 50% 0%,
+    oklch(0.42 0.07 164 / 0.4) 0%,
+    transparent 62%
+  );
+
+  /* Layl needs a lighter hue at slightly lower alpha. A 16% emerald-700 line on
+     emerald-950 is invisible; the same alpha in emerald-300 is louder than the
+     light theme, because on a dark ground ornament gains rather than loses
+     contrast. These are tuned by eye against --background, not derived. */
+  --ornament-ink: oklch(0.825 0.08 164 / 0.14); /* emerald-300 */
+  --ornament-ink-strong: oklch(0.825 0.08 164 / 0.2);
+  --ornament-ink-quiet: oklch(0.825 0.08 164 / 0.07);
+  --ornament-gold: oklch(0.82 0.105 86 / 0.26); /* gold-400 */
+  --ornament-gold-line: oklch(0.82 0.105 86 / 0.5);
+
+  /* Layl shadows: near-black emerald at roughly three times the alpha. On a
+     dark ground a shadow separates by darkening, and needs far more of it. */
+  --elevation-xs: 0 1px 2px oklch(0.1 0.02 168 / 0.3);
+  --elevation-sm:
+    0 1px 2px oklch(0.1 0.02 168 / 0.3), 0 2px 6px -1px oklch(0.1 0.02 168 / 0.25),
+    0 6px 14px -6px oklch(0.1 0.02 168 / 0.25);
+  --elevation-md:
+    0 1px 2px oklch(0.1 0.02 168 / 0.3), 0 4px 10px -2px oklch(0.1 0.02 168 / 0.3),
+    0 14px 28px -10px oklch(0.1 0.02 168 / 0.4);
+  --elevation-lg:
+    0 2px 4px oklch(0.1 0.02 168 / 0.3), 0 10px 20px -6px oklch(0.1 0.02 168 / 0.35),
+    0 28px 52px -16px oklch(0.1 0.02 168 / 0.5);
+  --elevation-xl:
+    0 2px 6px oklch(0.1 0.02 168 / 0.35), 0 18px 36px -10px oklch(0.1 0.02 168 / 0.4),
+    0 44px 84px -24px oklch(0.1 0.02 168 / 0.55);
+  --elevation-2xl:
+    0 4px 10px oklch(0.1 0.02 168 / 0.35), 0 30px 60px -16px oklch(0.1 0.02 168 / 0.45),
+    0 70px 120px -40px oklch(0.1 0.02 168 / 0.6);
+  --elevation-gold: 0 10px 30px -8px oklch(0.82 0.105 86 / 0.22);
+  --highlight-inset: inset 0 1px 0 oklch(1 0 0 / 0.08);
+
+  /* Ink in Layl goes *deeper* than the page rather than lighter, so a dramatic
+     band still reads as a change of ground. The gold hairlines that bound an
+     ink band do the rest. */
+  --ink: oklch(0.175 0.035 168);
+  --ink-deep: oklch(0.15 0.03 168);
+  --ink-glow: oklch(0.27 0.06 166);
+  --ink-raised: oklch(0.235 0.04 167);
+  --ink-border: oklch(0.36 0.045 166);
+
+  --tint: oklch(0.26 0.04 166);
+}
+
+/* Expose the semantic layer as Tailwind utilities: bg-surface, text-muted-foreground… */
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-subtle: var(--primary-subtle);
+  --color-primary-subtle-foreground: var(--primary-subtle-foreground);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-success-text: var(--success-text);
+  --color-danger-text: var(--danger-text);
+  --color-accent-subtle: var(--accent-subtle);
+  --color-accent-on-subtle: var(--accent-on-subtle);
+  --color-ring: var(--ring);
+  --color-focus-ring: var(--focus-ring);
+  --color-overlay: var(--overlay);
+  /* text-ornament, text-ornament-gold… — an ornament's stroke reads
+     `currentColor`, so the tone is set by a text colour on its wrapper. */
+  --color-ornament: var(--ornament-ink);
+  --color-ornament-quiet: var(--ornament-ink-quiet);
+  --color-ornament-strong: var(--ornament-ink-strong);
+  --color-ornament-gold: var(--ornament-gold);
+  /* bg-tint for a single element; whole sections use the surface-* utilities. */
+  --color-tint: var(--tint);
+}
+
+@layer base {
+  *,
+  ::after,
+  ::before {
+    border-color: var(--border);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-padding-block-start: 6rem; /* clears the sticky header on anchor jumps */
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: 'cv11', 'ss01';
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Focus is never removed — only restyled. WCAG 2.4.7, and 2.4.11 for the
+     indicator's own contrast. Reads the semantic token, not a ramp step, so it
+     flips with the theme instead of being one colour that has to work on both. */
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* Numerals must align in tables and stat rows. */
+  table,
+  [data-tabular] {
+    font-variant-numeric: tabular-nums;
+  }
+
+  ::selection {
+    background: var(--color-emerald-200);
+    color: var(--color-emerald-900);
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   TYPE STYLES
+   Composite utilities, not bare size tokens. A size-only utility silently loses
+   the display face on anything that isn't an h1–h4, which is a trap we hit once
+   already. Each of these carries family, size, weight, leading and tracking, so
+   the style is correct on any element.
+   ──────────────────────────────────────────────────────────────────────────── */
+@utility type-display-xl {
+  font-family: var(--font-display);
+  font-weight: 300;
+  /* Capped at 4.5rem rather than 5rem: at 5rem the hero headline ran to three
+     lines and pushed the search field — the primary action — below the fold on
+     a 780px viewport. */
+  font-size: clamp(2.5rem, 1.5rem + 4.2vw, 4.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+@utility type-display-lg {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(2.25rem, 1.5rem + 3.2vw, 3.75rem);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+/* The section heading. Sits between display-lg and h1: a section title is the
+   largest thing in its band and has to carry it — type-h2 (max 2rem) read as
+   timid against full-width sections at 1440px. Weight 400, not 300: below
+   ~3rem the hairline weight starts to look faint rather than refined. */
+@utility type-section {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2rem, 1.35rem + 2.2vw, 3rem);
+  line-height: 1.08;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+/* The lede under a section or page title. Size, leading and measure in one
+   utility; colour is left to the caller (text-subtle-foreground usually). */
+@utility type-lede {
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
+  line-height: 1.7;
+  max-width: 42rem;
+  text-wrap: pretty;
+}
+
+@utility type-h1 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.875rem, 1.4rem + 2vw, 2.75rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+@utility type-h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 1.25rem + 1.1vw, 2rem);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+@utility type-h3 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 1.25rem;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+/* The gold eyebrow above section titles. Extracted because it appeared in three
+   places — see docs/07 reuse rule 1. */
+@utility type-overline {
+  /* The family is explicit: on an h2 (footer column titles) the base heading
+     rule would otherwise set it in Fraunces, which spaced capitals don't suit. */
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+
+@utility type-arabic {
+  font-family: var(--font-arabic);
+  font-weight: 400;
+  line-height: 2.1;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   ARCHES
+   The signature shape. These are SVG masks, not border-radius: an elliptical
+   corner radius can only ever produce a smooth dome, and the apex of a real
+   Islamic arch is a *corner* where two curves meet at different tangents. The
+   masks scale to any box (preserveAspectRatio="none"), so one definition serves
+   a 40px avatar frame and a 600px hero panel.
+
+   Note: a mask clips box-shadow and border along with everything else, so
+   arch-shaped surfaces rely on fill and the <Arch bordered> SVG outline rather
+   than on CSS borders.
+   ──────────────────────────────────────────────────────────────────────────── */
+@utility arch-pointed {
+  --arch-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140' preserveAspectRatio='none'%3E%3Cpath d='M0,140 L0,55 Q0,10 50,0 Q100,10 100,55 L100,140 Z' fill='black'/%3E%3C/svg%3E");
+  -webkit-mask-image: var(--arch-mask);
+  mask-image: var(--arch-mask);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+@utility arch-ogee {
+  --arch-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140' preserveAspectRatio='none'%3E%3Cpath d='M0,140 L0,70 C0,30 32,26 50,0 C68,26 100,30 100,70 L100,140 Z' fill='black'/%3E%3C/svg%3E");
+  -webkit-mask-image: var(--arch-mask);
+  mask-image: var(--arch-mask);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+@utility arch-horseshoe {
+  --arch-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140' preserveAspectRatio='none'%3E%3Cpath d='M20,140 L20,64 C-2,6 102,6 80,64 L80,140 Z' fill='black'/%3E%3C/svg%3E");
+  -webkit-mask-image: var(--arch-mask);
+  mask-image: var(--arch-mask);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   GOLD FRAMES
+
+   `edge-gold` recolours the border rather than drawing a second ring with
+   box-shadow. That is deliberate: almost every surface that wants a gold edge
+   already carries `shadow-sm` or `shadow-lg`, and two box-shadow utilities on
+   one element do not compose — whichever declaration comes later in the sheet
+   wins and the other silently disappears. A border-color has no such conflict.
+
+   It does mean a gold edge needs a `border` to recolour, and that an
+   arch-masked surface cannot use it at all, because the mask clips the border
+   along with everything else. Those use <Arch bordered>, which strokes the
+   silhouette as a real path.
+
+   shadow-gold-lift is one composite declaration for the same reason: it is the
+   hover state's whole box-shadow, not a fragment to be combined with another.
+   ──────────────────────────────────────────────────────────────────────────── */
+@utility edge-gold {
+  border-color: var(--ornament-gold-line);
+}
+
+@utility shadow-gold-lift {
+  box-shadow:
+    0 0 0 1px var(--ornament-gold-line),
+    var(--shadow-lg),
+    var(--shadow-gold);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   SURFACES
+   A surface utility remaps the semantic layer *inside* the element, so every
+   primitive placed on it — Button, Badge, Card, type-overline, GoldRule, the
+   focus ring — takes the right colours with no per-call-site variant. Each
+   pairing below is measured in tests/unit/contrast.test.ts.
+   ──────────────────────────────────────────────────────────────────────────── */
+@utility surface-ink {
+  --background: var(--ink);
+  --surface: var(--ink-raised);
+  --surface-raised: var(--ink-raised);
+  --surface-sunken: var(--ink-deep);
+  --foreground: var(--ink-foreground);
+  --subtle-foreground: var(--ink-subtle-foreground);
+  --muted-foreground: var(--ink-muted-foreground);
+  --border: var(--ink-border);
+  --border-strong: oklch(0.48 0.05 166);
+  /* Primary inverts to the Layl form: a light emerald with dark ink. */
+  --primary: var(--color-emerald-400);
+  --primary-hover: var(--color-emerald-300);
+  --primary-foreground: var(--color-emerald-950);
+  --primary-subtle: oklch(0.32 0.055 167);
+  --primary-subtle-foreground: var(--color-emerald-200);
+  --accent: var(--color-gold-400);
+  --accent-text: var(--color-gold-300);
+  --accent-subtle: oklch(0.32 0.05 82);
+  --accent-on-subtle: var(--color-gold-200);
+  --success-text: oklch(0.7 0.13 155);
+  /* Lighter than Layl's 0.72: on the ink glow that measured 4.42:1. */
+  --danger-text: oklch(0.76 0.15 27);
+  /* A dark ring on a dark band is no ring at all. */
+  --focus-ring: var(--color-emerald-300);
+  --ornament-ink: oklch(0.825 0.08 164 / 0.14);
+  --ornament-ink-strong: oklch(0.825 0.08 164 / 0.2);
+  --ornament-ink-quiet: oklch(0.825 0.08 164 / 0.07);
+  --ornament-gold: oklch(0.82 0.105 86 / 0.26);
+  --ornament-gold-line: oklch(0.82 0.105 86 / 0.5);
+  --ornament-seam: var(--ink);
+  --glass-bg: oklch(0.29 0.05 167 / 0.6);
+  --glass-border: oklch(1 0 0 / 0.1);
+  --highlight-inset: inset 0 1px 0 oklch(1 0 0 / 0.1);
+  background-color: var(--ink);
+  background-image: var(--gradient-ink);
+  color: var(--foreground);
+}
+
+@utility surface-tint {
+  --ornament-seam: var(--tint);
+  background-color: var(--tint);
+}
+
+/* Film grain over a deep surface — the difference between a flat fill and a
+   printed one. Painted *behind* the element's content (z-index -1 inside an
+   isolated stacking context), so it never sits over text and cannot move a
+   measured contrast ratio. Needs a positioned element. */
+@utility grain {
+  isolation: isolate;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 160px 160px;
+    opacity: 0.09;
+    mix-blend-mode: soft-light;
+  }
+
+  @media print {
+    &::before {
+      display: none;
+    }
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   MOTION — CSS half
+   Hover, press and entrance are CSS so that server components stay server
+   components: none of these needs a client boundary. The JS half (Reveal,
+   Stagger, CountUp, SweepRule, DrawnPaths, Parallax) is in shared/motion/, and
+   variants.ts documents both. Every rule here has a reduced-motion branch, and
+   the global brake at the bottom of this file is the belt to those braces.
+
+   Hover lift moves `translate`, not `transform`, on purpose: the entrance
+   keyframes animate `transform` with `fill-mode: both`, and an animation's
+   filled value beats any normal declaration — a card that both enters and
+   lifts would otherwise never lift.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+/* Card hover: rise 4px, shadow steps to lg. Hover-capable pointers only, so a
+   tap on a phone does not leave a card stuck in the air. */
+@utility lift {
+  transition-property: translate, box-shadow, border-color;
+  transition-duration: var(--duration-base);
+  transition-timing-function: var(--ease-out-expressive);
+
+  @media (hover: hover) {
+    &:hover {
+      translate: 0 -4px;
+      box-shadow: var(--shadow-lg);
+    }
+  }
+
+  &:focus-within {
+    box-shadow: var(--shadow-lg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:hover {
+      translate: none;
+    }
+  }
+}
+
+/* The featured variant: the same rise, plus the gold edge and gold glow.
+   shadow-gold-lift is already one composite declaration, and edge-gold is a
+   border-colour, so neither collides with the other. */
+@utility lift-gold {
+  transition-property: translate, box-shadow, border-color;
+  transition-duration: var(--duration-base);
+  transition-timing-function: var(--ease-out-expressive);
+
+  @media (hover: hover) {
+    &:hover {
+      translate: 0 -4px;
+      border-color: var(--ornament-gold-line);
+      box-shadow:
+        0 0 0 1px var(--ornament-gold-line),
+        var(--shadow-lg),
+        var(--shadow-gold);
+    }
+  }
+
+  &:focus-within {
+    border-color: var(--ornament-gold-line);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:hover {
+      translate: none;
+    }
+  }
+}
+
+/* Press feedback for anything clickable that is not a <Button> (which has its
+   own). `scale`, not `transform`, for the same reason as lift. */
+@utility press {
+  transition-property: scale;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-out-expressive);
+
+  &:active {
+    scale: 0.98;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:active {
+      scale: none;
+    }
+  }
+}
+
+/* A gold hairline that grows from the centre of a nav or footer link. Centre,
+   not start, so it is identical under RTL with no physical property involved.
+   `aria-current="page"` holds it open. The text colour still changes on hover,
+   so the underline is never the only signal. */
+@utility link-underline {
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-repeat: no-repeat;
+  background-position: 50% 100%;
+  background-size: 0% 1px;
+  transition:
+    background-size var(--duration-base) var(--ease-out-expressive),
+    color var(--duration-fast) ease;
+
+  &:hover,
+  &:focus-visible,
+  &[aria-current='page'] {
+    background-size: 100% 1px;
+  }
+}
+
+/* Raised-control depth for filled buttons: a lit top edge plus a soft drop.
+   One composite box-shadow per state — never stack a shadow-* utility on top. */
+@utility btn-depth {
+  box-shadow: var(--highlight-inset), var(--shadow-sm);
+
+  &:hover {
+    box-shadow: var(--highlight-inset), var(--shadow-md);
+  }
+}
+
+@utility btn-depth-gold {
+  box-shadow: var(--highlight-inset), var(--shadow-gold);
+
+  &:hover {
+    box-shadow: var(--highlight-inset), var(--shadow-md), var(--shadow-gold);
+  }
+}
+
+/* A highlight that sweeps across a filled button on hover. Painted under the
+   label (z-index -1 in an isolated context), so the text is never overlaid. */
+@utility sheen {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: linear-gradient(
+      105deg,
+      transparent 30%,
+      oklch(1 0 0 / 0.16) 50%,
+      transparent 70%
+    );
+    transform: translateX(-110%);
+    transition: transform 700ms var(--ease-out-expressive);
+  }
+
+  @media (hover: hover) {
+    &:hover::after {
+      transform: translateX(110%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      display: none;
+    }
+  }
+}
+
+/* Entrance on load. `enter-fade-up` for anything that is not the LCP element;
+   `enter-rise` (transform only) for the headline, because an element at
+   opacity 0 is not painted and would defer Largest Contentful Paint.
+   Sequence siblings with `style={{ '--enter-step': n }}` (80ms per step) or the
+   <Enter> component, which sets it for you. */
+@utility enter-fade-up {
+  @media (prefers-reduced-motion: reduce) {
+    /* No fade and no delay: the global brake shortens the animation but keeps
+       the step delay, which would hold content at opacity 0 and then pop it. */
+    animation: none !important;
+  }
+  animation: noor-enter-fade-up var(--duration-reveal) var(--ease-out-expressive) both;
+  animation-delay: calc(var(--enter-step, 0) * 80ms + var(--enter-delay, 0ms));
+}
+
+@utility enter-rise {
+  @media (prefers-reduced-motion: reduce) {
+    /* No fade and no delay: the global brake shortens the animation but keeps
+       the step delay, which would hold content at opacity 0 and then pop it. */
+    animation: none !important;
+  }
+  animation: noor-enter-rise var(--duration-reveal) var(--ease-out-expressive) both;
+  animation-delay: calc(var(--enter-step, 0) * 80ms + var(--enter-delay, 0ms));
+}
+
+/* Scroll reveal with no JavaScript: a scroll-driven animation where the
+   browser supports one, and plain visible content where it does not. Unlike
+   <Reveal>, nothing is ever hidden waiting for hydration, so it is safe in a
+   server component and in a Suspense boundary. Already-visible content is past
+   its entry range on load, so nothing above the fold ever flashes.
+
+   The range is a length, not a percentage: it completes once the element's top
+   is 160px into the viewport, whatever its height. `entry 80%` would hold a
+   tall block half-faded until most of it had scrolled in.
+
+   Unlike <Reveal> this is not "once": scrolled back above it, the element is
+   before its range again. Harmless for a reader, but a full-page screenshot
+   taken at scroll 0 shows everything below the fold as blank — capture with
+   `reducedMotion: 'reduce'`, which turns the animation off. */
+@utility reveal-on-scroll {
+  @supports (animation-timeline: view()) {
+    animation: noor-enter-fade-up linear both;
+    animation-timeline: view();
+    animation-range: entry 0px entry 160px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+
+  @media print {
+    animation: none;
+  }
+}
+
+@layer utilities {
+  .glass {
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(20px) saturate(1.4);
+    backdrop-filter: blur(20px) saturate(1.4);
+    border-color: var(--glass-border);
+  }
+
+  .bg-dawn {
+    background-image: var(--gradient-dawn);
+  }
+  .bg-mihrab {
+    background-image: var(--gradient-mihrab);
+  }
+
+  /* Terminates at gold-700, not gold-600: at display sizes the threshold is 3:1
+     and gold-600 on the dawn gradient measured ~2.9:1 — the last two letters of
+     a headline were failing. */
+  .text-gradient-emerald {
+    background: linear-gradient(
+      135deg,
+      var(--color-emerald-700),
+      var(--color-emerald-600) 55%,
+      var(--color-gold-700)
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Gold display text — on ink and Layl only. Every stop is at or lighter than
+     gold-400, measured against --ink-glow; on ivory it would fail outright. */
+  .text-gradient-gold {
+    background: linear-gradient(
+      135deg,
+      var(--color-gold-200),
+      var(--color-gold-300) 50%,
+      var(--color-gold-400)
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .prose-measure {
+    max-width: 65ch;
+  }
+}
+
+/* Skeleton sheen. A slow travelling highlight rather than a pulse — calmer, and
+   it reads as "loading" instead of "broken". */
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* Ambient drift for a decorative plane. Transform only, so it composites on the
+   GPU and never triggers layout. An ambient loop belongs in CSS rather than in
+   JS precisely because the reduced-motion brake below neutralises it for free —
+   only the scroll-linked effects need a JS guard. */
+@keyframes ornament-drift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-2.5%, -1.5%, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* A rule opening from its centre. transformOrigin is set at the call site. */
+@keyframes gold-rule-sweep {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Content arriving: rise + fade. Exit is a fade only (docs/06 §1.5). */
+@keyframes noor-enter-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Above the fold: transform only, so the element is painted at first frame. */
+@keyframes noor-enter-rise {
+  from {
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* A sheet or popover opening: a short drop with a fade. */
+@keyframes noor-sheet-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Users who ask for less motion get none of the decorative kind. The motion
+   primitives also check this in JS; this is the belt to that pair of braces. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Reduced transparency: glass becomes solid so text stays legible. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  /* Someone who asked for less transparency asked for fewer things showing
+     through other things. Ornament drops to the quiet tier rather than
+     disappearing — the structure it gives the page is not a transparency
+     effect, only its weight is. */
+  :root,
+  .dark {
+    --ornament-ink: var(--ornament-ink-quiet);
+    --ornament-ink-strong: var(--ornament-ink-quiet);
+  }
+}
+
+@media print {
+  [data-decorative] {
+    display: none !important;
+  }
+
+  /* ── Printing a document (the scholar résumé) ─────────────────────────────
+     Site chrome is navigation, and navigation on paper is noise. The header and
+     footer are hidden here rather than by rendering a shell-less route, so the
+     résumé keeps its way back to the profile on screen.
+     ──────────────────────────────────────────────────────────────────────── */
+  @page {
+    size: A4;
+    margin: 16mm;
+  }
+
+  body > header,
+  body > footer,
+  a[href^='#main'] {
+    display: none !important;
+  }
+
+  /* Print in ink on white whatever the reader's theme is. Layl on paper is a
+     full-bleed dark rectangle and an empty cartridge. */
+  :root,
+  :root.dark {
+    --background: oklch(1 0 0);
+    --surface: oklch(1 0 0);
+    --surface-raised: oklch(1 0 0);
+    --surface-sunken: oklch(1 0 0);
+    --foreground: oklch(0.18 0 0);
+    --subtle-foreground: oklch(0.3 0 0);
+    --muted-foreground: oklch(0.45 0 0);
+    --border: oklch(0.82 0 0);
+  }
+
+  /* Keep a URL readable when the ink is gone. */
+  a {
+    text-decoration: none;
+  }
+}
