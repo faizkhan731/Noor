@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Suspense } from 'react';
 import {
   ArrowRight,
   BadgeCheck,
@@ -16,6 +17,7 @@ import {
 import { EnquiryForm } from '@/features/booking/components/enquiry-form';
 import { ReportControl } from '@/features/moderation/components/report-control';
 import { MonogramAvatar } from '@/features/scholars/components/monogram-avatar';
+import { ProfileSave, ProfileSaveFallback } from '@/features/scholars/components/profile-save';
 import {
   AboutSection,
   AtAGlance,
@@ -317,13 +319,22 @@ export default async function ScholarProfilePage(props: PageProps<'/scholars/[sl
             )}
           </Enter>
 
-          <Enter step={5} className="mt-3 flex flex-col gap-3 sm:flex-row">
+          <Enter
+            step={5}
+            className="mt-3 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center"
+          >
             <Button asChild size="lg" shape="pill" variant="gold">
               <a href="#enquire">
                 <MessageSquare aria-hidden="true" />
                 Send an enquiry
               </a>
             </Button>
+            {/* The one per-visitor thing in the hero, so the one boundary in it.
+                Everything around it stays in the cached shell; the fallback holds
+                the button's exact box so the row does not reflow (UF-1). */}
+            <Suspense fallback={<ProfileSaveFallback />}>
+              <ProfileSave scholarId={scholar.id} scholarName={scholar.fullName} />
+            </Suspense>
             <Button asChild size="lg" shape="pill" variant="outline">
               <Link href={`/scholars/${scholar.slug}/resume`}>
                 <FileText aria-hidden="true" />

@@ -10,7 +10,7 @@ import { Button } from '@/shared/ui/button';
 import { Label, Select, Textarea } from '@/shared/ui/field';
 
 import { reportSubject } from '../actions';
-import type { ReportSubjectType } from '../schemas';
+import { REPORT_SUBJECT_NOUNS, type ReportSubjectType } from '../report-subjects';
 
 /**
  * "Report this" — PRD TS-5.
@@ -143,6 +143,8 @@ export function ReportControl({
 
   const reasonId = useId();
   const detailsId = useId();
+  /** Completes the visible "Report" — see `reportButtonName()` in ../schemas. */
+  const nameSuffix = ` this ${REPORT_SUBJECT_NOUNS[subjectType]}`;
 
   const stashAndSignIn = () => {
     try {
@@ -207,7 +209,14 @@ export function ReportControl({
     return (
       <Button variant={variant} size="sm" className={className} onClick={() => setOpen(true)}>
         <Flag aria-hidden="true" />
-        Report
+        {/* "Report this enquiry", not "Report": a page can carry several of
+            these (the booking page has one for the enquiry and one per
+            message), and a name that does not say what it reports is a name a
+            screen reader cannot tell apart. The visible word stays short; the
+            rest is real text in a `sr-only` span, never an `aria-label` on a
+            wrapper (AGENTS.md). Derived from `subjectType`, so no call site has
+            to remember it. */}
+        Report<span className="sr-only">{nameSuffix}</span>
       </Button>
     );
   }

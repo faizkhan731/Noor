@@ -1,6 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
-import type { User } from '@supabase/supabase-js';
+import type { SupabaseClient, User } from '@supabase/supabase-js';
 
 import type { Database } from '@/types/database';
 
@@ -17,6 +17,12 @@ import type { Database } from '@/types/database';
 export async function updateSession(request: NextRequest): Promise<{
   response: NextResponse;
   user: User | null;
+  /**
+   * The caller's client, already holding the verified session — so the proxy can
+   * ask "does this record exist *for this user*?" under RLS without a second
+   * auth round trip (ADR-010). Reads only; the proxy never writes.
+   */
+  supabase: SupabaseClient<Database>;
 }> {
   let response = NextResponse.next({ request });
 
@@ -44,5 +50,5 @@ export async function updateSession(request: NextRequest): Promise<{
     data: { user },
   } = await supabase.auth.getUser();
 
-  return { response, user };
+  return { response, user, supabase };
 }

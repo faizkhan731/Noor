@@ -6,6 +6,14 @@ const nextConfig: NextConfig = {
   // async access outside <Suspense>, which is exactly the discipline we want.
   cacheComponents: true,
 
+  experimental: {
+    // ADR-010: `forbidden()` and `app/forbidden.tsx`, so a refused request can
+    // answer HTTP 403. `/403` calls `forbidden()` and is prerendered as a 403;
+    // the proxy rewrites refusals to it. Without this the only 403 the app could
+    // produce was a page saying "403" with a 200 status.
+    authInterrupts: true,
+  },
+
   images: {
     // Next 16 defaults qualities to [75]; we allow one higher tier for scholar
     // portraits, which are the most scrutinised images on the site.

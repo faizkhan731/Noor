@@ -70,7 +70,29 @@ defaults to `created_at + 14 days` (docs/04 §7) and is enforced by `expire_stal
 `expired` and the seeker is told. So a fresh enquiry reads "13 days left to reply", not "46h". The
 48-hour figure is the PRD's _target_ (enquiry → accepted within 48h, docs/01) and the trigger for the
 scholar nudge described in docs/03 UF-1 — a goal, not a deadline, and the row must never show a
-deadline the system does not enforce. (The 48h nudge itself is not yet implemented.)
+deadline the system does not enforce.
+
+**The unanswered-enquiry reminders** (migration 0045, run by the same maintenance cron, after
+`expire_stale_bookings()` so an enquiry past its window is told it expired rather than reminded about):
+
+| when an enquiry is still `pending`… | who is told                                                         | how                                 |
+| ----------------------------------- | ------------------------------------------------------------------- | ----------------------------------- |
+| 48h after it was sent               | the scholar: "An enquiry is waiting for your reply", naming service | in-app + email via the outbox       |
+| 72h after it was sent               | the seeker: still waiting, plus up to three other scholars by name  | in-app + email, linking to the list |
+
+Each is sent **at most once per booking**, however often or concurrently the cron runs — the marker
+is a `(booking_id, kind)` primary key claimed before the notification is written, in the same
+transaction (docs/04 §22). Email follows the notification through the outbox trigger, so the
+recipient's email preference, suspension and erasure are honoured exactly as for every other
+notification. The cron is daily (02:00), so in practice the 48h reminder lands between 48 and 72
+hours and the 72h message between 72 and 96.
+
+**Contact panel copy follows the booking's state.** Before acceptance it says details are hidden
+"until you accept" (scholar) or "until they accept" (seeker); on a declined, expired or cancelled
+enquiry it says no details were exchanged and why — never an invitation to accept something that can
+no longer be accepted (`features/booking/contact-copy.ts`, walked for every status by
+`tests/unit/booking-contact-copy.test.ts`). The decline reason renders as the label the scholar chose
+("Outside the area I cover"), not the stored code.
 
 ### Availability
 
@@ -104,6 +126,29 @@ enquiry status with a plain-language timeline is the landing view.
 `Reviews to write` is the retention hook — a completed booking with no review shows a persistent (but
 dismissible) card.
 
+**An enquiry that did not work out offers a next step** (docs/03 UF-1, UF-3). On a seeker's
+**declined** or **expired** enquiry — and on one still **pending after 72 hours**, which is where the
+72h message links — `/dashboard/requests/[id]#alternatives` shows up to three compact cards linking to
+other scholars' profiles, plus a link to search pre-filtered to the same service. The scholar never
+sees this section.
+
+Who is suggested (`features/booking/alternatives.ts`, ordering in `alternatives-rank.ts`):
+
+- **Same service**, through `search_scholars()` — the public read path, so the TS-2 child-safety gate
+  and the TS-1 column list apply, and no new public read path exists.
+- **Same city (in person) or online.** An online enquiry searches online scholars; an in-person one
+  searches the city (the seeker's when recorded, otherwise the declining scholar's) and online.
+- **Never** the scholar who declined, the seeker themself, or anyone the seeker has already asked for
+  this service (pending, accepted, confirmed, in progress or declined).
+- **Order:** verified (`document_verified` and above) first; then the city before online; then search
+  order. The decline reason reshapes it — `out_of_area` puts online first (the city we know just
+  proved too far), `rate` puts scholars whose starting rate fits the stated budget first. A reason
+  only moves people; it never removes them. Maslak and madhhab are never inputs (PRD TS-4).
+
+The decline notification uses the same function, so it states the real count ("We have suggested 3
+other scholars…") and links straight to `#alternatives`; with none to suggest it says so and points at
+search instead.
+
 **Deciding on a request's applicants notifies once per net change.** Shortlist, "Not for us", Undo and
 Reconsider each change the application's status, and each used to notify the scholar and queue an
 email — a seeker thinking out loud sent three contradictory emails in a minute. Now
@@ -126,6 +171,7 @@ nothing.
 ├── /users                 All users, roles, suspension
 ├── /bookings              All bookings, funnel view
 ├── /reports               Moderation → /reports/[id]  (safeguarding partition = admin only)
+├── /requests              The request board: search, take down / restore (reason recorded)
 ├── /testimonials          Curate homepage testimonials
 ├── /cities                Toggle active cities, add one, set coordinates
 └── /audit                 Immutable audit log, filterable
@@ -161,6 +207,17 @@ the reports queue (by subject, and the legacy subject-less rows by action name, 
 whole trail: verification submissions and decisions, suspensions, document expiry and listing
 changes, headed with the teacher's name. Those are filed under four different subjects, so the reader
 treats `scholar` as "this teacher" rather than as a literal subject (`04-data-model.md` §17.1).
+The **Action** box matches the start of any part of an action's name, case-insensitively, so `report`
+finds both a report raised (`moderation.report`) and a report decided (`report.actioned`) — it used to
+match a prefix of the whole name only, and the "See past decisions" link from an empty moderation
+queue found nothing (§17.2).
+
+**A console action shows its result in about a second, not seven.** Suspend/Restore on `/admin/users`,
+a takedown on `/admin/requests` and the scholar's "Publish my profile" all end in a
+`useResilientRefresh` watchdog; on these larger pages the refresh it guards stalls on nearly every
+attempt (Next 16.2.12, ADR-005), and the watchdog used to wait a flat 6 s before reloading. It now
+reloads 500 ms after the refresh payload has **arrived** — measured: 6.86 s → 1.33 s median on
+`/admin/users`, 6.85 s → 1.32 s on the publish toggle (ADR-005, second amendment).
 
 **Filter tabs and same-page filter links** in the console are `DocumentLink`
 (`shared/navigation/document-link.tsx`), a plain anchor: a same-route, search-param-only `<Link>` into a
@@ -219,6 +276,34 @@ and both hide and restore invalidate the profile itself (`scholar:<slug>`, `revi
 the `scholars` lists, through `lib/cache/scholar-tags.ts`; suspension does the same. A safeguarding
 resolution is never copied into the review's `hidden_reason`, which moderators can read. Safeguarding items are invisible to
 `moderator` — a deliberate partition, enforced by RLS (see `04-data-model.md` §9), not by hiding a nav link.
+
+Hiding and restoring a review write **different** audit rows — `review.hide` and `review.restore`,
+with `is_hidden` before and after and the reason — from `moderate_review()` in the same transaction as
+the change (`04-data-model.md` §17.2). They used to be one payload-less `moderation.hideReview` row for
+both directions.
+
+**Requests are reportable and can be taken down** (migration 0046, `04-data-model.md` §15.7). A teacher
+reports a request from its board page (`/dashboard/opportunities/[id]`) or from their own
+applications (`/dashboard/applications`) — the only place they still see a request once it is paused,
+filled or closed. The report card names the request by title and links to
+`/admin/requests?q=<reference>`. Actioning it with "Take this request off the board" takes it down
+through `moderate_request()`, with the moderator's note — or, without one, the report's category — as
+the reason. `/admin/requests` takes a request down directly (a reason is required, and is recorded in
+the audit row, never on the request, which its poster can read every column of) and restores it; the
+**Taken down** tab lists what is down, and each row's History opens its audit trail. An admin's takedown
+is reversed only by an admin.
+
+What each side sees: teachers lose it from the board and the detail page (a 404, indistinguishable from
+a closed request) and cannot reply; anyone who had replied keeps their reply, is told once that the
+request is no longer available, and sees "No longer available" on it. The poster is told, in neutral
+words and without the reason, that it was taken off the board; their dashboard says so, keeps their
+replies and conversations, offers only "I found someone" and "Close" (publishing or pausing would
+change nothing a teacher can see), and says how to contest it.
+
+**Every report button says what it reports.** `ReportControl` names itself from its subject type —
+"Report this enquiry", "Report this message", "Report this profile", "Report this review", "Report this
+request" — with the visible word "Report" completed by real text in a `sr-only` span. The enquiry page
+carries two report buttons, and both were named "Report".
 
 ---
 

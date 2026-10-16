@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 
+import { runBookingNudges } from '@/features/booking/nudges';
 import { drainEmailOutbox } from '@/features/email/drain';
 import { bearerMatches } from '@/lib/security/bearer';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -7,13 +8,19 @@ import { createAdminClient } from '@/lib/supabase/admin';
 /**
  * Scheduled maintenance: the things that must happen because time passed.
  *
- * Three jobs, all of them corrections to state that has quietly stopped being
- * true:
+ * Corrections to state that has quietly stopped being true, and the reminders
+ * owed because time passed:
  *
  *   - `expire_stale_bookings`      — a pending enquiry nobody answered still
  *                                    reads as live in a seeker's dashboard.
+ *   - booking nudges (0045)        — 48h: remind the scholar; 72h: show the
+ *                                    seeker three other scholars (docs/03 UF-1).
  *   - `warn_expiring_documents`    — notice, before the badge goes.
  *   - `expire_stale_verifications` — a badge whose paperwork has lapsed (TS-8).
+ *
+ * Expire bookings before nudging, so an enquiry past its window is told it
+ * expired rather than reminded about. The nudges cannot double-send whatever the
+ * order or overlap — each claims a primary key first (`features/booking/nudges.ts`).
  *
  * Warn before expire, in that order and deliberately: run the other way round
  * and a scholar whose document lapsed today would be downgraded first and warned
@@ -44,27 +51,40 @@ export async function GET(request: Request): Promise<NextResponse> {
   const supabase = createAdminClient();
 
   const bookings = await supabase.rpc('expire_stale_bookings');
+  // After expiry, never before — see above.
+  const nudges = await runBookingNudges();
   // Sequential, not concurrent: warn first, then expire. See the note above.
   const warned = await supabase.rpc('warn_expiring_documents', { p_within_days: 30 });
   const expired = await supabase.rpc('expire_stale_verifications');
+  // Rate-limit hits for keys nobody has used since their window closed. Each check
+  // prunes its own key, so this only collects abandoned ones (migration 0047).
+  const pruned = await supabase.rpc('prune_rate_limits');
 
-  // Last, because the three jobs above queue notifications and therefore email.
+  // Last, because the jobs above queue notifications and therefore email.
   // Draining afterwards means an expiry warning goes out on the same run that
   // produced it, rather than waiting for the next one.
   const email = await drainEmailOutbox(50);
 
-  const errors = [bookings.error, warned.error, expired.error].filter(Boolean);
+  const errors = [
+    ...[bookings.error, warned.error, expired.error, pruned.error]
+      .filter(Boolean)
+      .map((e) => e?.message),
+    ...nudges.errors,
+  ];
   if (errors.length > 0) {
     return NextResponse.json(
-      { error: 'One or more jobs failed.', details: errors.map((e) => e?.message) },
+      { error: 'One or more jobs failed.', details: errors },
       { status: 500 },
     );
   }
 
   return NextResponse.json({
     bookingsExpired: bookings.data ?? 0,
+    scholarsNudged: nudges.scholarsNudged,
+    seekersNudged: nudges.seekersNudged,
     documentsWarned: warned.data ?? 0,
     verificationsExpired: expired.data ?? 0,
+    rateLimitsPruned: pruned.data ?? 0,
     email,
   });
 }

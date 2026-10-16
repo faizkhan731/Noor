@@ -47,6 +47,12 @@ export type RequestCard = {
 
 export type OwnRequest = RequestCard & {
   status: 'open' | 'paused' | 'fulfilled' | 'expired' | 'withdrawn';
+  /**
+   * When staff took it off the board (migration 0046), or null. Orthogonal to
+   * `status`: a removed request is invisible to teachers whatever its status.
+   * The reason is deliberately not on the row — see the migration header.
+   */
+  removedAt: string | null;
   notesRedacted: boolean;
   cityId: number | null;
   needs: NeedType[];
@@ -56,6 +62,8 @@ export type ApplicationView = {
   id: string;
   requestId: string;
   requestTitle: string;
+  /** Staff took the request off the board. Only known on the scholar's side. */
+  requestRemoved?: boolean;
   status: 'sent' | 'shortlisted' | 'declined' | 'withdrawn';
   pitch: string;
   pitchRedacted: boolean;
@@ -193,7 +201,7 @@ export async function getRequestCard(id: string): Promise<RequestCard | null> {
 const OWN_SELECT = `
   id, reference, title, audience, mode, times, desired_titles, learner_count,
   learner_gender, city_id, budget_min_minor, budget_max_minor, budget_currency,
-  budget_period, notes, notes_redacted, status, application_count, created_at, expires_at,
+  budget_period, notes, notes_redacted, status, removed_at, application_count, created_at, expires_at,
   cities(name), states(name), countries(name),
   request_services(services(slug, name))
 `;
@@ -216,6 +224,7 @@ type OwnRow = {
   notes: string | null;
   notes_redacted: boolean;
   status: string;
+  removed_at: string | null;
   application_count: number;
   created_at: string;
   expires_at: string;
@@ -239,6 +248,7 @@ function mapOwn(row: OwnRow): OwnRequest {
       has_applied: false,
     }),
     status: row.status as OwnRequest['status'],
+    removedAt: row.removed_at,
     notesRedacted: row.notes_redacted,
     cityId: row.city_id,
     needs: services.map((s) => s.slug) as NeedType[],
@@ -386,12 +396,10 @@ export async function getMyApplications(userId: string): Promise<ApplicationView
     return [];
   }
 
-  const titleFor = new Map(
-    (titles ?? []).map((t: { application_id: string; title: string }) => [
-      t.application_id,
-      t.title,
-    ]),
-  );
+  const titleFor = new Map((titles ?? []).map((t) => [t.application_id, t.title]));
+  // Taken off the board by staff (0046). The scholar is told it is no longer
+  // available — never why — and the reply itself is left exactly as it was.
+  const removedFor = new Map((titles ?? []).map((t) => [t.application_id, t.removed]));
 
   const nameByConversation = new Map(
     (counterparties ?? [])
@@ -404,6 +412,7 @@ export async function getMyApplications(userId: string): Promise<ApplicationView
     return {
       ...mapApplication(r, new Map(), userId),
       requestTitle: titleFor.get(r.id) ?? r.requests?.title ?? 'Request',
+      requestRemoved: removedFor.get(r.id) ?? false,
       counterpartyName: (conversation && nameByConversation.get(conversation)) || 'Someone',
     };
   });
@@ -440,6 +449,8 @@ export async function countOpenRequests(userId: string): Promise<number> {
     .from('requests')
     .select('id', { count: 'exact', head: true })
     .eq('seeker_id', userId)
-    .eq('status', 'open');
+    .eq('status', 'open')
+    // A request staff took down is not live, whatever its status says.
+    .is('removed_at', null);
   return count ?? 0;
 }

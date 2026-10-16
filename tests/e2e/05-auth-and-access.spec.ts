@@ -111,8 +111,13 @@ test.describe('UF-5 · role separation', () => {
     const page = await context.newPage();
 
     try {
-      for (const path of ['/admin', '/admin/verification']) {
-        await page.goto(path);
+      for (const path of ['/admin', '/admin/verification', '/dashboard/opportunities']) {
+        const res = await page.goto(path);
+
+        // A real 403 (ADR-010), not a 200 that only *looks* like a refusal — and
+        // at the URL the seeker asked for: the proxy rewrites, it does not redirect.
+        expect(res?.status(), `${path} answered ${res?.status()}, not 403`).toBe(403);
+        expect(new URL(page.url()).pathname).toBe(path);
 
         // 403 as a *page*, with a way out — not a redirect loop and not a
         // blank screen.
@@ -120,6 +125,34 @@ test.describe('UF-5 · role separation', () => {
           page.getByRole('heading', { level: 1, name: /don.t have access/i }),
           `${path} did not refuse a seeker with the 403 page`,
         ).toBeVisible();
+      }
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('a record the seeker cannot see answers 404, not a 200 not-found page', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ storageState: storageStateFor('seeker') });
+    const page = await context.newPage();
+    const nil = '00000000-0000-4000-8000-000000000000';
+
+    try {
+      // A uuid that matches no row, and an id that cannot be one. The proxy asks
+      // the database the page's own question under the same RLS before rendering,
+      // because once the dashboard shell streams a status can no longer be set
+      // (ADR-010).
+      for (const path of [
+        `/dashboard/requests/${nil}`,
+        `/dashboard/my-requests/${nil}`,
+        `/dashboard/messages/${nil}`,
+        '/dashboard/requests/not-a-uuid',
+      ]) {
+        const res = await page.goto(path);
+        expect(res?.status(), `${path} answered ${res?.status()}, not 404`).toBe(404);
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+        expect(res?.headers()['x-robots-tag']).toContain('noindex');
       }
     } finally {
       await context.close();

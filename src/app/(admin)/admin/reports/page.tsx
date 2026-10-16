@@ -63,7 +63,7 @@ async function Reports() {
         description={
           ctx.role === 'moderator'
             ? 'Open reports, oldest first. Safeguarding reports are handled by admins and are not shown here.'
-            : 'Open reports raised on profiles, reviews, messages and enquiries, oldest first.'
+            : 'Open reports raised on profiles, reviews, messages, enquiries and requests, oldest first.'
         }
       >
         <Badge variant="neutral" size="lg">
@@ -99,9 +99,10 @@ async function Reports() {
             </>
           }
         >
-          No open reports. Anyone signed in can raise one from a profile, a review, a message or an
-          enquiry, and it lands here the moment they do — with safeguarding reports routed to admins
-          from the reporter&rsquo;s own choice of reason, not from a moderator noticing later.
+          No open reports. Anyone signed in can raise one from a profile, a review, a message, an
+          enquiry or a request, and it lands here the moment they do — with safeguarding reports
+          routed to admins from the reporter&rsquo;s own choice of reason, not from a moderator
+          noticing later.
         </EmptyState>
       ) : (
         <CardStack>
@@ -164,7 +165,8 @@ async function Reports() {
                   <div className="border-t border-border pt-4">
                     <ReportActions
                       reportId={report.id}
-                      canHideSubject={report.subjectType === 'review'}
+                      takedown={report.takedown}
+                      subjectDown={report.subjectDown}
                       isSafeguarding={report.isSafeguarding}
                     />
                   </div>

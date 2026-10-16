@@ -1,8 +1,12 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
+import type { SupabaseClient } from '@supabase/supabase-js';
+
+import { detailProbeFor, isRoleRefused, type DetailProbe } from '@/lib/auth/route-access';
 import { readRoleClaim } from '@/lib/auth/roles';
 import { buildCsp } from '@/lib/security/csp';
 import { updateSession } from '@/lib/supabase/proxy-session';
+import type { Database } from '@/types/database';
 
 /**
  * Proxy — Next 16's rename of middleware, running on the Node runtime (ADR-001).
@@ -15,7 +19,21 @@ import { updateSession } from '@/lib/supabase/proxy-session';
  */
 
 const PROTECTED_PREFIXES = ['/dashboard', '/onboarding', '/admin'] as const;
-const STAFF_PREFIXES = ['/admin'] as const;
+
+/**
+ * Rewrite targets for a refusal. The URL in the address bar stays the one the
+ * user asked for; the body and the **status** come from the target (ADR-010):
+ *
+ *   - `/403` calls `forbidden()` and is prerendered as a 403 — `forbidden.tsx`.
+ *   - `/_not-found` is Next's own not-found route, prerendered as a 404 —
+ *     `not-found.tsx`.
+ *
+ * A rewrite's own `status` is not honoured by Next's router (it is dropped in
+ * `resolve-routes`), which is why `rewrite(…, { status: 403 })` used to answer
+ * 200: the status has to be a property of the page rewritten *to*.
+ */
+const FORBIDDEN_PATH = '/403';
+const NOT_FOUND_PATH = '/_not-found';
 
 /**
  * Signed-in users have no business back on the login screen.
@@ -77,8 +95,71 @@ function withSessionCookies(from: NextResponse, to: NextResponse): NextResponse 
   return to;
 }
 
+/**
+ * Signed-in surfaces are never indexable, and saying so in a header covers the
+ * one case the pages' own `robots` metadata cannot reach cleanly: a `notFound()`
+ * or `forbidden()` that fires after the shell has streamed, which can only ever
+ * answer 200 (ADR-010).
+ */
+function withNoIndex(response: NextResponse): NextResponse {
+  response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  return response;
+}
+
+/** A rewrite to a refusal page, with everything a proxy response must carry. */
+function refuse(request: NextRequest, session: NextResponse, target: string): NextResponse {
+  return withSecurityHeaders(
+    withNoIndex(withSessionCookies(session, NextResponse.rewrite(new URL(target, request.url)))),
+  );
+}
+
+/**
+ * Speculative fetches the router makes ahead of a click. They are for the static
+ * shell, they arrive in bursts (a list of twenty enquiries prefetches twenty
+ * detail pages), and a wrong answer costs nothing — the real navigation is
+ * checked. So they never pay for a record lookup.
+ */
+function isPrefetch(request: NextRequest): boolean {
+  return (
+    request.headers.has('next-router-prefetch') ||
+    request.headers.has('next-router-segment-prefetch')
+  );
+}
+
+/**
+ * Can the caller see the record this URL names? The same read under the same
+ * RLS as the page, so the answer is the page's answer, one step earlier.
+ *
+ * `true` on any error: this is the convenience layer (docs/09 §7), and when it
+ * cannot tell, the page decides — it renders its own not-found state, with the
+ * status the stream allows. Failing *closed* here would turn a database blip
+ * into a 404 on records that exist.
+ */
+async function recordVisible(
+  supabase: SupabaseClient<Database>,
+  probe: Exclude<DetailProbe, { kind: 'missing' }>,
+): Promise<boolean> {
+  try {
+    if (probe.kind === 'request_detail') {
+      const { data, error } = await supabase.rpc('request_detail', { p_id: probe.id });
+      if (error) return true;
+      // A composite-returning function yields a row of nulls, not no row.
+      return Boolean((data as { id?: string | null } | null)?.id);
+    }
+    const { data, error } = await supabase
+      .from(probe.table)
+      .select('id')
+      .eq('id', probe.id)
+      .maybeSingle();
+    if (error) return true;
+    return data !== null;
+  } catch {
+    return true;
+  }
+}
+
 export async function proxy(request: NextRequest) {
-  const { response, user } = await updateSession(request);
+  const { response, user, supabase } = await updateSession(request);
   const { pathname, search } = request.nextUrl;
 
   if (user && startsWithAny(pathname, AUTH_ONLY_PREFIXES)) {
@@ -96,30 +177,41 @@ export async function proxy(request: NextRequest) {
     url.pathname = '/login';
     url.search = '';
     url.searchParams.set('next', `${pathname}${search}`);
-    return withSecurityHeaders(withSessionCookies(response, NextResponse.redirect(url)));
+    return withSecurityHeaders(
+      withNoIndex(withSessionCookies(response, NextResponse.redirect(url))),
+    );
   }
 
-  if (startsWithAny(pathname, STAFF_PREFIXES)) {
-    const role = readRoleClaim(user);
-    if (role !== 'admin' && role !== 'moderator') {
-      // Rewrite, not redirect: the attempted URL stays in the address bar so the
-      // user can see what they tried to open, and a signed-in user without the
-      // role is not bounced around a loop they cannot escape.
-      //
-      // With an explicit 403. A bare rewrite answered 200, so to anything that
-      // reads status rather than pixels — a monitor, a crawler, a test, an API
-      // client following the URL — a refused `/admin` looked like a page that
-      // worked.
-      return withSecurityHeaders(
-        withSessionCookies(
-          response,
-          NextResponse.rewrite(new URL('/403', request.url), { status: 403 }),
-        ),
-      );
+  // Signed in, wrong role: /admin for non-staff, the scholar-only dashboard for
+  // a seeker. Rewrite, not redirect — the attempted URL stays in the address bar
+  // so the user can see what they tried to open, and a signed-in user without
+  // the role is not bounced around a loop they cannot escape. The 403 *status*
+  // comes from the rewrite target (see FORBIDDEN_PATH); before ADR-010 this
+  // answered 200, so to anything that reads status rather than pixels — a
+  // monitor, a crawler, a test, an API client — a refused page looked like one
+  // that worked.
+  //
+  // The claim alone, not reconciled against `user_roles` as the page guard does:
+  // the guard takes the *lower* of the two, so anything refused here is refused
+  // there too, and a demotion the claim has not caught up with is still caught
+  // by the guard (`requireRole()` → a client hop to /403, which answers 403).
+  if (isRoleRefused(pathname, readRoleClaim(user))) {
+    return refuse(request, response, FORBIDDEN_PATH);
+  }
+
+  // A detail page whose record this caller cannot see — someone else's request,
+  // an id that never existed. The page would say so too, but only after the
+  // shell had streamed with a 200; asking first is the only way to answer 404
+  // (Next's streaming guide, "The HTTP contract"). One indexed lookup, on detail
+  // routes only, never on prefetches.
+  if (!isPrefetch(request)) {
+    const probe = detailProbeFor(pathname, request.nextUrl.searchParams);
+    if (probe && (probe.kind === 'missing' || !(await recordVisible(supabase, probe)))) {
+      return refuse(request, response, NOT_FOUND_PATH);
     }
   }
 
-  return withSecurityHeaders(response);
+  return withSecurityHeaders(withNoIndex(response));
 }
 
 export const config = {

@@ -218,9 +218,12 @@ export function MessageThread({
               <>You can share details freely — this enquiry has been accepted.</>
             ) : (
               <>
-                Phone numbers, emails and links are removed until the enquiry is accepted. This
-                catches the ordinary case; it is not a guarantee, so please do not rely on it to
-                keep something private.
+                {/* Worded to hold in every state — pending, declined, expired, and the
+                    request rail, which has no booking to accept — rather than promising
+                    an acceptance that may never come. */}
+                Phone numbers, emails and links are removed from these messages while contact
+                details are still private. This catches the ordinary case; it is not a guarantee, so
+                please do not rely on it to keep something private.
               </>
             )}
           </p>

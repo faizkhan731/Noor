@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
-import { EyeOff, MessageSquare, Users } from 'lucide-react';
+import { EyeOff, MessageSquare, ShieldAlert, Users } from 'lucide-react';
 
 import { ApplicantActions } from '@/features/requests/components/application-actions';
 import { RequestStatusActions } from '@/features/requests/components/request-status-actions';
@@ -76,12 +76,48 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
         title={request.title}
         description={`Posted ${timeAgo(request.createdAt)}`}
       >
-        <Badge variant={status.tone as BadgeProps['variant']} size="lg" dot>
-          {status.label}
-        </Badge>
+        {request.removedAt ? (
+          <Badge variant="danger" size="lg" dot>
+            Removed from the board
+          </Badge>
+        ) : (
+          <Badge variant={status.tone as BadgeProps['variant']} size="lg" dot>
+            {status.label}
+          </Badge>
+        )}
       </DashboardHeader>
 
       <div className="flex flex-col gap-10">
+        {/* Neutral, and without the reason. The reason is in the audit trail,
+            not on this row: it may answer a report the poster must not learn
+            about (migration 0046). What the poster needs is what changed for
+            them, what did not, and where to go if they disagree. */}
+        {request.removedAt && (
+          <div
+            role="status"
+            className="flex items-start gap-3 rounded-xl border border-[var(--color-danger)]/30 bg-surface-sunken p-5"
+          >
+            <ShieldAlert
+              className="mt-0.5 size-5 shrink-0 text-[var(--danger-text)]"
+              aria-hidden="true"
+            />
+            <div className="flex flex-col gap-1.5 text-sm leading-relaxed">
+              <p className="font-medium">Our moderation team took this request off the board</p>
+              <p className="text-subtle-foreground">
+                Teachers can no longer find it or reply to it. Replies you already have are kept
+                below, and you can still message those teachers. If you think this was a mistake,{' '}
+                <Link
+                  href="/contact"
+                  className="font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  contact us
+                </Link>{' '}
+                and quote {request.reference}.
+              </p>
+            </div>
+          </div>
+        )}
+
         <RequestStatusActions request={request} />
 
         <Card>
@@ -132,9 +168,11 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
 
           {applicants.length === 0 ? (
             <EmptyState compact icon={<Users />} title="No replies yet">
-              {request.status === 'open'
-                ? 'Teachers who match were notified when you posted. Most replies arrive within a couple of days.'
-                : 'This request is not live, so teachers cannot see it. Publish it to start receiving replies.'}
+              {request.removedAt
+                ? 'This request is off the board, so teachers cannot see it or reply.'
+                : request.status === 'open'
+                  ? 'Teachers who match were notified when you posted. Most replies arrive within a couple of days.'
+                  : 'This request is not live, so teachers cannot see it. Publish it to start receiving replies.'}
             </EmptyState>
           ) : (
             <CardStack>

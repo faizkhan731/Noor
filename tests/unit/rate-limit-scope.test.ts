@@ -134,6 +134,44 @@ describe('a scoped rate limit narrows the identifier', () => {
   });
 });
 
+describe('the refusal message names the real wait', () => {
+  // Migration 0047 made the limiter a rolling window, so `resetAt` is when the
+  // caller's oldest counted hit leaves it — for a day-long bucket, potentially
+  // most of a day. The message follows it rather than a clock boundary.
+  const denyIn = (ms: number) => ({
+    allowed: false,
+    remaining: 0,
+    resetAt: new Date(Date.now() + ms),
+  });
+
+  it('in minutes for a short wait', async () => {
+    check.mockImplementation(async () => denyIn(14 * 60_000 + 30_000));
+    const result = await makeAction()({ scholarSlug: 'a-scholar' });
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error.message).toBe('Too many attempts. Please try again in about 15 minutes.');
+    }
+  });
+
+  it('in hours for a day-long bucket, never "about 1213 minutes"', async () => {
+    check.mockImplementation(async () => denyIn(20 * 60 * 60_000 + 13 * 60_000));
+    const result = await makeAction()({ scholarSlug: 'a-scholar' });
+    if (!result.ok) {
+      expect(result.error.message).toBe('Too many attempts. Please try again in about 20 hours.');
+    }
+    expect(result.ok).toBe(false);
+  });
+
+  it('uses the wait of the rule that refused, not the first rule', async () => {
+    check.mockImplementation(async (bucket: string) =>
+      bucket === 'booking:pair' ? denyIn(3 * 60 * 60_000) : allow(),
+    );
+    const result = await makeAction()({ scholarSlug: 'a-scholar' });
+    if (!result.ok) expect(result.error.message).toContain('about 3 hours');
+    expect(result.ok).toBe(false);
+  });
+});
+
 describe('an unusable scope collapses rather than opting out', () => {
   it.each([
     ['a missing field', {}],

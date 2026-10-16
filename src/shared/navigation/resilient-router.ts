@@ -65,8 +65,34 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
  */
 const NAVIGATION_DEADLINE_MS = 3_000;
 
-/** Longer: a mutation's round trip is a write, then a re-render of the page. */
+/**
+ * The backstop for a post-mutation refresh: a write, then a re-render of the
+ * page. It only fires on its own when the arrival of the refresh payload could
+ * not be observed — see `COMMIT_GRACE_MS`, which is what normally decides.
+ */
 const REFRESH_DEADLINE_MS = 6_000;
+
+/**
+ * How long the router gets to commit a refresh payload **that has already
+ * arrived** before the page is reloaded instead.
+ *
+ * The stall is not a slow network: the RSC response for the refresh lands
+ * complete — on `/admin/users` at ~250 ms after the click — and React then never
+ * commits it. Measured against an isolated production build, Suspend/Restore on
+ * the full `/admin/users` list stalled on 17 of 20 attempts, and each one waited
+ * out the whole 6 s deadline before the reload: the result appeared at
+ * 6.85–7.69 s, for a write that had committed in ~150 ms. Counting from the
+ * payload's arrival rather than from the click separates the two cases a flat
+ * deadline cannot: on a slow connection the clock does not start until the
+ * bytes are here, so slowness is never mistaken for the stall; once they are
+ * here, a commit that is going to happen happens within one render — measured
+ * at 1–2 ms after the payload's `responseEnd` on every successful refresh of the
+ * scholar's publish toggle (7 of 7) — so waiting six seconds buys nothing. 500 ms
+ * leaves two orders of magnitude for a slow phone rendering a large page; a
+ * false positive costs one document load, which is the unenhanced path the page
+ * supports anyway. Before/after figures are in ADR-005's second amendment.
+ */
+const COMMIT_GRACE_MS = 500;
 
 function absolute(href: string): string {
   return new URL(href, window.location.href).href;
@@ -114,6 +140,24 @@ export function useResilientRouter() {
 }
 
 /**
+ * Is this resource-timing entry the RSC payload of a refresh of `path`, started
+ * at or after `since`? A refresh re-fetches the current route with an `_rsc`
+ * cache-busting parameter; a server action POSTs to the bare URL and a prefetch
+ * started earlier is excluded by the start time.
+ */
+function isRefreshPayload(entry: PerformanceEntry, path: string, since: number): boolean {
+  if (entry.startTime < since) return false;
+  try {
+    const url = new URL(entry.name, window.location.href);
+    return (
+      url.origin === window.location.origin && url.pathname === path && url.searchParams.has('_rsc')
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
  * `router.refresh()` for the "I just wrote something, show me the result" case.
  *
  * There is no URL change to watch here, so the caller passes `settled` — a value
@@ -123,6 +167,12 @@ export function useResilientRouter() {
  * change in time, the page is reloaded, because the alternative is what PRD TS-1
  * actually shipped: a scholar looking at "Awaiting reply" and a disabled Accept
  * button, on an enquiry the database accepted seconds ago.
+ *
+ * "In time" is `COMMIT_GRACE_MS` **after the refresh payload has arrived**, read
+ * from the browser's own resource timing, with `REFRESH_DEADLINE_MS` from the
+ * click as the backstop for a browser that does not report it. A flat six
+ * seconds from the click made every stalled admin action take ~7 s to show,
+ * although its data had been sitting in the browser since the first 250 ms.
  *
  * `pending` is deliberately derived from the same signal rather than from
  * `useTransition`. Tying a control's disabled state to a router transition is how
@@ -135,22 +185,50 @@ export function useResilientRefresh(settled: unknown): {
 } {
   const router = useRouter();
 
-  // The value `settled` had when the refresh was asked for. Pending is *derived*
-  // from it rather than cleared in an effect: a refresh is outstanding exactly
-  // while the server-rendered value is still the one we already had.
-  const [before, setBefore] = useState<{ value: unknown } | null>(null);
+  // The value `settled` had when the refresh was asked for, and when it was
+  // asked for. Pending is *derived* from it rather than cleared in an effect: a
+  // refresh is outstanding exactly while the server-rendered value is still the
+  // one we already had.
+  const [before, setBefore] = useState<{ value: unknown; at: number } | null>(null);
   const pending = before !== null && Object.is(before.value, settled);
+  const startedAt = pending ? before.at : null;
 
   useEffect(() => {
-    if (!pending) return;
-    const t = setTimeout(() => {
-      window.location.reload();
-    }, REFRESH_DEADLINE_MS);
-    return () => clearTimeout(t);
-  }, [pending]);
+    if (startedAt === null) return;
+
+    const reload = () => window.location.reload();
+    const backstop = setTimeout(reload, REFRESH_DEADLINE_MS);
+    let grace: ReturnType<typeof setTimeout> | null = null;
+    let observer: PerformanceObserver | null = null;
+
+    const path = window.location.pathname;
+    const seen = (entries: PerformanceEntryList) => {
+      if (grace !== null) return;
+      if (entries.some((e) => isRefreshPayload(e, path, startedAt))) {
+        grace = setTimeout(reload, COMMIT_GRACE_MS);
+      }
+    };
+
+    if (typeof PerformanceObserver !== 'undefined') {
+      try {
+        observer = new PerformanceObserver((list) => seen(list.getEntries()));
+        // `buffered`, because the payload can land before this effect runs.
+        observer.observe({ type: 'resource', buffered: true });
+      } catch {
+        // No resource timing: the backstop alone decides, as it always did.
+        observer = null;
+      }
+    }
+
+    return () => {
+      clearTimeout(backstop);
+      if (grace !== null) clearTimeout(grace);
+      observer?.disconnect();
+    };
+  }, [startedAt]);
 
   const refresh = useCallback(() => {
-    setBefore({ value: settled });
+    setBefore({ value: settled, at: performance.now() });
     router.refresh();
   }, [router, settled]);
 

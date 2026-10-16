@@ -27,10 +27,18 @@ export async function requireUser(next?: string): Promise<SessionContext> {
 export async function requireRole(required: Role, next?: string): Promise<SessionContext> {
   const ctx = await requireUser(next);
   if (!hasAtLeast(ctx.role, required)) {
-    // A redirect, not a rewrite: this runs during render, past the proxy's
-    // convenience gate, so there is no request left to rewrite. /403 is a dead
-    // end on purpose — bouncing a signed-in user back to /login would loop,
-    // because they are already authenticated and would return here.
+    // Normally unreachable: the proxy refuses this request first, with a real
+    // HTTP 403, from the same role table (`lib/auth/route-access.ts`, ADR-010).
+    // Reaching this line means the proxy and the database disagree — a demotion
+    // the JWT claim has not caught up with — and the shell has already streamed,
+    // so no status can be set here.
+    //
+    // A redirect to /403, not `forbidden()`. Mid-stream, `forbidden()` renders
+    // `app/forbidden.tsx` *inside* the current layout, and that file must carry
+    // its own header and `<main>` for the pre-stream case — measured, it doubled
+    // up with `DashboardShell`'s. The redirect becomes a client-side hop to /403,
+    // whose prerender answers 403, so the refusal still ends on an honest status.
+    // Not /login: that would loop, because the user is already signed in.
     redirect('/403');
   }
   return ctx;

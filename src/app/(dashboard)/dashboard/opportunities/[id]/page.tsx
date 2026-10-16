@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { Check, Clock, MapPin, Users, Video, Wallet } from 'lucide-react';
 
+import { ReportControl } from '@/features/moderation/components/report-control';
 import { ApplyForm } from '@/features/requests/components/apply-form';
 import { timeAgo } from '@/features/requests/components/request-card';
 import { getRequestCard } from '@/features/requests/queries';
@@ -44,9 +45,9 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
 
   const request = await getRequestCard(id);
-  // `request_detail()` returns nothing for a request that is closed, expired or
-  // never existed — all three are a 404 from here, and deliberately
-  // indistinguishable. "That request was filled" would confirm to a stranger
+  // `request_detail()` returns nothing for a request that is closed, expired,
+  // taken down by moderation (0046) or never existed — all four are a 404 from
+  // here, and deliberately indistinguishable. "That request was filled" would confirm to a stranger
   // that a given id is real.
   if (!request) notFound();
 
@@ -149,6 +150,23 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
                 </p>
               </div>
             )}
+
+            {/* PRD TS-5: everything someone else wrote has a report affordance.
+                A request is the widest-broadcast user text on the platform —
+                every matching teacher sees it — and it was the one thing that
+                could not be reported. Outside the facts above, at the foot of
+                the card, so it is findable without competing with "Reply". */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+              <p className="text-xs text-muted-foreground">
+                Something wrong with this request? Our moderators will look at it.
+              </p>
+              <ReportControl
+                subjectType="request"
+                subjectId={request.id}
+                subjectLabel="this request"
+                returnTo={`/dashboard/opportunities/${request.id}`}
+              />
+            </div>
           </CardContent>
         </Card>
 

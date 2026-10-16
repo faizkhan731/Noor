@@ -36,6 +36,9 @@ directory. Auth is demanded only at `createBooking`, and the composed message su
 
 **Failure branch that matters most:** scholar never replies. Mitigations: 48h auto-nudge to scholar,
 72h "suggest 3 similar scholars" email to seeker, and response-rate surfaced on the profile.
+Both reminders are sent at most once per enquiry by the daily maintenance cron (migration 0045); the
+72h message names the suggested scholars and links to them on the enquiry page. Selection and ordering
+are in docs/10 §2.
 
 ---
 
@@ -77,8 +80,10 @@ a scholar who drops at step 4 resumes at step 4 from any device, and gets one re
 ```
 Notification (in-app + email)  →  /dashboard/requests
    ↓ open request  (seeker contact details hidden until accepted — TS-1)
-   ├─ Decline  [reason: unavailable | out of area | not my service | rate]  → status=declined
+   ├─ Decline  [reason: unavailable | out of area | not my service | rate | other]  → status=declined
    │             seeker notified + shown 3 alternates immediately
+   │             (same service, same city or online, verified first; the reason reorders —
+   │              out of area → online first, rate → within budget first; docs/10 §2)
    ├─ Ask a question → conversation opens (contacts still redacted)
    └─ Accept → status=accepted
          → contact details revealed to BOTH parties

@@ -6,6 +6,8 @@ import { fail, ok } from '@/lib/actions/errors';
 import { invalidateScholar } from '@/lib/cache/scholar-tags';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
+import { getAlternativesForBooking } from './alternatives';
+import { declineNotificationCopy } from './alternatives-rank';
 import type { BookingStatus } from './schemas';
 import {
   bookingIdSchema,
@@ -245,9 +247,28 @@ async function transition(
   const recipientIsSeeker = other === booking.seeker_id;
   const serviceName = booking.services?.name ?? 'your enquiry';
 
+  /*
+    A decline is told together with somewhere to go next (docs/03 UF-3: "seeker
+    notified + shown 3 alternates immediately"). The count is real — the same
+    `getAlternativesForBooking()` the enquiry page renders — so the notification
+    never promises suggestions the page then fails to show. Read with the admin
+    client because the actor is the *scholar*, who must not be the one reading
+    the seeker's other enquiries (they shape who is excluded). Fails soft: a
+    search problem costs the count, never the decline.
+  */
+  let declinedBody = `Your enquiry about ${serviceName} was declined.`;
+  if (to === 'declined') {
+    try {
+      const alternatives = await getAlternativesForBooking(createAdminClient(), bookingId);
+      declinedBody = declineNotificationCopy(serviceName, alternatives?.scholars.length ?? 0);
+    } catch (err) {
+      console.error('[booking.decline] alternatives', err);
+    }
+  }
+
   const messages: Record<string, string> = {
     accepted: `Your enquiry about ${serviceName} was accepted. You can now see each other’s contact details.`,
-    declined: `Your enquiry about ${serviceName} was declined.`,
+    declined: declinedBody,
     confirmed: `Terms were confirmed for ${serviceName}.`,
     // Only the seeker can review (one review per completed booking, written by
     // the seeker — docs/04 invariant 8), so telling the scholar they "can now
@@ -275,7 +296,8 @@ async function transition(
         seeker. Same defect shape as the review notification's
         `/dashboard/reviews`; both are now checked against routes that exist.
       */
-      url: `/dashboard/requests/${bookingId}`,
+      // A decline lands on the suggestions, not the top of the page.
+      url: `/dashboard/requests/${bookingId}${to === 'declined' ? '#alternatives' : ''}`,
     });
   }
 

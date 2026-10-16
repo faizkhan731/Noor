@@ -30,6 +30,10 @@ select is_empty(
 --                        recipient reading the queue would see mail addressed to
 --                        them before it was sent, and could infer others' from
 --                        the sequence
+-- booking_nudges       : idempotency markers for the unanswered-enquiry
+--                        reminders (0045), written only by the maintenance cron;
+--                        a party who could write one could suppress the
+--                        reminder meant for the other party
 -- supabase_migrations… : Supabase-owned
 select is_empty(
   $$ select c.relname
@@ -38,7 +42,8 @@ select is_empty(
       where n.nspname = 'public'
         and c.relkind = 'r'
         and c.relname not in
-              ('audit_log', 'rate_limits', 'newsletter_subscribers', 'email_outbox')
+              ('audit_log', 'rate_limits', 'newsletter_subscribers', 'email_outbox',
+               'booking_nudges')
         and not exists (
           select 1 from pg_policy p where p.polrelid = c.oid
         ) $$,
@@ -135,10 +140,11 @@ select is_empty(
        from pg_class c
        join pg_namespace n on n.oid = c.relnamespace
       where n.nspname = 'public'
-        and c.relname in ('audit_log', 'rate_limits', 'newsletter_subscribers')
+        and c.relname in ('audit_log', 'rate_limits', 'newsletter_subscribers',
+                          'booking_nudges')
         and (has_table_privilege('anon', c.oid, 'SELECT')
              or has_table_privilege('authenticated', c.oid, 'SELECT')) $$,
-  'audit_log, rate_limits and newsletter_subscribers are unreadable by any client role'
+  'audit_log, rate_limits, newsletter_subscribers and booking_nudges are unreadable by any client role'
 );
 
 select * from finish();

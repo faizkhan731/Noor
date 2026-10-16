@@ -1,14 +1,21 @@
 'use client';
 
-import { useOptimistic, useTransition } from 'react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useOptimistic, useTransition } from 'react';
 import { Bookmark, BookmarkCheck } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { cn } from '@/lib/utils/cn';
 import { useResilientRefresh, useResilientRouter } from '@/shared/navigation/resilient-router';
-import { Button } from '@/shared/ui/button';
+import { Button, type ButtonProps } from '@/shared/ui/button';
 
 import { setBookmark } from '../actions';
+
+/**
+ * The `pageshow` event most recently answered, shared by every SaveButton on the
+ * page — a results page has twenty, and one refresh re-reads all of them.
+ */
+let lastResync = -1;
 
 /**
  * Save a scholar for later.
@@ -28,12 +35,17 @@ export function SaveButton({
   saved,
   signedIn,
   variant = 'icon',
+  size,
+  shape,
 }: {
   scholarId: string;
   scholarName: string;
   saved: boolean;
   signedIn: boolean;
   variant?: 'icon' | 'full';
+  /** `full` only — so the profile hero can match the actions beside it. */
+  size?: ButtonProps['size'];
+  shape?: ButtonProps['shape'];
 }) {
   // Guarded refresh: the bookmark state flips once the refresh lands. See `shared/navigation/resilient-router.ts`.
   const { refresh } = useResilientRefresh(saved);
@@ -44,6 +56,24 @@ export function SaveButton({
   const nav = useResilientRouter();
   const [optimistic, setOptimistic] = useOptimistic(saved);
   const [, startTransition] = useTransition();
+  const router = useRouter();
+
+  // Back/forward-cache restores show the page exactly as it was left — so a
+  // profile saved here, unsaved on /dashboard/saved, then reached with the
+  // browser's Back button still said "Saved" (measured). Client-side navigations
+  // re-read the dynamic leaf and are already right; this covers the one path
+  // that does not reach the server at all. A plain refresh, not the guarded one:
+  // the state may legitimately be unchanged, and the guard would read that as a
+  // stalled refresh and reload the page.
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => {
+      if (!e.persisted || e.timeStamp === lastResync) return;
+      lastResync = e.timeStamp;
+      router.refresh();
+    };
+    window.addEventListener('pageshow', onShow);
+    return () => window.removeEventListener('pageshow', onShow);
+  }, [router]);
 
   const label = optimistic ? `Remove ${scholarName} from saved` : `Save ${scholarName}`;
 
@@ -84,11 +114,18 @@ export function SaveButton({
     return (
       <Button
         variant={optimistic ? 'secondary' : 'outline'}
+        size={size}
+        shape={shape}
         onClick={onClick}
         aria-pressed={optimistic}
       >
         <Icon aria-hidden="true" />
         {optimistic ? 'Saved' : 'Save'}
+        {/* The visible word carries the state and `aria-pressed` announces it;
+            the sr-only name says whose. "Save" alone, beside "Send an enquiry",
+            does not say what is being saved. The name starts with the visible
+            word, so voice control ("click Save") still finds it (WCAG 2.5.3). */}
+        <span className="sr-only"> {scholarName}</span>
       </Button>
     );
   }

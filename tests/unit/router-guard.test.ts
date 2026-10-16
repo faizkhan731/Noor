@@ -58,6 +58,10 @@ const BARE_REFRESH_ALLOWED: Record<string, string> = {
     'paired with a guarded push to the enquiry list, which is the recovery',
   'features/verification/components/decision-panel.tsx':
     'paired with a guarded push back to the queue, which is the recovery',
+  'features/scholars/components/save-button.tsx':
+    'the back/forward-cache resync only — the saved state may legitimately be unchanged, which the ' +
+    'guard would read as a stall and answer with a reload; a stalled resync leaves the button as it ' +
+    'was, and the action sets an explicit state rather than toggling, so the next tap is still right',
 };
 
 function walk(dir: string, out: string[] = []): string[] {
@@ -144,6 +148,20 @@ describe('programmatic navigation is guarded', () => {
     expect(Number(nav![1]!.replace(/_/g, ''))).toBeLessThanOrEqual(10_000);
     expect(Number(ref![1]!.replace(/_/g, ''))).toBeGreaterThanOrEqual(2_000);
     expect(Number(ref![1]!.replace(/_/g, ''))).toBeLessThanOrEqual(15_000);
+
+    // The grace a refresh gets once its payload has arrived (ADR-005, second
+    // amendment). Measured commits land 1–2 ms after the payload; below ~200 ms a
+    // slow phone rendering a large page would reload for nothing, and at or above
+    // the backstop the grace would never be what decides.
+    const grace = /COMMIT_GRACE_MS = ([\d_]+)/.exec(guard);
+    expect(grace, 'the commit grace must be a literal so it can be reviewed').not.toBeNull();
+    const graceMs = Number(grace![1]!.replace(/_/g, ''));
+    expect(graceMs).toBeGreaterThanOrEqual(200);
+    expect(graceMs).toBeLessThan(Number(ref![1]!.replace(/_/g, '')));
+    // …and it is armed from the payload's arrival, not from the click: the
+    // resource-timing observer is what makes a short grace safe on a slow link.
+    expect(guard).toMatch(/new PerformanceObserver\(/);
+    expect(guard).toMatch(/searchParams\.has\('_rsc'\)/);
   });
 
   it('the scanner detects a reintroduced bare call (self-test)', () => {

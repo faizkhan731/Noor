@@ -94,6 +94,10 @@ export type OpenReport = {
   id: string;
   subjectType: string;
   subjectId: string;
+  /** Whether "Action" can also take the subject down (a review or a request). */
+  takedown: 'review' | 'request' | null;
+  /** The subject is already down, so offering to take it down would be a no-op. */
+  subjectDown: boolean;
   reason: string;
   details: string | null;
   isSafeguarding: boolean;
@@ -155,11 +159,21 @@ export async function getOpenReports(): Promise<OpenReport[]> {
 
   const reviewIds = idsOf('review');
   const bookingIds = idsOf('booking');
+  const requestIds = idsOf('request');
   const messageIds = idsOf('message', (id) => /^\d{1,18}$/.test(id)).map(Number);
+  // The enquiry page reports a *conversation* under `message` — its uuid, not a
+  // message's bigint id — so those used to resolve as "No longer available".
+  // They are resolved here as the conversation they are, through the booking or
+  // the request it belongs to. Staff read conversations under
+  // `conversations_participant_read` (`… or is_staff()`).
+  const conversationIds = idsOf('message');
 
-  const [reviews, bookings, messages] = await Promise.all([
+  const [reviews, bookings, messages, requests, conversations] = await Promise.all([
     reviewIds.length
-      ? supabase.from('reviews').select('id, title, body, rating, scholar_id').in('id', reviewIds)
+      ? supabase
+          .from('reviews')
+          .select('id, title, body, rating, scholar_id, is_hidden')
+          .in('id', reviewIds)
       : null,
     bookingIds.length
       ? supabase
@@ -169,6 +183,20 @@ export async function getOpenReports(): Promise<OpenReport[]> {
       : null,
     messageIds.length
       ? supabase.from('messages').select('id, body, sender_id').in('id', messageIds)
+      : null,
+    // Staff read `requests` under `requests_owner_all`'s USING clause. The
+    // poster's id is not selected: triage needs to know *what* was posted.
+    requestIds.length
+      ? supabase
+          .from('requests')
+          .select('id, reference, title, status, removed_at')
+          .in('id', requestIds)
+      : null,
+    conversationIds.length
+      ? supabase
+          .from('conversations')
+          .select('id, bookings(id, reference, status), request_applications(requests(title))')
+          .in('id', conversationIds)
       : null,
   ]);
 
@@ -202,6 +230,8 @@ export async function getOpenReports(): Promise<OpenReport[]> {
   const reviewOf = new Map((reviews?.data ?? []).map((r) => [r.id, r]));
   const bookingOf = new Map((bookings?.data ?? []).map((b) => [b.id, b]));
   const messageOf = new Map((messages?.data ?? []).map((m) => [String(m.id), m]));
+  const requestOf = new Map((requests?.data ?? []).map((r) => [r.id, r]));
+  const conversationOf = new Map((conversations?.data ?? []).map((c) => [c.id, c]));
 
   const usersHref = (name: string | null | undefined) =>
     name ? `/admin/users?q=${encodeURIComponent(name)}` : null;
@@ -252,7 +282,23 @@ export async function getOpenReports(): Promise<OpenReport[]> {
       }
       case 'message': {
         const m = messageOf.get(id);
-        if (!m) return gone;
+        if (!m) {
+          const c = conversationOf.get(id);
+          if (!c) return gone;
+          if (c.bookings) {
+            return {
+              label: `Conversation on enquiry ${c.bookings.reference}`,
+              href: `/admin/bookings?status=${c.bookings.status}#booking-${c.bookings.id}`,
+              detail: 'The whole conversation was reported',
+            };
+          }
+          const title = c.request_applications?.requests?.title;
+          return {
+            label: title ? `Conversation about “${excerpt(title)}”` : 'A conversation',
+            href: null,
+            detail: 'The whole conversation was reported',
+          };
+        }
         const sender = nameOf.get(m.sender_id);
         // There is no staff view of a conversation, so the link is to the sender.
         return {
@@ -261,15 +307,36 @@ export async function getOpenReports(): Promise<OpenReport[]> {
           detail: sender ? `Message from ${sender}` : 'Message',
         };
       }
+      case 'request': {
+        const r = requestOf.get(id);
+        if (!r) return gone;
+        return {
+          label: excerpt(r.title) ?? `Request ${r.reference}`,
+          // Searched by reference, so the link lands on the one row however old
+          // it is — the console lists only the sixty most recent.
+          href: `/admin/requests?q=${encodeURIComponent(r.reference)}`,
+          detail: `Request ${r.reference} · ${r.removed_at ? 'taken down' : r.status}`,
+        };
+      }
       default:
         return gone;
     }
   }
 
+  const takedownOf = (type: string): OpenReport['takedown'] =>
+    type === 'review' || type === 'request' ? type : null;
+
   return reports.map((r) => ({
     id: r.id,
     subjectType: r.subject_type,
     subjectId: r.subject_id,
+    takedown: takedownOf(r.subject_type),
+    subjectDown:
+      r.subject_type === 'request'
+        ? Boolean(requestOf.get(r.subject_id)?.removed_at)
+        : r.subject_type === 'review'
+          ? Boolean(reviewOf.get(r.subject_id)?.is_hidden)
+          : false,
     reason: r.reason,
     details: r.details,
     isSafeguarding: r.is_safeguarding,

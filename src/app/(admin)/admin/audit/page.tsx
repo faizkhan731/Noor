@@ -86,6 +86,7 @@ const SUBJECT_TYPES = [
   { value: 'profile', label: 'Account' },
   { value: 'report', label: 'Report' },
   { value: 'review', label: 'Review' },
+  { value: 'request', label: 'Request' },
   { value: 'contact_message', label: 'Contact message' },
   { value: 'rate_limits', label: 'Rate limits' },
 ] as const;
@@ -193,10 +194,13 @@ async function Trail({
       </Toolbar>
 
       <p className="max-w-3xl text-xs leading-relaxed text-muted-foreground">
-        Action matches on a prefix, so <code className="font-mono">verification</code> covers
-        approve, reject and expiry. Network identifiers are deliberately not shown: they are in the
-        table and not in the reader&rsquo;s return type, so an incident investigation reads them
-        from the database rather than from this page.
+        Action matches the start of any part of the name, so{' '}
+        <code className="font-mono">verification</code> covers approve, reject and expiry, and{' '}
+        <code className="font-mono">report</code> finds both a report raised,{' '}
+        <code className="font-mono">moderation.report</code>, and a report decided,{' '}
+        <code className="font-mono">report.actioned</code>. Network identifiers are deliberately not
+        shown: they are in the table and not in the reader&rsquo;s return type, so an incident
+        investigation reads them from the database rather than from this page.
         {ctx.role === 'moderator' && (
           <>
             {' '}
@@ -314,7 +318,15 @@ function ClearFiltersLink({ children }: { children: React.ReactNode }) {
 }
 
 /** Families that describe a decision about a person, rather than housekeeping. */
-const CONSEQUENTIAL = new Set(['verification', 'user', 'report', 'moderation', 'account']);
+const CONSEQUENTIAL = new Set([
+  'verification',
+  'user',
+  'report',
+  'moderation',
+  'account',
+  'review',
+  'request',
+]);
 
 function EventCard({ event }: { event: AdminAuditEvent }) {
   const payload = [
@@ -417,7 +429,7 @@ function EmptyTrail({ filtered }: { filtered: boolean }) {
       }
     >
       {filtered
-        ? 'Action matches on a prefix — try a shorter one, or clear the filters and scan the whole trail.'
+        ? 'Action matches the start of any part of an action name — try a shorter word, or clear the filters and scan the whole trail.'
         : 'Verification decisions, suspensions, moderation outcomes and account erasures are written here as they happen. An empty trail on a new deployment is the correct state, not a broken query.'}
     </EmptyState>
   );

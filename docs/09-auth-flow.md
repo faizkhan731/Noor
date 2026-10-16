@@ -145,35 +145,50 @@ an improvement for us: the Supabase SSR client and the Postgres rate limiter bot
 longer have to keep the edge-compatible subset in mind.
 
 ```ts
-// src/proxy.ts
+// src/proxy.ts (abridged — CSP, cookie forwarding and noindex on every response)
 export async function proxy(req: NextRequest) {
-  const { response, user } = await updateSession(req); // refreshes cookies — must run on every match
+  const { response, user, supabase } = await updateSession(req); // refreshes cookies — every match
 
   const path = req.nextUrl.pathname;
   if (isPublic(path)) return response;
 
-  if (!user) {
-    const url = req.nextUrl.clone();
-    url.pathname = '/login';
-    url.searchParams.set('next', path + req.nextUrl.search);
-    return NextResponse.redirect(url);
-  }
+  if (!user) return redirectToLogin(req); // /login?next=<path+search>
 
-  const role = readRoleClaim(user); // from JWT, no DB round trip
-  if (path.startsWith('/admin') && !['admin', 'moderator'].includes(role))
-    return NextResponse.rewrite(new URL('/403', req.url), { status: 403 }); // rewrite, not redirect:
-  // URL preserved, no loop — and a real 403, not a 200 that looks like success
+  // Role gates from lib/auth/route-access.ts — the same roles the pages' guards demand
+  // (a unit test reads every page and fails on drift). Claim only, no DB round trip.
+  if (isRoleRefused(path, readRoleClaim(user)))
+    return NextResponse.rewrite(new URL('/403', req.url)); // 403: /403 calls forbidden()
+
+  // Detail pages: can this caller see the record? Same read, same RLS as the page.
+  const probe = detailProbeFor(path, req.nextUrl.searchParams); // never on prefetches
+  if (probe && !(await recordVisible(supabase, probe)))
+    return NextResponse.rewrite(new URL('/_not-found', req.url)); // 404
+
   return response;
 }
-
-export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|webp|woff2)$).*)'],
-};
 ```
 
 Proxy is a **convenience gate**, not the security boundary — the Next docs are explicit that it should
 not be used as a full session/authorization solution. Every protected page re-checks with
 `requireUser()` / `requireRole()`, and RLS re-checks again at the database. Three independent layers.
+
+**It is also the only layer that can answer with an honest status (ADR-010).** Every signed-in page
+renders inside `DashboardShell`, whose header and sidebar are Suspense boundaries, and under Cache
+Components a page's own session read must sit inside one too — so by the time `requireRole()` or
+`notFound()` runs, the shell has streamed and the status is committed as `200`. Hence:
+
+| Situation                                                        | Answered by                 | Status                       |
+| ---------------------------------------------------------------- | --------------------------- | ---------------------------- |
+| Signed out on `/dashboard`, `/admin`, `/onboarding`              | proxy redirect              | `307` → `/login?next=…`      |
+| Signed in, wrong role (`/admin/*` non-staff; scholar-only pages) | proxy rewrite `/403`        | `403`, URL kept              |
+| Detail page for a record the caller cannot see, or a non-uuid id | proxy rewrite `/_not-found` | `404`, URL kept              |
+| Role revoked but JWT claim still stale (proxy let it through)    | `requireRole()`             | client hop to `/403` → `403` |
+| Record vanishes between the proxy's check and the page's read    | page `notFound()`           | `200` + `noindex`            |
+
+A rewrite's own `status` is dropped by Next's router, which is why the 403 used to answer `200`; the
+status now comes from the target, `/403`, which calls `forbidden()` (`experimental.authInterrupts`)
+and is prerendered as a 403. Every response under the three prefixes carries
+`X-Robots-Tag: noindex, nofollow`, so even the in-stream cases are never indexable.
 
 ## 8. Session handling
 

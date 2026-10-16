@@ -268,7 +268,19 @@ export type AdminRequest = {
   applicationCount: number;
   cityName: string | null;
   createdAt: string;
+  /** When staff took it off the board (migration 0046), or null. */
+  removedAt: string | null;
 };
+
+export type RequestFilters = {
+  /** A reference (`RQ-1A2B3C4D`, exact) or words from the title. */
+  q?: string;
+  /** Only requests staff have taken off the board. */
+  removed?: boolean;
+  limit?: number;
+};
+
+const REFERENCE = /^RQ-[0-9A-F]{8}$/i;
 
 /**
  * Every request on the platform.
@@ -277,15 +289,31 @@ export type AdminRequest = {
  * clause includes `is_staff()`. They see the seeker id in principle; this
  * column list does not fetch it, because oversight of the board does not
  * require knowing who posted what.
+ *
+ * `q` is how a report card links here: by reference, so the row is found however
+ * far down the list it would otherwise be.
  */
-export async function listRequests(limit = 60): Promise<AdminRequest[]> {
+export async function listRequests(filters: RequestFilters = {}): Promise<AdminRequest[]> {
   const supabase = await createClient();
+  const q = filters.q?.trim();
 
-  const { data, error } = await supabase
+  let query = supabase
     .from('requests')
-    .select('id, reference, title, status, audience, application_count, created_at, cities(name)')
+    .select(
+      'id, reference, title, status, audience, application_count, created_at, removed_at, cities(name)',
+    )
     .order('created_at', { ascending: false })
-    .limit(limit);
+    .limit(filters.limit ?? 60);
+
+  if (q) {
+    query = REFERENCE.test(q)
+      ? query.eq('reference', q.toUpperCase())
+      : // `%` and `_` are wildcards to ilike; a search for "50%" means the text.
+        query.ilike('title', `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
+  }
+  if (filters.removed) query = query.not('removed_at', 'is', null);
+
+  const { data, error } = await query;
 
   if (error) {
     console.error('[listRequests]', error.message);
@@ -301,6 +329,7 @@ export async function listRequests(limit = 60): Promise<AdminRequest[]> {
     applicationCount: r.application_count,
     cityName: r.cities?.name ?? null,
     createdAt: r.created_at,
+    removedAt: r.removed_at,
   }));
 }
 

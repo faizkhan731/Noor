@@ -96,9 +96,18 @@ async function List() {
                       {r.title}
                     </Link>
                   </h2>
-                  <Badge variant={meta.tone as BadgeProps['variant']} dot>
-                    {meta.label}
-                  </Badge>
+                  {/* A takedown replaces the status rather than sitting beside
+                      it: "Open · Removed" would read as a contradiction, and
+                      what matters to the poster is that teachers cannot see it. */}
+                  {r.removedAt ? (
+                    <Badge variant="danger" dot>
+                      Removed from the board
+                    </Badge>
+                  ) : (
+                    <Badge variant={meta.tone as BadgeProps['variant']} dot>
+                      {meta.label}
+                    </Badge>
+                  )}
                 </div>
 
                 {r.serviceNames.length > 0 && (

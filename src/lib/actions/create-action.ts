@@ -8,6 +8,7 @@ import { getSessionContext } from '@/lib/auth/session';
 import type { Role } from '@/lib/auth/redirect';
 import { hasAtLeast } from '@/lib/auth/roles';
 import { BUCKETS, hashIdentifier, rateLimiter, type BucketName } from '@/lib/rate-limit';
+import { retryAfterPhrase } from '@/lib/rate-limit/retry';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { DEFAULT_MESSAGES, fail, ok, type ActionResult } from './errors';
 
@@ -186,10 +187,12 @@ export function createAction<S extends z.ZodType | undefined, T>(
           );
 
           if (!result.allowed) {
-            const mins = Math.max(1, Math.ceil((result.resetAt.getTime() - Date.now()) / 60000));
+            // `resetAt` is when a slot actually frees in the rolling window
+            // (migration 0047) — hours away for the day-long buckets, so the
+            // phrase switches unit rather than saying "about 1,213 minutes".
             return fail(
               'RATE_LIMITED',
-              `Too many attempts. Please try again in about ${mins} minute${mins === 1 ? '' : 's'}.`,
+              `Too many attempts. Please try again in ${retryAfterPhrase(result.resetAt)}.`,
             );
           }
         }

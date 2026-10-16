@@ -17,6 +17,7 @@ import { hideReview } from './hide-review';
 */
 import {
   hideReviewSchema,
+  moderateRequestSchema,
   resolveContactMessageSchema,
   resolveReportSchema,
   reportSubjectSchema,
@@ -124,11 +125,13 @@ export const resolveReport = createAction(
       // A safeguarding resolution is *not* copied into `hidden_reason`. That column
       // is readable by every moderator on `/admin/reviews`, and the resolution of a
       // child-safety report is admin-only (docs/03 UF-7) — the same leak the audit
-      // trail had, through a different column.
+      // trail had, through a different column. The report id goes with it, so the
+      // audit row `moderate_review()` writes is partitioned with the report.
       const { error: hideError } = await hideReview(
         row.subject_id,
         true,
         row.is_safeguarding ? undefined : input.resolution,
+        input.reportId,
       );
 
       // The report *is* resolved and that cannot be rolled back from here, so this
@@ -137,6 +140,25 @@ export const resolveReport = createAction(
       // still on the scholar's public profile.
       if (hideError) {
         warning = `The report was closed, but the review could not be hidden. ${hideError}`;
+      }
+    }
+
+    if (input.hideSubject && row.subject_type === 'request') {
+      // The same rule as the review above, through `moderate_request()` (0046):
+      // the reason is the moderator's note when there is one and the report's
+      // category when there is not, and it lives in the audit row — which is
+      // partitioned by `after.report_id` — never on the request its owner reads.
+      const { error: takedownError } = await supabase.rpc('moderate_request', {
+        p_request_id: row.subject_id,
+        p_remove: true,
+        p_reason: input.resolution || undefined,
+        p_report_id: input.reportId,
+      });
+
+      if (takedownError) {
+        console.error('[moderation.resolve] takedown', takedownError.message);
+        warning =
+          'The report was closed, but the request could not be taken down. Try again from Requests.';
       }
     }
 
@@ -157,7 +179,12 @@ export const setReviewHidden = createAction(
     schema: hideReviewSchema,
     auth: 'moderator',
     rateLimit: { bucket: 'admin:review', limit: 60, windowSec: 60 * 60 },
-    audit: { subject: (input) => ({ type: 'review', id: input.reviewId }) },
+    // `moderate_review()` writes `review.hide` / `review.restore` with the
+    // before/after and the reason, in the same transaction as the change. This
+    // used to be a createAction row named `moderation.hideReview` for both
+    // directions with no payload, so hiding and restoring were indistinguishable
+    // in the trail (migration 0046).
+    audit: false,
   },
   async (_ctx, input) => {
     const { error } = await hideReview(input.reviewId, input.hidden, input.reason);
@@ -302,3 +329,51 @@ export const reportSubject = createAction(
     return ok({ reported: true, reportId: report.id });
   },
 );
+
+/**
+ * Take a request off the board, or put it back — from `/admin/requests`.
+ *
+ * The report queue reaches the same function through `resolveReport`'s
+ * `hideSubject`; this is the path for a request nobody has reported yet.
+ *
+ * `audit: false` because `moderate_request()` (migration 0046) writes
+ * `request.remove` / `request.restore` itself, with the before/after and the
+ * reason, in the same transaction as the change — and notifies the owner and any
+ * waiting applicants, in neutral words, from the same place. Staffness is checked
+ * there as well as here: staff cannot UPDATE `requests` under RLS at all, which
+ * is why the function exists.
+ */
+export const setRequestRemoved = createAction(
+  {
+    name: 'moderation.moderateRequest',
+    schema: moderateRequestSchema,
+    auth: 'moderator',
+    rateLimit: { bucket: 'admin:request', limit: 60, windowSec: 60 * 60 },
+    audit: false,
+  },
+  async (_ctx, input) => {
+    const supabase = await createClient();
+    const { data, error } = await supabase.rpc('moderate_request', {
+      p_request_id: input.requestId,
+      p_remove: input.remove,
+      p_reason: input.reason || undefined,
+    });
+
+    if (error) {
+      // 42501 — not staff, or a moderator reversing an admin's takedown. The
+      // function's message is already written to be shown.
+      if (error.code === '42501') return fail('FORBIDDEN', capitalise(error.message));
+      if (error.code === 'P0002') return fail('NOT_FOUND', 'That request no longer exists.');
+      console.error('[moderation.moderateRequest]', error.message);
+      return fail('INTERNAL', 'Could not update that request.');
+    }
+
+    // No cache tag: request reads are deliberately uncached (features/requests/
+    // queries.ts), so the board stops showing it on the very next render.
+    return ok({ removed: input.remove, removedAt: data ?? null });
+  },
+);
+
+function capitalise(message: string): string {
+  return message.charAt(0).toUpperCase() + message.slice(1) + (message.endsWith('.') ? '' : '.');
+}

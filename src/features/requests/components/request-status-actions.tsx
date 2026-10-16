@@ -36,13 +36,31 @@ export function RequestStatusActions({ request }: { request: OwnRequest }) {
       refresh();
     });
 
+  // Taken off the board by staff (migration 0046). Pausing or publishing would
+  // change nothing a teacher can see — `browse_requests()` skips it whatever its
+  // status, and re-opening it notifies nobody — so offering them would be a
+  // control that lies. Closing it, or saying it was filled, is still the
+  // poster's call and still true.
+  const removed = request.removedAt !== null;
+
   return (
     <div className="flex flex-wrap items-center gap-2">
       {pending && (
         <Loader2 className="size-4 animate-spin text-muted-foreground" aria-hidden="true" />
       )}
 
-      {request.status === 'open' && (
+      {removed && request.status !== 'withdrawn' && request.status !== 'fulfilled' && (
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={pending}
+          onClick={() => set('fulfilled', 'Marked as filled. Congratulations.')}
+        >
+          <CheckCircle2 aria-hidden="true" />I found someone
+        </Button>
+      )}
+
+      {!removed && request.status === 'open' && (
         <>
           <Button
             variant="outline"
@@ -64,7 +82,7 @@ export function RequestStatusActions({ request }: { request: OwnRequest }) {
         </>
       )}
 
-      {(request.status === 'paused' || request.status === 'expired') && (
+      {!removed && (request.status === 'paused' || request.status === 'expired') && (
         <Button
           size="sm"
           disabled={pending}

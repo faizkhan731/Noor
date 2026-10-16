@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { hashIdentifier, rateLimiter, type RateLimiter } from '@/lib/rate-limit';
+import { retryAfterMinutes } from '@/lib/rate-limit/retry';
 
 /**
  * Per-identifier OTP limits — the half of docs/09 §3 and §9 that was missing.
@@ -85,8 +86,10 @@ export async function checkOtpIdentifierLimit(
       spec.windowSec,
     );
     if (result.allowed) return { allowed: true };
-    const retryInMinutes = Math.max(1, Math.ceil((result.resetAt.getTime() - Date.now()) / 60000));
-    return { allowed: false, retryInMinutes };
+    // The limiter is a rolling window (migration 0047), so `resetAt` is when the
+    // oldest counted request leaves it — not the end of a clock quarter-hour.
+    // Minutes are always the right unit here: no OTP window exceeds 30.
+    return { allowed: false, retryInMinutes: retryAfterMinutes(result.resetAt) };
   } catch (err) {
     console.error('[auth.otp-limits] identifier check failed, denying:', err);
     return { allowed: false, retryInMinutes: Math.ceil(spec.windowSec / 60) };

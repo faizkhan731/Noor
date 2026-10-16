@@ -54,7 +54,7 @@ test.describe('TS-5 · the report affordance reaches moderation', () => {
   test('a signed-out visitor is sent to sign in, and keeps what they wrote', async ({ page }) => {
     await page.goto(`/scholars/${LISTED_SCHOLAR.slug}`);
 
-    const report = page.getByRole('button', { name: /^report$/i }).first();
+    const report = page.getByRole('button', { name: /^report this profile$/i }).first();
     await expect(report).toBeVisible();
     await report.click();
 
@@ -86,7 +86,7 @@ test.describe('TS-5 · the report affordance reaches moderation', () => {
     await as(browser, 'seeker', async (page) => {
       await page.goto(`/scholars/${LISTED_SCHOLAR.slug}`);
       await page
-        .getByRole('button', { name: /^report$/i })
+        .getByRole('button', { name: /^report this profile$/i })
         .first()
         .click();
 
@@ -119,7 +119,7 @@ test.describe('TS-5 · the report affordance reaches moderation', () => {
     await as(browser, 'seeker', async (page) => {
       await page.goto(`/scholars/${LISTED_SCHOLAR.slug}`);
       await page
-        .getByRole('button', { name: /^report$/i })
+        .getByRole('button', { name: /^report this profile$/i })
         .first()
         .click();
 

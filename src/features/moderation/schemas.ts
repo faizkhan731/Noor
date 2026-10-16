@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { REPORT_SUBJECT_TYPES } from './report-subjects';
+
 /**
  * Why these are not in `actions.ts`.
  *
@@ -67,22 +69,46 @@ export const hideReviewSchema = z.object({
   reason: z.string().trim().max(300).optional(),
 });
 
+/**
+ * Take a request off the board, or put it back (migration 0046).
+ *
+ * The same shape as `suspendSchema` and for the same reason: a reason is
+ * required to take something down — it is the only record of *why*, and it is
+ * kept in the audit row rather than on the request, which its owner can read —
+ * and is meaningless to restore. `moderate_request()` refuses a takedown without
+ * one too, so this is the error message rather than the rule.
+ */
+export const moderateRequestSchema = z
+  .object({
+    requestId: z.string().uuid(),
+    remove: z.boolean(),
+    reason: z.string().trim().max(500).optional(),
+  })
+  .superRefine((value, ctx) => {
+    if (value.remove && (value.reason ?? '').length < 3) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['reason'],
+        message: 'Say why — it is recorded in the audit log. The poster is not shown it.',
+      });
+    }
+  });
+
 export const resolveContactMessageSchema = z.object({
   messageId: z.string().uuid(),
   status: z.enum(['actioned', 'dismissed']),
   resolution: z.string().trim().max(1000).optional(),
 });
 
-/**
- * Mirrors the CHECK constraint on `reports.subject_type` (migration 0005).
- *
- * One list, so `ReportControl` cannot be pointed at a subject the database would
- * refuse: a typo in a call site is a compile error rather than a 500 at the moment
- * somebody tries to report abuse.
- */
-export const REPORT_SUBJECT_TYPES = ['scholar', 'review', 'message', 'booking', 'profile'] as const;
-
-export type ReportSubjectType = (typeof REPORT_SUBJECT_TYPES)[number];
+// The subject list and its nouns live in ./report-subjects.ts, which has no zod
+// import, so the client-side `ReportControl` can name its button without pulling
+// the validator into every page that offers a report.
+export {
+  REPORT_SUBJECT_NOUNS,
+  REPORT_SUBJECT_TYPES,
+  reportButtonName,
+  type ReportSubjectType,
+} from './report-subjects';
 
 export const reportSubjectSchema = z.object({
   subjectType: z.enum(REPORT_SUBJECT_TYPES),

@@ -108,6 +108,29 @@ describe('checkOtpIdentifierLimit', () => {
     ).resolves.toEqual({ allowed: false, retryInMinutes: 2 });
   });
 
+  it('reports the rolling-window wait, not the length of the window', async () => {
+    // Migration 0047: the limiter is a sliding window, so a denial four minutes
+    // after the oldest of three requests frees a slot in eleven, not fifteen —
+    // and certainly not "whenever the clock next reaches a quarter-hour".
+    await expect(
+      checkOtpIdentifierLimit(
+        'request',
+        { channel: 'email', email: 'a@b.test' },
+        limiter({ allowed: false, resetInMs: 11 * 60_000 - 500 }),
+      ),
+    ).resolves.toEqual({ allowed: false, retryInMinutes: 11 });
+  });
+
+  it('never tells the user to wait zero minutes', async () => {
+    await expect(
+      checkOtpIdentifierLimit(
+        'verify',
+        { channel: 'phone', phone: '+91 90000 00001' },
+        limiter({ allowed: false, resetInMs: 2_000 }),
+      ),
+    ).resolves.toEqual({ allowed: false, retryInMinutes: 1 });
+  });
+
   it('fails CLOSED when the limiter throws', async () => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
     await expect(
@@ -117,6 +140,18 @@ describe('checkOtpIdentifierLimit', () => {
         limiter(new Error('connection refused')),
       ),
     ).resolves.toMatchObject({ allowed: false });
+    spy.mockRestore();
+  });
+
+  it('fails closed with a retry hint as long as the whole window', async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await expect(
+      checkOtpIdentifierLimit(
+        'request',
+        { channel: 'phone', phone: '+91 90000 00001' },
+        limiter(new Error('connection refused')),
+      ),
+    ).resolves.toEqual({ allowed: false, retryInMinutes: 30 });
     spy.mockRestore();
   });
 });

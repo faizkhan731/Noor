@@ -153,18 +153,41 @@ const PUBLIC_ROUTES = [
   '/become-a-scholar',
   '/join',
   '/login',
-  '/403',
 ] as const;
 
 test.describe('every public route renders and stays quiet', () => {
   for (const path of PUBLIC_ROUTES) {
     test(`${path}`, async ({ page }) => {
-      // `/403` is deliberately terse — a refusal with a way out and nothing else.
-      // Measured at 187 characters; the floor is set just under it rather than
-      // dropped, so a *blank* 403 still fails.
-      await check(page, path, path === '/403' ? { minText: 150 } : {});
+      await check(page, path);
     });
   }
+
+  test('/403 answers 403 and renders the refusal, not a crash', async ({ page }) => {
+    // Its own test rather than a PUBLIC_ROUTES entry since ADR-010: `/403` calls
+    // `forbidden()` and is prerendered *as a 403*, which is what lets the proxy's
+    // rewrite answer 403 — so the sweep's `< 400` would now be the wrong assertion.
+    const findings = watch(page);
+    const res = await page.goto('/403');
+    expect(res?.status()).toBe(403);
+
+    await expect(page.getByRole('heading', { level: 1, name: /don.t have access/i })).toBeVisible();
+    await expect(page.getByRole('link', { name: /go home/i }).first()).toBeVisible();
+
+    // Deliberately terse — a refusal with a way out and nothing else. Measured at
+    // 187 characters; the floor sits just under it, so a *blank* 403 still fails.
+    const content = await visibleContent(page);
+    expect(content.hasMain, '/403 has no <main> landmark').toBe(true);
+    expect(content.textLength).toBeGreaterThanOrEqual(150);
+
+    // As for the 404 below: the browser logs every non-2xx document load as a
+    // console error, so a *correct* 403 reports one by construction.
+    const unexpected = findings.errors.filter((e) => !/Failed to load resource.*403/.test(e));
+    expect(unexpected, '/403 logged errors beyond its own status').toEqual([]);
+    // The document's own 403 is the point of the test, not a failed request; any
+    // other non-2xx response (a chunk, a prefetch) is still a finding.
+    const failed = findings.failed.filter((f) => !/^403 \S+\/403$/.test(f));
+    expect(failed, '/403 had failed requests beyond its own status').toEqual([]);
+  });
 
   test('a route that does not exist renders the 404 page, not a crash', async ({ page }) => {
     const findings = watch(page);

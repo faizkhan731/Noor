@@ -544,7 +544,7 @@ create table public.saved_searches (
 create table public.reports (
   id uuid primary key default gen_random_uuid(),
   reporter_id uuid references public.profiles(id) on delete set null,
-  subject_type text not null,   -- scholar | review | message | booking
+  subject_type text not null,   -- scholar | review | message | booking | profile | request (0046)
   subject_id text not null,
   reason text not null, details text,
   is_safeguarding boolean not null default false,   -- UF-7: admin-only partition
@@ -569,11 +569,17 @@ create table public.audit_log (
   created_at timestamptz not null default now()
 );
 
+-- A sliding log (0047): one row per *allowed* hit; check_rate_limit() counts the
+-- hits in the trailing window. `window_start` until 0047, when the limiter was a
+-- clock-aligned fixed window that let a boundary burst through at twice the limit.
 create table public.rate_limits (
   bucket text not null, identifier text not null,
-  window_start timestamptz not null, count int not null default 0,
-  primary key (bucket, identifier, window_start)
+  hit_at timestamptz not null,
+  expires_at timestamptz not null,       -- hit_at + the window it was counted under; pruning only
+  count int not null default 1,          -- >1 only for same-microsecond hits
+  primary key (bucket, identifier, hit_at)
 );
+create index rate_limits_expiry_ix on public.rate_limits (expires_at);
 ```
 
 ## 9. Row Level Security
@@ -1026,6 +1032,50 @@ to the internet. The RLS policy does not know the difference between a headline 
 `compute_completion_score()` now credits the availability band for **either** form — the weekday grid
 or the coarse buckets — because a scholar on a phone should not have to build a timetable to publish.
 
+### 15.7 Reporting a request, and taking one down (migration 0046)
+
+```sql
+requests.removed_at timestamptz                  -- set and cleared by moderate_request() only
+moderate_request(p_request_id, p_remove, p_reason, p_report_id) returns timestamptz
+my_application_requests() returns table (…, removed boolean)   -- gains `removed`
+```
+
+A request is broadcast to every matching teacher — the widest audience any user-written text has here
+— and until 0046 it was the one thing nobody could report and staff could not remove:
+`reports.subject_type` did not list it, and `requests_owner_all` lets staff SELECT but its WITH CHECK
+is owner-only, so a staff UPDATE fails. `request` is now a reportable subject, and a takedown is a
+`security definer` function rather than a widened policy.
+
+**A takedown is `removed_at`, orthogonal to `status`.** Folding it into `request_status` would have
+made restore lossy (open? paused? expired?) and every status check in the seeker's own UI conditional
+on a moderator. What it does, all in the database:
+
+| Effect                                  | Where                                                                                                                                                                            |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Gone from the board and the detail      | `browse_requests()`, `request_detail()`                                                                                                                                          |
+| No new application                      | `enforce_application_safeguarding()` → 23514, the same "no longer open" as a closed request                                                                                      |
+| Not fanned out if the owner re-opens it | `notify_matching_scholars()`                                                                                                                                                     |
+| Only moderation can move it             | `protect_request_moderation()` — the owner has UPDATE on the row, and RLS restricts rows, not columns; the function sets a transaction-local flag nothing a client can call sets |
+
+`moderate_request()` is staff-only (checked inside, first); a takedown requires a reason of three or
+more characters, or a report whose category becomes the reason; a report must be about **this**
+request, and a safeguarding one is admin-only exactly as in `resolve_report()`; an admin's takedown is
+reversed only by an admin (the moderator is told it is above their level, not why). It is idempotent —
+re-asserting the current state writes nothing — and in one transaction it writes `request.remove` /
+`request.restore` under subject `request` with `before {removed, status}` → `after {removed, reason,
+report_id?}`, tells the owner in neutral words, and on removal tells every applicant whose reply is
+`sent` or `shortlisted` that the request is no longer available. Their applications are left exactly as
+they were, so a restore loses nothing.
+
+**The reason is not on the row.** The owner reads every column of their own request; a moderator's
+note is not something to hand the person it is about, and a reason copied from a safeguarding report
+would leak the partition to the very person reported. It lives in the audit row, which §17.2
+partitions. The owner's dashboard says the request was taken off the board, that existing replies
+are kept, and how to contest it.
+
+Covered by `supabase/tests/request_moderation.test.sql` (49 assertions), including a positive control
+for the fan-out so "not fanned out" cannot pass vacuously.
+
 ---
 
 ## 16. Contact messages (migration 0035)
@@ -1164,7 +1214,8 @@ reports the rest of the system hides from them. Fixed in both layers:
 
 - **Writers.** `createAction`'s `audit` option takes an `AuditSpec` that names the subject:
   `moderation.report` → `report`, `contact.resolve` → `contact_message`, `moderation.hideReview` →
-  `review`, `verification.submit`/`withdraw` → `verification_request`. Actions whose `security definer`
+  `review` (since 0046 written by `moderate_review()` instead, as `review.hide` / `review.restore` —
+  §17.2), `verification.submit`/`withdraw` → `verification_request`. Actions whose `security definer`
   function already writes the row — `resolve_report`, `suspend_user`, `decide_verification` — set
   `audit: false` instead of adding a subject-less duplicate.
 - **Reader.** A moderator sees a `report` or `contact_message` row only if the subject resolves to a
@@ -1187,6 +1238,39 @@ row whose subject no longer resolves — yields **zero** rows to a moderator thr
 reader offers, the ordinary rows still reach them, an admin sees all of it, and a teacher's History
 contains the approval, submission, suspension, expiry and listing change and nothing about anyone else.
 The file fails 13 of 24 against the 0037 reader.
+
+### 17.2 What changed, findable by any part of its name (migration 0046)
+
+```sql
+read_audit_log(...)      -- same signature and grants; segment matching; after.report_id partition
+moderate_review(p_review_id, p_hidden, p_reason, p_report_id) returns table (scholar_id, slug)
+```
+
+**The action filter matches the start of any dot-separated segment, case-insensitively.**
+`p_action => 'report'` matched `report.actioned` but not `moderation.report`, so "who raised reports
+this week" returned nothing — and the empty-state link on `/admin/reports` is `?action=report`. The old
+reader also lower-cased the needle and not the action, so a camelCase action (`moderation.hideReview`)
+could never be found by its own name. The match is `starts_with(lower(action), needle) or
+position('.' || needle in lower(action)) > 0` — a literal match, so `%` and `_` mean themselves. The
+partition predicates are unchanged and still ANDed in, so a wider match cannot surface a row a
+moderator could not already see.
+
+**Hiding and restoring a review are different rows.** `moderation.hideReview` was one createAction
+row for both directions with no payload. `moderate_review()` does the update and writes
+`review.hide` / `review.restore` with `before {is_hidden}` → `after {is_hidden, reason, report_id?}` in
+one transaction, the shape `suspend_user()` already had, and writes nothing for a no-op. Both the
+`/admin/reviews` path and the report-queue path call it, so the action layer's own row is gone
+(`audit: false`). Staff-only, checked inside; a safeguarding report is admin-only.
+
+**A decision taken on a report is partitioned with it.** Both new writers record the report they act on
+as `after.report_id`. A moderator sees such a row only if that id resolves to a **non**-safeguarding
+report — the same positive, fail-closed test §17.1 applies to `report` subjects — so an admin taking a
+request down over a child-safety report does not tell every moderator so through the trail. What a
+moderator can still see is the effect: a request marked taken down, or a review hidden. That is the same
+disclosure `reviews.is_hidden` has always made, and a later `request.restore` row (which names no
+report) is visible to them; neither says why.
+
+Covered by `supabase/tests/request_moderation.test.sql` §7–§9.
 
 ---
 
@@ -1355,3 +1439,44 @@ which is all digits often enough (every seeded `11111111-…` id) that erasing s
 `enforce_slug_privacy()` exempts exactly `^deleted-[a-r]{12}$`: those letters come from the id,
 never from an email or phone, so the guard's email check could only ever misfire there.
 `account_erasure.test.sql` exercises it on a seeded all-digit id.
+
+## 22. Unanswered-enquiry reminders (migration 0045)
+
+```sql
+create table public.booking_nudges (
+  booking_id uuid references public.bookings(id) on delete cascade,
+  kind text check (kind in ('scholar_reply_48h', 'seeker_alternatives_72h')),
+  sent_at timestamptz not null default now(),
+  primary key (booking_id, kind)
+);
+
+nudge_pending_scholars(p_after interval default '48 hours') returns int     -- claim + notify, one statement
+seeker_nudges_due(p_after interval default '72 hours', p_limit int)          -- read-only selection
+record_seeker_nudge(p_booking_id, p_title, p_body, p_url, p_data, p_after)  -- claim + notify, returns boolean
+```
+
+All three are `security definer` and `service_role`-only, driven by `/api/cron/maintenance` after
+`expire_stale_bookings()` (docs/03 UF-1, docs/10 §1).
+
+**A table, not columns on `bookings`.** `bookings` is table-level `UPDATE` for `authenticated`,
+policed by `bookings_party_update`: a party may write any column of their own booking. A
+`seeker_nudged_at` column would be writable by the scholar, who could stamp it and stop the platform
+pointing the seeker at their competitors. `booking_nudges` has RLS on, **no policy and no client
+grant** — it is in the documented service-role-only set in `rls_coverage.test.sql`, like
+`email_outbox`.
+
+**At most once.** Every marker is written `insert … on conflict (booking_id, kind) do nothing
+returning`, and the notification is written only for markers this call returned, in the same
+transaction. Two overlapping cron runs serialise on the key: the second inserts nothing and notifies
+nobody. Selection is `status = 'pending' and created_at <= now() - p_after and expires_at > now()`,
+so an answered, expired or too-young enquiry is never reminded; `record_seeker_nudge` repeats the
+test inside its claiming insert, so a booking answered between selection and send claims nothing.
+The recipient is read from the booking, never supplied by the caller.
+
+**Who chooses the 72h suggestions.** The application, through `search_scholars()` (the same path and
+ranking as search, so TS-1 and TS-4 hold by construction), regrouped by `rankAlternatives()` — see
+docs/10 §2. The database owns _which bookings are due_ and _that each is told once_.
+
+**Email** follows from the `notifications` insert via the outbox trigger (§14), so opt-out,
+suspension and erasure apply unchanged. `supabase/tests/booking_nudges.test.sql` covers selection,
+idempotency across repeated runs, routing, the email preference and client reach.

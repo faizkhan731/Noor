@@ -214,8 +214,14 @@ interface RateLimiter {
 }
 ```
 
-Default implementation: Postgres fixed-window over `rate_limits` in a single atomic upsert
-(`insert … on conflict do update set count = rate_limits.count + 1 returning count`). No Redis at launch;
+Default implementation: a Postgres **rolling window** (sliding log) over `rate_limits`, in
+`check_rate_limit()` (migration 0047). Each _allowed_ hit is a row; a check takes a per-key
+transaction-scoped advisory lock, counts the hits in the trailing `windowSec` seconds, and records a
+new one only if it fits — so a limit holds over **every** window, wherever it starts. It replaced a
+clock-aligned fixed window (0011) under which "3 per 15 min" meant "3 per clock quarter-hour", and a
+burst straddling a boundary got six. Refusals are not recorded (retrying cannot extend a lockout), and
+`resetAt` is when the oldest counted hit leaves the window — the real wait, which `lib/rate-limit/retry.ts`
+turns into "about N minutes" / "about N hours". Fails closed in the caller. No Redis at launch;
 swapping in Upstash is one binding change (D7).
 
 Buckets: `otp:email` 3/15m · `otp:verify` 5/15m · `booking:create` 5/d · `booking:pair` 2/d ·

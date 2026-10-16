@@ -191,6 +191,44 @@ landed, 90/90, but "Everyone" and "All" stalled on every client attempt, so the 
 the wrong default. Cross-route `<Link>`s are unchanged. Re-measure with the same probe on the next
 upgrade; if same-route `<Link>`s commit, `DocumentLink` can go back to `<Link>`.
 
+## Amendment 2 — the refresh deadline counts from the payload, not the click
+
+`useResilientRefresh`'s flat 6 s deadline was the right fallback and the wrong clock. On the larger
+console pages the post-mutation refresh stalls on nearly every attempt, so every Suspend, Restore and
+"Publish my profile" waited out the whole deadline before the reload — although the write had committed
+in ~150 ms and the refresh's RSC payload had **arrived complete** at ~250 ms. Measured against an
+isolated production build (`next build && next start -p 3107`, painted Playwright page,
+`visibilityState: visible`):
+
+| action                                      | stalled       | before: median (range) | after: median (range) |
+| ------------------------------------------- | ------------- | ---------------------- | --------------------- |
+| `/admin/users` Suspend + Restore (×10 each) | 17/20 → 19/20 | 6.86 s (0.32–7.69 s)   | 1.33 s (0.99–2.13 s)  |
+| scholar's Publish / Hide (×5 each)          | 7/10 → 10/10  | 6.85 s (0.19–6.88 s)   | 1.32 s (1.31–1.34 s)  |
+
+Times are click → the **server-rendered** result visible (the row's `suspended` badge, the toggle's
+heading), not a control flipping locally. The residual ~0.65 s after the reload fires is the document
+load and Suspense reveal of the page itself.
+
+**The change.** `useResilientRefresh` now watches resource timing (`PerformanceObserver`, `buffered`) for
+the refresh's own payload — same origin, same pathname, an `_rsc` parameter, started after `refresh()`
+was called — and reloads `COMMIT_GRACE_MS` (500 ms) after its `responseEnd` if `settled` still has not
+changed. `REFRESH_DEADLINE_MS` (6 s from the click) stays as the backstop for a browser that reports no
+resource timing. A server action's own POST has no `_rsc` and an earlier prefetch fails the start-time
+test, so neither arms the grace.
+
+**Why 500 ms is safe.** On every successful refresh measured (the publish toggle, 7 of 7), React
+committed **1–2 ms** after the payload's `responseEnd`. A slow connection cannot be mistaken for the
+stall, because the clock does not start until the bytes are in the browser — which is the property the
+flat deadline lacked. 500 ms leaves two orders of magnitude for a slow phone rendering a large page; a
+false positive costs one document load, which is the unenhanced path these pages support anyway.
+`tests/unit/router-guard.test.ts` holds the grace between 200 ms and the backstop and asserts the
+observer is there.
+
+No call site changed: every one of the ~20 `useResilientRefresh` users — including
+`features/onboarding/components/publish-toggle.tsx`, which this change fixes without touching — gets
+the shorter recovery. The decision to reload rather than retry stands: on these pages a second
+`router.refresh()` stalls as reliably as the first.
+
 ## Related
 
 ADR-006 records a second measured divergence between Next 16.2's documented and actual behaviour,

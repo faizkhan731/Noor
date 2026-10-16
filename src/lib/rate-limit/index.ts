@@ -46,9 +46,15 @@ export const BUCKETS = {
 export type BucketName = keyof typeof BUCKETS;
 
 /**
- * Postgres implementation. The atomic increment lives in `check_rate_limit()`
- * (migration 0011) — doing read-then-write here would let concurrent requests
- * race past the limit.
+ * Postgres implementation. The atomic check lives in `check_rate_limit()` —
+ * doing read-then-write here would let concurrent requests race past the limit.
+ *
+ * **A rolling window** (migration 0047), not a clock-aligned one: `limit` hits
+ * in any `windowSec`-second span, wherever it starts. The fixed window it
+ * replaced (0011) reset on the clock, so a burst straddling a boundary got twice
+ * the limit. Only allowed hits are recorded, and `resetAt` is when the next slot
+ * frees — the oldest counted hit leaving the window — so a caller can tell the
+ * user how long to actually wait (`./retry.ts`).
  */
 class PostgresRateLimiter implements RateLimiter {
   async check(

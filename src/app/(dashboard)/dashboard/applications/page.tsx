@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { ArrowRight, MessageSquare, Send } from 'lucide-react';
 
+import { ReportControl } from '@/features/moderation/components/report-control';
 import { WithdrawApplication } from '@/features/requests/components/application-actions';
 import { timeAgo } from '@/features/requests/components/request-card';
 import { getMyApplications } from '@/features/requests/queries';
@@ -98,9 +99,18 @@ async function List() {
                         {a.quotedAmountMinor !== null && quote ? ` · you quoted ${quote}` : ''}
                       </p>
                     </div>
-                    <Badge variant={meta.tone as BadgeProps['variant']} dot>
-                      {meta.label}
-                    </Badge>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {/* Taken off the board by staff (0046). Said once, without a
+                          reason — the same thing a closed request tells a teacher. */}
+                      {a.requestRemoved && (
+                        <Badge variant="neutral" dot>
+                          No longer available
+                        </Badge>
+                      )}
+                      <Badge variant={meta.tone as BadgeProps['variant']} dot>
+                        {meta.label}
+                      </Badge>
+                    </div>
                   </div>
 
                   <blockquote className="line-clamp-3 border-s-2 border-border-strong ps-4 text-sm leading-relaxed text-subtle-foreground">
@@ -114,19 +124,31 @@ async function List() {
                     </p>
                   )}
 
-                  {(a.conversationId || a.status === 'sent') && (
-                    <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
-                      {a.conversationId && (
-                        <Button asChild variant="outline" size="sm">
-                          <Link href={`/dashboard/messages/${a.conversationId}`}>
-                            <MessageSquare aria-hidden="true" />
-                            Message {a.counterpartyName}
-                          </Link>
-                        </Button>
-                      )}
-                      {a.status === 'sent' && <WithdrawApplication applicationId={a.id} />}
-                    </div>
-                  )}
+                  <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
+                    {a.conversationId && (
+                      <Button asChild variant="outline" size="sm">
+                        <Link href={`/dashboard/messages/${a.conversationId}`}>
+                          <MessageSquare aria-hidden="true" />
+                          Message {a.counterpartyName}
+                        </Link>
+                      </Button>
+                    )}
+                    {a.status === 'sent' && <WithdrawApplication applicationId={a.id} />}
+                    {/* The request is reportable from here too, and has to be:
+                        the board's detail page 404s once a request is paused,
+                        filled or closed, so for every request that is no longer
+                        open this is the only place a teacher still sees it.
+                        `ms-auto` keeps it apart from the actions on the reply. */}
+                    {!a.requestRemoved && (
+                      <ReportControl
+                        subjectType="request"
+                        subjectId={a.requestId}
+                        subjectLabel={`“${a.requestTitle}”`}
+                        returnTo="/dashboard/applications"
+                        className="ms-auto"
+                      />
+                    )}
+                  </div>
                 </CardContent>
               </Card>
             </StackItem>

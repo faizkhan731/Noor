@@ -17,13 +17,18 @@ import { resolveReport } from '../actions';
  */
 export function ReportActions({
   reportId,
-  canHideSubject,
+  takedown,
+  subjectDown = false,
   isSafeguarding,
 }: {
   reportId: string;
-  canHideSubject: boolean;
+  /** What "Action" can also take down: a review (hidden) or a request (off the board). */
+  takedown: 'review' | 'request' | null;
+  /** Already hidden or taken down — nothing to offer. */
+  subjectDown?: boolean;
   isSafeguarding: boolean;
 }) {
+  const canHideSubject = takedown !== null && !subjectDown;
   // The queue selects `status = 'open'`, so a resolved report stops rendering these
   // controls and unmounting is what stands the watchdog down. A refresh that
   // never commits leaves the row on screen looking untouched — the case the
@@ -73,7 +78,9 @@ export function ReportActions({
             onChange={(e) => setHide(e.target.checked)}
             className="size-4 accent-[var(--primary)]"
           />
-          Hide this review when actioning
+          {takedown === 'request'
+            ? 'Take this request off the board when actioning'
+            : 'Hide this review when actioning'}
         </label>
       )}
 

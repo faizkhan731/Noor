@@ -4,6 +4,16 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { CalendarPlus, PenLine } from 'lucide-react';
 
+import { getAlternativesForBooking } from '@/features/booking/alternatives';
+import {
+  alternativesIntro,
+  parseDeclineReason,
+  showsAlternatives,
+} from '@/features/booking/alternatives-rank';
+import {
+  AlternativeScholars,
+  AlternativeScholarsSkeleton,
+} from '@/features/booking/components/alternative-scholars';
 import { BookingActions } from '@/features/booking/components/booking-actions';
 import { BookingStatusBadge } from '@/features/booking/components/booking-card';
 import { ContactPanel } from '@/features/booking/components/contact-panel';
@@ -12,6 +22,7 @@ import { MessageThread } from '@/features/messaging/components/message-thread';
 import { getConversationForBooking } from '@/features/messaging/queries';
 import { ReportControl } from '@/features/moderation/components/report-control';
 import { requireUser } from '@/lib/auth/guards';
+import { createClient } from '@/lib/supabase/server';
 import { formatDateTime, formatDay } from '@/lib/format/date';
 import { formatSalaryRange } from '@/lib/format/money';
 import { DashboardHeader } from '@/shared/layout/page-header';
@@ -77,6 +88,12 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
   if (!detail) notFound();
 
   const { booking, events, viewerIsScholar } = detail;
+  const decline = parseDeclineReason(booking.declineReason);
+  // The seeker's next step when this one did not work out (docs/03 UF-1, UF-3).
+  // The scholar never sees it — suggesting their competitors to them is not a
+  // feature.
+  const offerAlternatives =
+    !viewerIsScholar && showsAlternatives(booking.status, booking.createdAt);
 
   // Only fetched once unlocked — the RPC returns nothing before acceptance, so
   // there is no branch here that could leak by mistake.
@@ -133,6 +150,8 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
           contact={contact}
           counterpartyName={booking.counterpartyName}
           viewerIsScholar={viewerIsScholar}
+          status={booking.status}
+          contactUnlocked={booking.contactUnlocked}
         />
 
         <Card>
@@ -190,9 +209,16 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
               </div>
             )}
 
+            {/* The stored value is a code (`out_of_area: note`); it rendered raw,
+                so a seeker read "Declined: out_of_area". The label is what the
+                scholar chose from. */}
             {booking.declineReason && (
               <p className="text-sm text-muted-foreground">
-                Declined: <span className="text-foreground">{booking.declineReason}</span>
+                Declined:{' '}
+                <span className="text-foreground">
+                  {decline.label ?? decline.note}
+                  {decline.label && decline.note ? ` — “${decline.note}”` : null}
+                </span>
               </p>
             )}
             {booking.cancelReason && (
@@ -218,6 +244,34 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
             />
           </CardContent>
         </Card>
+
+        {offerAlternatives && (
+          <section
+            id="alternatives"
+            aria-labelledby="alternatives-heading"
+            className="flex scroll-mt-24 flex-col gap-4"
+          >
+            <PanelHeading id="alternatives-heading" title="Other scholars who could help" />
+            {/* Its own boundary: three searches the rest of the page need not
+                wait for. The fallback holds the grid's space. The intro renders
+                inside, because what it may truthfully say depends on the count. */}
+            <Suspense fallback={<AlternativeScholarsSkeleton />}>
+              <Alternatives
+                bookingId={booking.id}
+                intro={(count) =>
+                  alternativesIntro({
+                    status: booking.status,
+                    reason: decline.code,
+                    mode: booking.mode,
+                    counterpartyName: booking.counterpartyName,
+                    serviceName: booking.serviceName,
+                    count,
+                  })
+                }
+              />
+            </Suspense>
+          </section>
+        )}
 
         {/* A completed booking is the only thing that can produce a review, so the
           prompt lives here rather than in a generic "rate us" nag. */}
@@ -310,6 +364,33 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
         </section>
       </div>
     </>
+  );
+}
+
+/**
+ * Read with the seeker's own client: RLS gives them their booking and their own
+ * other enquiries (who to exclude); the candidates themselves come from the
+ * public `search_scholars()` path inside `getAlternativesForBooking`.
+ */
+async function Alternatives({
+  bookingId,
+  intro,
+}: {
+  bookingId: string;
+  intro: (count: number) => string;
+}) {
+  const supabase = await createClient();
+  const result = await getAlternativesForBooking(supabase, bookingId);
+  if (!result) return null;
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="-mt-2 text-sm text-muted-foreground">{intro(result.scholars.length)}</p>
+      <AlternativeScholars
+        scholars={result.scholars}
+        browseHref={result.browseHref}
+        serviceName={result.serviceName}
+      />
+    </div>
   );
 }
 

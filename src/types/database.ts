@@ -205,6 +205,32 @@ export type Database = {
           },
         ]
       }
+      booking_nudges: {
+        Row: {
+          booking_id: string
+          kind: string
+          sent_at: string
+        }
+        Insert: {
+          booking_id: string
+          kind: string
+          sent_at?: string
+        }
+        Update: {
+          booking_id?: string
+          kind?: string
+          sent_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_nudges_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bookings: {
         Row: {
           agreed_amount_minor: number | null
@@ -972,20 +998,23 @@ export type Database = {
         Row: {
           bucket: string
           count: number
+          expires_at: string
+          hit_at: string
           identifier: string
-          window_start: string
         }
         Insert: {
           bucket: string
           count?: number
+          expires_at: string
+          hit_at: string
           identifier: string
-          window_start: string
         }
         Update: {
           bucket?: string
           count?: number
+          expires_at?: string
+          hit_at?: string
           identifier?: string
-          window_start?: string
         }
         Relationships: []
       }
@@ -1157,6 +1186,7 @@ export type Database = {
           notes: string | null
           notes_redacted: boolean
           reference: string
+          removed_at: string | null
           seeker_id: string
           state_id: number | null
           status: Database["public"]["Enums"]["request_status"]
@@ -1186,6 +1216,7 @@ export type Database = {
           notes?: string | null
           notes_redacted?: boolean
           reference?: string
+          removed_at?: string | null
           seeker_id: string
           state_id?: number | null
           status?: Database["public"]["Enums"]["request_status"]
@@ -1215,6 +1246,7 @@ export type Database = {
           notes?: string | null
           notes_redacted?: boolean
           reference?: string
+          removed_at?: string | null
           seeker_id?: string
           state_id?: number | null
           status?: Database["public"]["Enums"]["request_status"]
@@ -2125,16 +2157,39 @@ export type Database = {
         Returns: undefined
       }
       mark_email_sent: { Args: { p_id: number }; Returns: undefined }
+      moderate_request: {
+        Args: {
+          p_reason?: string
+          p_remove: boolean
+          p_report_id?: string
+          p_request_id: string
+        }
+        Returns: string
+      }
+      moderate_review: {
+        Args: {
+          p_hidden: boolean
+          p_reason?: string
+          p_report_id?: string
+          p_review_id: string
+        }
+        Returns: {
+          scholar_id: string
+          slug: string
+        }[]
+      }
       my_application_requests: {
         Args: never
         Returns: {
           application_id: string
           reference: string
+          removed: boolean
           request_id: string
           status: Database["public"]["Enums"]["request_status"]
           title: string
         }[]
       }
+      nudge_pending_scholars: { Args: { p_after?: string }; Returns: number }
       opaque_scholar_slug: { Args: never; Returns: string }
       prayer_cities: {
         Args: { p_limit?: number }
@@ -2177,6 +2232,17 @@ export type Database = {
           scholar_id: string
           was: number
         }[]
+      }
+      record_seeker_nudge: {
+        Args: {
+          p_after?: string
+          p_body: string
+          p_booking_id: string
+          p_data?: Json
+          p_title: string
+          p_url: string
+        }
+        Returns: boolean
       }
       redact_contact_details: { Args: { p_body: string }; Returns: string }
       rederive_draft_slug: { Args: { p_user_id: string }; Returns: string }
@@ -2311,6 +2377,16 @@ export type Database = {
           verification_level: Database["public"]["Enums"]["verification_level"]
           verified_at: string
           years_experience: number
+        }[]
+      }
+      seeker_nudges_due: {
+        Args: { p_after?: string; p_limit?: number }
+        Returns: {
+          booking_id: string
+          reference: string
+          scholar_id: string
+          scholar_name: string
+          seeker_id: string
         }[]
       }
       slug_exposes_contact: {
