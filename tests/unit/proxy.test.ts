@@ -187,6 +187,23 @@ describe('proxy', () => {
       expect(probeCalls).toEqual([]);
     });
 
+    it('lets a server-action POST through to the action, unprobed and unrefused', async () => {
+      // A reply posted from a tab opened before the request was taken down: the
+      // record is gone, but rewriting the POST would turn the action's own "no
+      // longer open" into Next's "Server Action not found" and the error boundary.
+      asRole('seeker');
+      probeResult = false;
+      const post = (path: string) =>
+        new NextRequest(new URL(path, 'http://localhost:3001'), {
+          method: 'POST',
+          headers: { 'next-action': '7fc9577c' },
+        });
+      expect(rewrittenTo(await proxy(post(`/dashboard/opportunities/${ID}`)))).toBeNull();
+      // Nor does the role gate catch it: createAction() enforces the role.
+      expect(rewrittenTo(await proxy(post('/admin/users')))).toBeNull();
+      expect(probeCalls).toEqual([]);
+    });
+
     it('never probes a static sibling such as /dashboard/my-requests/new', async () => {
       asRole('seeker');
       await proxy(req('/dashboard/my-requests/new'));

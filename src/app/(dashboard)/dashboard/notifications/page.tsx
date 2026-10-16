@@ -10,6 +10,7 @@ import { createClient } from '@/lib/supabase/server';
 import { cn } from '@/lib/utils/cn';
 import { DashboardHeader } from '@/shared/layout/page-header';
 
+import { isHashHref } from '@/config/nav';
 import {
   EmptyState,
   HeaderSkeleton,
@@ -102,7 +103,12 @@ async function Feed() {
 
                 <div className="min-w-0 flex-1">
                   <p className={cn('text-sm', isUnread ? 'font-semibold' : 'font-medium')}>
-                    {n.url ? (
+                    {n.url && isHashHref(n.url) ? (
+                      // Plain <a> for a fragment URL — see `isHashHref`.
+                      <a href={n.url} className="after:absolute after:inset-0 after:content-['']">
+                        {n.title}
+                      </a>
+                    ) : n.url ? (
                       <Link
                         href={n.url}
                         className="after:absolute after:inset-0 after:content-['']"

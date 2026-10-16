@@ -127,6 +127,20 @@ function isPrefetch(request: NextRequest): boolean {
 }
 
 /**
+ * A page load — a document or an RSC navigation — as opposed to a server-action
+ * POST to the same URL. Only page loads are refused here. An action posted from a
+ * tab opened before the record went away (a request taken down, an enquiry
+ * withdrawn) must reach `createAction()`, which runs its own auth and role checks
+ * and returns the product's refusal ("no longer open"); rewriting the POST to a
+ * refusal page instead makes Next answer "Server Action not found" and the user
+ * lands on the error boundary. The boundary for actions is the action layer plus
+ * RLS, never this file (docs/09 §7).
+ */
+function isPageLoad(request: NextRequest): boolean {
+  return request.method === 'GET' || request.method === 'HEAD';
+}
+
+/**
  * Can the caller see the record this URL names? The same read under the same
  * RLS as the page, so the answer is the page's answer, one step earlier.
  *
@@ -195,7 +209,7 @@ export async function proxy(request: NextRequest) {
   // the guard takes the *lower* of the two, so anything refused here is refused
   // there too, and a demotion the claim has not caught up with is still caught
   // by the guard (`requireRole()` → a client hop to /403, which answers 403).
-  if (isRoleRefused(pathname, readRoleClaim(user))) {
+  if (isPageLoad(request) && isRoleRefused(pathname, readRoleClaim(user))) {
     return refuse(request, response, FORBIDDEN_PATH);
   }
 
@@ -204,7 +218,7 @@ export async function proxy(request: NextRequest) {
   // shell had streamed with a 200; asking first is the only way to answer 404
   // (Next's streaming guide, "The HTTP contract"). One indexed lookup, on detail
   // routes only, never on prefetches.
-  if (!isPrefetch(request)) {
+  if (isPageLoad(request) && !isPrefetch(request)) {
     const probe = detailProbeFor(pathname, request.nextUrl.searchParams);
     if (probe && (probe.kind === 'missing' || !(await recordVisible(supabase, probe)))) {
       return refuse(request, response, NOT_FOUND_PATH);

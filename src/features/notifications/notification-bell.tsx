@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils/cn';
 import { useResilientRefresh } from '@/shared/navigation/resilient-router';
 
 import { markNotificationsRead } from './actions';
+import { isHashHref } from '@/config/nav';
 
 export type NotificationItem = {
   id: number;
@@ -251,7 +252,18 @@ export function NotificationBell({
               );
               return (
                 <li key={n.id} className={cn(!n.readAt && 'bg-primary-subtle/30')}>
-                  {n.url ? (
+                  {n.url && isHashHref(n.url) ? (
+                    // A plain <a> for a URL with a fragment (e.g. `#alternatives`):
+                    // a client navigation does not scroll to it on Next 16.2.12.
+                    // See `isHashHref` in config/nav.ts.
+                    <a
+                      href={n.url}
+                      onClick={() => setOpen(false)}
+                      className="block p-3 transition-colors hover:bg-surface-sunken"
+                    >
+                      {inner}
+                    </a>
+                  ) : n.url ? (
                     <Link
                       href={n.url}
                       onClick={() => setOpen(false)}
