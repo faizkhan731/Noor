@@ -4,10 +4,12 @@ import { ArabicQuote } from '@/shared/islamic/arabic-quote';
 import { CrescentMark } from '@/shared/islamic/crescent-mark';
 import { Section } from '@/shared/layout/section';
 import { Card, CardContent, CardIcon } from '@/shared/ui/card';
-import { HijriDate } from './hijri-date';
+import { DEFAULT_HIJRI_ADJUSTMENT, formatHijri, hijriNote } from './hijri';
+import { HijriToday } from './hijri-today';
+import { indiaDateKey } from './india-date';
 import { PrayerWidget, type PrayerCity } from './prayer/prayer-widget';
-import { quoteForDay } from './quotes';
 import { RamadanCountdown } from './ramadan-countdown';
+import { getVerseOfDay } from './verse/queries';
 
 /**
  * The daily companion strip: prayer times, the Hijri date, Ramadan, and an āyah.
@@ -31,8 +33,9 @@ export function CompanionSection() {
 
 /**
  * The cached half. The heading above is static and prerenders with the shell;
- * only what depends on the day (the āyah, the city list) sits in the cache
- * scope, revalidated hourly.
+ * only what depends on the day (the āyah, the city list, the first-paint Hijri
+ * date) sits in the cache scope, revalidated hourly — so a new India day reaches
+ * the page within the hour, and the client-side date corrects itself sooner.
  */
 async function CompanionCards({ cityLimit }: { cityLimit: number }) {
   'use cache';
@@ -42,7 +45,16 @@ async function CompanionCards({ cityLimit }: { cityLimit: number }) {
   // times for the Gulf of Guinea and present them as local.
   const prayerCities: PrayerCity[] = await getPrayerCities(cityLimit);
 
-  const quote = quoteForDay(new Date());
+  const now = new Date();
+  // The āyah of the India day, from AlQuran Cloud on the server — or the
+  // curated list if it does not answer. Same for every visitor that day.
+  const verse = await getVerseOfDay(indiaDateKey(now));
+  // What the client date renders first: the site default, exactly as the
+  // footer computes it, so hydration matches and the two agree by default.
+  const initialHijri = {
+    text: formatHijri(now, DEFAULT_HIJRI_ADJUSTMENT),
+    note: hijriNote(DEFAULT_HIJRI_ADJUSTMENT),
+  };
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr]">
@@ -54,7 +66,10 @@ async function CompanionCards({ cityLimit }: { cityLimit: number }) {
             </CardIcon>
             <div>
               <p className="type-overline">Today</p>
-              <HijriDate className="mt-1 font-display text-2xl leading-tight text-foreground" />
+              <HijriToday
+                initial={initialHijri}
+                className="mt-1 font-display text-2xl leading-tight text-foreground"
+              />
             </div>
           </div>
           <RamadanCountdown />
@@ -63,9 +78,10 @@ async function CompanionCards({ cityLimit }: { cityLimit: number }) {
                 than leaving a pool of empty card below it. */}
           <div className="flex flex-1 flex-col justify-center rounded-xl bg-tint px-5 py-8">
             <ArabicQuote
-              arabic={quote.arabic}
-              translation={quote.translation}
-              reference={quote.reference}
+              arabic={verse.arabic}
+              translation={verse.translation}
+              reference={verse.reference}
+              credit={verse.credit}
               size="md"
             />
           </div>

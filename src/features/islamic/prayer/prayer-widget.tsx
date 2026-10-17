@@ -1,6 +1,5 @@
 'use client';
 
-import * as adhan from 'adhan';
 import { useMemo, useState } from 'react';
 import { Settings2, Sunrise } from 'lucide-react';
 
@@ -9,26 +8,27 @@ import { GoldRule } from '@/shared/islamic/gold-rule';
 import { useNow } from '@/shared/hooks/use-now';
 import { Select } from '@/shared/ui/field';
 import { Skeleton } from '@/shared/ui/skeleton';
+import { HIJRI_ADJUSTMENTS, type HijriAdjustment } from '../hijri';
+import { INDIA_TIME_ZONE } from '../india-date';
 import {
   CALCULATION_METHODS,
-  loadSettings,
   MADHABS,
   PRAYER_LABELS,
   PRAYER_ORDER,
-  saveSettings,
   type MadhabValue,
   type MethodValue,
-  type PrayerSettings,
 } from './config';
-import { prayersFor } from './next-prayer';
-
-/** The widget's cities are Indian and its times are stated in IST (see the footnote). */
-const TIME_ZONE = 'Asia/Kolkata';
+import { usePrayerSettings } from './settings-store';
+import { usePrayerDay } from './use-prayer-day';
 
 export type PrayerCity = { id: number; name: string; stateName: string; lat: number; lng: number };
 
-function formatTime(date: Date, timeZone: string) {
-  return date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone });
+function formatTime(date: Date) {
+  return date.toLocaleTimeString('en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: INDIA_TIME_ZONE,
+  });
 }
 
 function until(target: Date, now: number): string {
@@ -39,13 +39,24 @@ function until(target: Date, now: number): string {
   return m === 0 ? `in ${h}h` : `in ${h}h ${m}m`;
 }
 
+const ADJUSTMENT_LABELS: Record<HijriAdjustment, string> = {
+  [-2]: '2 days earlier',
+  [-1]: '1 day earlier — usual in India',
+  0: 'As calculated (Umm al-Qura)',
+  1: '1 day later',
+  2: '2 days later',
+};
+
+/** The next-prayer panel's box, shared by its skeleton so nothing shifts when it fills. */
+const NEXT_BOX = 'rounded-lg border border-primary/20 bg-primary-subtle/50 p-4';
+
 /**
  * Prayer times.
  *
- * Calculated with `adhan`, the standard implementation of the published
- * conventions. Deliberately not hand-rolled: solar-position maths is easy to get
- * subtly wrong, and being subtly wrong here means someone prays at the wrong
- * time.
+ * From the AlAdhan API for the visitor's chosen city, method and madhab, and —
+ * on any failure — calculated on the device with `adhan`, the standard
+ * implementation of the same published conventions. Either way the widget is
+ * complete, and a one-line note says which source produced the numbers.
  *
  * Location comes from a **city**, not the browser's geolocation API. We already
  * hold coordinates for every city, so there is no permission prompt and no
@@ -54,7 +65,7 @@ function until(target: Date, now: number): string {
  */
 export function PrayerWidget({ cities }: { cities: PrayerCity[] }) {
   const now = useNow(30_000);
-  const [settings, setSettings] = useState<PrayerSettings>(() => loadSettings());
+  const [settings, update] = usePrayerSettings();
   const [showSettings, setShowSettings] = useState(false);
 
   const city = useMemo(
@@ -62,24 +73,10 @@ export function PrayerWidget({ cities }: { cities: PrayerCity[] }) {
     [cities, settings.cityId],
   );
 
-  const update = (patch: Partial<PrayerSettings>) => {
-    const next = { ...settings, ...patch };
-    setSettings(next);
-    saveSettings(next);
-  };
-
-  const computed = useMemo(() => {
-    if (now === null || !city) return null;
-
-    const params = adhan.CalculationMethod[settings.method]();
-    params.madhab = settings.madhab === 'hanafi' ? adhan.Madhab.Hanafi : adhan.Madhab.Shafi;
-
-    const coords = new adhan.Coordinates(city.lat, city.lng);
-    return prayersFor(coords, params, new Date(now), TIME_ZONE);
-  }, [now, city, settings.method, settings.madhab]);
+  const day = usePrayerDay(city, settings, now);
 
   // Nothing time-dependent renders until hydration, so there is no mismatch.
-  if (now === null || !city) {
+  if (now === null || !city || day === null) {
     return (
       <div className="flex flex-col gap-3" aria-hidden="true">
         <Skeleton className="h-5 w-40" />
@@ -88,10 +85,8 @@ export function PrayerWidget({ cities }: { cities: PrayerCity[] }) {
     );
   }
 
-  const tz = TIME_ZONE;
-
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4" data-prayer-widget>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="type-overline">Prayer times</p>
@@ -112,10 +107,14 @@ export function PrayerWidget({ cities }: { cities: PrayerCity[] }) {
       </div>
 
       {showSettings && (
-        <div className="flex flex-col gap-3 rounded-lg border border-border p-4">
+        <div
+          id="prayer-settings"
+          className="flex flex-col gap-3 rounded-lg border border-border p-4"
+        >
           <label className="flex flex-col gap-1.5 text-sm">
             <span className="font-medium">City</span>
             <Select
+              name="prayer-city"
               value={String(city.id)}
               onChange={(e) => update({ cityId: Number(e.target.value) })}
               className="h-10 text-sm"
@@ -131,6 +130,7 @@ export function PrayerWidget({ cities }: { cities: PrayerCity[] }) {
           <label className="flex flex-col gap-1.5 text-sm">
             <span className="font-medium">Calculation method</span>
             <Select
+              name="prayer-method"
               value={settings.method}
               onChange={(e) => update({ method: e.target.value as MethodValue })}
               className="h-10 text-sm"
@@ -151,6 +151,7 @@ export function PrayerWidget({ cities }: { cities: PrayerCity[] }) {
                 <input
                   type="radio"
                   name="madhab"
+                  value={m.value}
                   checked={settings.madhab === m.value}
                   onChange={() => update({ madhab: m.value as MadhabValue })}
                   className="mt-0.5 size-4 shrink-0 accent-[var(--primary)]"
@@ -162,37 +163,90 @@ export function PrayerWidget({ cities }: { cities: PrayerCity[] }) {
               </label>
             ))}
           </fieldset>
+
+          <label className="flex flex-col gap-1.5 text-sm">
+            <span className="font-medium">Hijri date</span>
+            <Select
+              name="hijri-adjustment"
+              value={String(settings.hijriAdjustment)}
+              onChange={(e) =>
+                update({ hijriAdjustment: Number(e.target.value) as HijriAdjustment })
+              }
+              aria-describedby="hijri-adjustment-hint"
+              className="h-10 text-sm"
+            >
+              {HIJRI_ADJUSTMENTS.map((a) => (
+                <option key={a} value={a}>
+                  {ADJUSTMENT_LABELS[a]}
+                </option>
+              ))}
+            </Select>
+            <span id="hijri-adjustment-hint" className="text-xs text-muted-foreground">
+              Moves the Hijri date and the Ramadan countdown to match your local moon sighting.
+            </span>
+          </label>
         </div>
       )}
 
-      {computed && (
+      {day.status === 'loading' ? (
+        // Same boxes as the loaded state, so the card does not jump when AlAdhan answers.
+        <div className="flex flex-col gap-4" aria-hidden="true" data-prayer-loading>
+          <div className={NEXT_BOX}>
+            <Skeleton className="h-4 w-16" />
+            <Skeleton className="mt-2 h-8 w-40" />
+            <Skeleton className="mt-2 h-4 w-24" />
+          </div>
+          <div className="flex flex-col">
+            {PRAYER_ORDER.map((key) => (
+              <div
+                key={key}
+                className="flex items-center justify-between border-b border-border py-2.5 last:border-b-0"
+              >
+                <Skeleton className="h-5 w-20" />
+                <Skeleton className="h-5 w-12" />
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
         <>
-          {computed.next && (
-            <div className="rounded-lg border border-primary/20 bg-primary-subtle/50 p-4">
-              <p className="text-xs text-muted-foreground">
-                Next{computed.next.tomorrow ? ' · tomorrow' : ''}
-              </p>
-              <p className="mt-0.5 font-display text-2xl text-primary-subtle-foreground">
-                {PRAYER_LABELS[computed.next.key]}
-                <span className="ms-2 text-xl text-foreground" data-tabular>
-                  {formatTime(computed.next.time, tz)}
-                </span>
-              </p>
-              <p className="mt-0.5 text-sm text-muted-foreground">
-                {until(computed.next.time, now)}
-              </p>
+          {day.next === undefined ? (
+            <div className={NEXT_BOX} aria-hidden="true">
+              <Skeleton className="h-4 w-16" />
+              <Skeleton className="mt-2 h-8 w-40" />
+              <Skeleton className="mt-2 h-4 w-24" />
             </div>
+          ) : (
+            day.next && (
+              <div className={NEXT_BOX} data-next-prayer>
+                <p className="text-xs text-muted-foreground">
+                  Next{day.next.tomorrow ? ' · tomorrow' : ''}
+                </p>
+                <p className="mt-0.5 font-display text-2xl text-primary-subtle-foreground">
+                  {PRAYER_LABELS[day.next.key]}
+                  <span className="ms-2 text-xl text-foreground" data-tabular>
+                    {formatTime(day.next.time)}
+                  </span>
+                </p>
+                <p className="mt-0.5 text-sm text-muted-foreground">
+                  {until(day.next.time, now)}
+                  {day.next.tomorrow && day.nextSource !== day.source
+                    ? ' · calculated on this device'
+                    : ''}
+                </p>
+              </div>
+            )
           )}
 
           <ul className="flex flex-col">
             {PRAYER_ORDER.map((key) => {
-              const time = computed.times[key as keyof adhan.PrayerTimes] as Date;
               // Today's list: after Isha the next prayer is tomorrow's Fajr, which
               // is not the Fajr row shown here, so nothing is marked.
-              const isNext = computed.next?.key === key && !computed.next.tomorrow;
+              const isNext = day.next?.key === key && !day.next.tomorrow;
               return (
                 <li
                   key={key}
+                  data-prayer={key}
                   className={cn(
                     'flex items-center justify-between border-b border-border py-2.5 last:border-b-0',
                     isNext && 'font-medium text-foreground',
@@ -208,7 +262,7 @@ export function PrayerWidget({ cities }: { cities: PrayerCity[] }) {
                     )}
                   </span>
                   <span className="text-sm" data-tabular>
-                    {formatTime(time, tz)}
+                    {formatTime(day.times[key])}
                   </span>
                 </li>
               );
@@ -223,12 +277,22 @@ export function PrayerWidget({ cities }: { cities: PrayerCity[] }) {
         The disclaimer is not boilerplate. Calculated times routinely differ
         from a local masjid's jamā‘ah by several minutes, and a platform that
         presents a computed figure as authoritative is inviting people to pray
-        at the wrong time on our say-so.
+        at the wrong time on our say-so. The source line says where *these*
+        numbers came from — the API, or this device when the API did not answer.
       */}
-      <p className="text-xs leading-relaxed text-muted-foreground">
-        These are calculated times for {city.name}, shown in India Standard Time. Your local masjid
-        may differ by a few minutes — follow their jamā‘ah, not this widget.
-      </p>
+      <div className="flex flex-col gap-1">
+        <p className="text-xs leading-relaxed text-muted-foreground" data-prayer-source>
+          {day.status === 'loading'
+            ? 'Fetching times…'
+            : day.source === 'aladhan'
+              ? 'Times from AlAdhan'
+              : 'Calculated on this device'}
+        </p>
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          These are calculated times for {city.name}, shown in India Standard Time. Your local
+          masjid may differ by a few minutes — follow their jamā‘ah, not this widget.
+        </p>
+      </div>
     </div>
   );
 }

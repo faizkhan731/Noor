@@ -7,6 +7,7 @@ import { Button } from '@/shared/ui/button';
 import { Chip } from '@/shared/ui/badge';
 import { Input, Select } from '@/shared/ui/field';
 import { HERO_SERVICE_OPTIONS } from '../hero-options';
+import { getPlaceSuggestions } from '../queries';
 
 /**
  * The select's field name. Titles and services share one slug namespace
@@ -36,8 +37,15 @@ const FIELD = 'h-12 border-transparent bg-transparent shadow-none hover:border-t
  * the panel is `--surface` (ink-raised), the edge is the gold hairline, and the
  * labels are real, visible text rather than `sr-only` — a field you can read the
  * name of before you type is the luxury here, not the blur.
+ *
+ * The place field suggests every active city and state through a native
+ * `<datalist>`, which also needs no JavaScript. It used to rely on the browser's
+ * `address-level2` autofill, which only ever offered what that browser had typed
+ * before — never the places Noor actually lists.
  */
-export function HeroSearch() {
+export async function HeroSearch() {
+  const places = await getPlaceSuggestions();
+
   return (
     <div className="flex w-full max-w-3xl flex-col items-center gap-5">
       <form
@@ -96,10 +104,16 @@ export function HeroSearch() {
               id="hero-city"
               name="city"
               type="search"
-              autoComplete="address-level2"
+              list="hero-city-options"
+              autoComplete="off"
               placeholder="Hyderabad, Lucknow…"
               className={`${FIELD} ps-7`}
             />
+            <datalist id="hero-city-options">
+              {places.map((place) => (
+                <option key={place} value={place} />
+              ))}
+            </datalist>
           </div>
         </div>
 

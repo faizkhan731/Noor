@@ -9,6 +9,8 @@ type ArabicQuoteProps = {
    * unattributed — a reader must be able to check it (docs/06 §1.6).
    */
   reference: string;
+  /** Who translated it, when the translation is a published one (e.g. "Saheeh International"). */
+  credit?: string | undefined;
   size?: 'sm' | 'md' | 'lg';
   className?: string;
 };
@@ -29,6 +31,7 @@ export function ArabicQuote({
   arabic,
   translation,
   reference,
+  credit,
   size = 'md',
   className,
 }: ArabicQuoteProps) {
@@ -40,6 +43,7 @@ export function ArabicQuote({
       <figcaption className="flex flex-col items-center gap-1">
         <p className="max-w-prose text-balance text-subtle-foreground italic">“{translation}”</p>
         <cite className="type-overline text-muted-foreground not-italic">{reference}</cite>
+        {credit && <p className="text-xs text-muted-foreground">Translation: {credit}</p>}
       </figcaption>
     </figure>
   );

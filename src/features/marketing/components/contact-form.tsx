@@ -1,5 +1,6 @@
 'use client';
 
+import '@/lib/validation/zod-browser';
 import Link from 'next/link';
 import { useState, useTransition } from 'react';
 import { CheckCircle2, Loader2, Send, ShieldAlert } from 'lucide-react';

@@ -38,15 +38,15 @@ the `/403` rewrite the proxy itself produces, which never reach `next.config.ts`
 
 `'unsafe-inline'` disables exactly one protection: inline script injection. Everything else holds.
 
-| directive                | what it stops                                                     |
-| ------------------------ | ----------------------------------------------------------------- |
-| `script-src 'self'`      | script loaded from **any** origin we did not name                 |
-| `connect-src`            | exfiltration — fetch/XHR/WebSocket can reach only us and Supabase |
-| `form-action 'self'`     | a form rewritten to post credentials elsewhere                    |
-| `base-uri 'self'`        | a `<base>` tag re-rooting every relative URL on the page          |
-| `frame-ancestors 'none'` | clickjacking                                                      |
-| `object-src 'none'`      | plugin content                                                    |
-| `img-src` (no wildcard)  | pixel-based tracking and exfiltration via image URLs              |
+| directive                | what it stops                                                                                  |
+| ------------------------ | ---------------------------------------------------------------------------------------------- |
+| `script-src 'self'`      | script loaded from **any** origin we did not name                                              |
+| `connect-src`            | exfiltration — fetch/XHR/WebSocket can reach only us, Supabase and `api.aladhan.com` (ADR-011) |
+| `form-action 'self'`     | a form rewritten to post credentials elsewhere                                                 |
+| `base-uri 'self'`        | a `<base>` tag re-rooting every relative URL on the page                                       |
+| `frame-ancestors 'none'` | clickjacking                                                                                   |
+| `object-src 'none'`      | plugin content                                                                                 |
+| `img-src` (no wildcard)  | pixel-based tracking and exfiltration via image URLs                                           |
 
 A malformed or missing `NEXT_PUBLIC_SUPABASE_URL` yields an **empty** origin list rather than a
 wildcard, so a misconfiguration fails closed and loudly instead of silently permitting every origin.

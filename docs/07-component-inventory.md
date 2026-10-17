@@ -126,9 +126,12 @@ Skeletons mirror real component geometry exactly — same radii, same line count
 
 ## 16. Feature — `features/islamic` (utilities)
 
-`HijriDate` S (server-computed via `Intl`, hydration-safe) · `PrayerTimesWidget` C
-(client geolocation + **user-selected calculation method**, Hanafi/Shafi'i Asr toggle) ·
-`RamadanCountdown` C · `QuoteRotator` C (curated, sourced) · `NextPrayerPill` C
+`HijriDate` S (server-computed via `Intl`, site-default India adjustment, footer) · `HijriToday` C
+(companion date: renders the server text first, then the visitor's adjustment, anchored by AlAdhan) ·
+`PrayerWidget` C (city from PostGIS coordinates + **user-selected calculation method**, Hanafi/Shafi'i
+Asr, Hijri adjustment; AlAdhan with on-device `adhan` fallback and a source note — ADR-011) ·
+`RamadanCountdown` C (same shifted calendar as `HijriToday`) · āyah of the day via `getVerseOfDay`
+(server, `'use cache'`, curated sourced fallback) rendered by `ArabicQuote` · `NextPrayerPill` C
 
 ## 17. Marketing — `features/marketing`
 

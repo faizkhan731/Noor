@@ -19,8 +19,10 @@
  *   - no `<base>` injection can re-root every relative URL (`base-uri`);
  *   - the page cannot be framed, so it cannot be clickjacked (`frame-ancestors`);
  *   - no plugin content at all (`object-src 'none'`);
- *   - XHR/fetch/WebSocket can only reach us and Supabase (`connect-src`), which
- *     is the directive that turns a data-exfiltration bug into a blocked request.
+ *   - XHR/fetch/WebSocket can only reach us, Supabase and the AlAdhan prayer-times
+ *     API (`connect-src`), which is the directive that turns a data-exfiltration
+ *     bug into a blocked request. AlAdhan is there for one read-only GET of public
+ *     data from the prayer widget — ADR-011.
  *
  * What it does not buy: protection against injected *inline* script. That gap is
  * covered by the fact that the only `dangerouslySetInnerHTML` in the codebase is
@@ -62,6 +64,18 @@ export type CspOptions = {
 /** Serves both the challenge script and the iframe it opens. */
 const TURNSTILE_ORIGIN = 'https://challenges.cloudflare.com';
 
+/**
+ * The prayer widget's one third-party fetch (ADR-011). The exact origin, never a
+ * wildcard or a parent domain: the widget's inputs are the visitor's own city,
+ * method and madhab, held in localStorage, so the request has to be made from
+ * the browser. No key, no cookies (`credentials: 'omit'`), public data.
+ *
+ * Duplicated as `ALADHAN_ORIGIN` in `features/islamic/prayer/aladhan.ts` rather
+ * than imported: `lib/` may not import from `features/`. `csp.test.ts` pins the
+ * two together.
+ */
+export const ALADHAN_ORIGIN = 'https://api.aladhan.com';
+
 /** `https://abc.supabase.co` → `wss://abc.supabase.co`, for the realtime socket. */
 function websocketOrigin(httpOrigin: string): string {
   return httpOrigin.replace(/^http/, 'ws');
@@ -85,7 +99,12 @@ export function buildCsp({
     }
   }
 
-  const connect = ["'self'", supabaseOrigin, supabaseOrigin && websocketOrigin(supabaseOrigin)]
+  const connect = [
+    "'self'",
+    supabaseOrigin,
+    supabaseOrigin && websocketOrigin(supabaseOrigin),
+    ALADHAN_ORIGIN,
+  ]
     .filter(Boolean)
     .join(' ');
 

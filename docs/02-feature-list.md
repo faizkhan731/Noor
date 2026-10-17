@@ -153,13 +153,13 @@ Legend — **P0** launch-blocking · **P1** launch+30d · **P2** launch+90d · *
 
 ## K. Islamic utilities
 
-| ID  | Feature                                                                                                   | Pri | M   |
-| --- | --------------------------------------------------------------------------------------------------------- | --- | --- |
-| K1  | Hijri date via `Intl` `islamic-umalqura` (no network)                                                     | P2  | M7  |
-| K2  | Prayer-time widget with **user-selectable calculation method** + Hanafi/Shafi'i Asr, computed client-side | P2  | M7  |
-| K3  | Ramadan countdown                                                                                         | P2  | M7  |
-| K4  | Rotating Islamic quote (curated, sourced, with reference — never unattributed)                            | P2  | M7  |
-| K5  | Qibla direction                                                                                           | P3  | —   |
+| ID  | Feature                                                                                                                                                         | Pri | M   |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- | --- |
+| K1  | Hijri date: Umm al-Qura (`Intl`, anchored by AlAdhan's UAQ date), India adjustment −1 default, user −2…+2 (ADR-011)                                             | P2  | M7  |
+| K2  | Prayer-time widget with **user-selectable calculation method** + Hanafi/Shafi'i Asr — AlAdhan API from the browser, `adhan` on-device fallback (ADR-011)        | P2  | M7  |
+| K3  | Ramadan countdown                                                                                                                                               | P2  | M7  |
+| K4  | Āyah of the day from AlQuran Cloud (Uthmani + Saheeh International, referenced, server-cached); curated sourced list as fallback — never unattributed (ADR-011) | P2  | M7  |
+| K5  | Qibla direction                                                                                                                                                 | P3  | —   |
 
 ## L. Cross-cutting
 

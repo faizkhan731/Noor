@@ -33,6 +33,7 @@ Read in order. Later documents assume the decisions made in earlier ones.
 | [008](./adr/008-premium-surfaces-and-motion.md)    | Depth from surfaces, ornament as accent, CSS-first motion       |
 | [009](./adr/009-layl-only.md)                      | One theme: Layl on every page, toggle removed                   |
 | [010](./adr/010-honest-status-codes.md)            | Real 403/404: `authInterrupts`, refusals decided in the proxy   |
+| [011](./adr/011-aladhan-on-connect-src.md)         | Live companion data; `api.aladhan.com` on `connect-src`         |
 
 ## The six decisions worth knowing before reading code
 

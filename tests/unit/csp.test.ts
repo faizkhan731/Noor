@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildCsp } from '@/lib/security/csp';
+import { ALADHAN_ORIGIN as WIDGET_ALADHAN_ORIGIN } from '@/features/islamic/prayer/aladhan';
+import { ALADHAN_ORIGIN, buildCsp } from '@/lib/security/csp';
 
 const parse = (csp: string): Record<string, string> =>
   Object.fromEntries(
@@ -35,9 +36,11 @@ describe('buildCsp', () => {
     expect(d['base-uri']).toBe("'self'");
   });
 
-  it('allows Supabase over both https and wss, and nothing else, on connect-src', () => {
+  it('allows Supabase over both https and wss, the AlAdhan API, and nothing else, on connect-src', () => {
     const d = parse(buildCsp({ supabaseUrl: SUPABASE }));
-    expect(d['connect-src']).toBe(`'self' ${SUPABASE} wss://abcdefgh.supabase.co`);
+    expect(d['connect-src']).toBe(
+      `'self' ${SUPABASE} wss://abcdefgh.supabase.co https://api.aladhan.com`,
+    );
     expect(d['connect-src']).not.toContain('*');
   });
 
@@ -45,7 +48,7 @@ describe('buildCsp', () => {
     // The dangerous failure is a policy that silently permits every origin.
     for (const bad of [undefined, '', 'not a url', '://///']) {
       const d = parse(buildCsp({ supabaseUrl: bad }));
-      expect(d['connect-src'], `input: ${String(bad)}`).toBe("'self'");
+      expect(d['connect-src'], `input: ${String(bad)}`).toBe("'self' https://api.aladhan.com");
       expect(d['img-src']).not.toContain('*');
     }
   });
@@ -85,6 +88,36 @@ describe('buildCsp', () => {
 
   it('produces a single-line header value', () => {
     expect(buildCsp({ supabaseUrl: SUPABASE })).not.toMatch(/[\r\n]/);
+  });
+});
+
+/**
+ * ADR-011: the prayer widget fetches AlAdhan from the browser, because its inputs
+ * (city, method, madhab) are the visitor's own settings in localStorage. That is
+ * one exact https origin on connect-src — and nothing more.
+ */
+describe('buildCsp — AlAdhan (ADR-011)', () => {
+  const SUPABASE = 'https://abcdefgh.supabase.co';
+
+  it('is exactly https://api.aladhan.com — no wildcard, no parent domain, no scheme-only source', () => {
+    expect(ALADHAN_ORIGIN).toBe('https://api.aladhan.com');
+    const sources = parse(buildCsp({ supabaseUrl: SUPABASE }))['connect-src']!.split(' ');
+    const aladhan = sources.filter((s) => s.includes('aladhan'));
+    expect(aladhan).toEqual(['https://api.aladhan.com']);
+    expect(sources.some((s) => s === 'https:' || s.includes('*'))).toBe(false);
+  });
+
+  it('is the same origin the widget fetches from', () => {
+    // Two constants because lib/ may not import features/; this keeps them in step.
+    expect(WIDGET_ALADHAN_ORIGIN).toBe(ALADHAN_ORIGIN);
+  });
+
+  it('appears on connect-src only — it can never serve script, frames, images or styles', () => {
+    const d = parse(buildCsp({ supabaseUrl: SUPABASE, turnstile: true, isDev: true }));
+    for (const [name, value] of Object.entries(d)) {
+      if (name === 'connect-src') continue;
+      expect(value, `${name} mentions AlAdhan`).not.toContain('aladhan');
+    }
   });
 });
 
