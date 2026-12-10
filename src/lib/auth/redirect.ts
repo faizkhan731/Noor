@@ -100,6 +100,21 @@ export function roleHome(role: Role): string {
 export const SCHOLAR_WIZARD_RESUME = '/onboarding/scholar';
 
 /**
+ * The header's account link: where the signed-in user's "home" button goes.
+ *
+ * Staff are exempt from the onboarding check for the same reason as in
+ * `resolveDestination` below — their `onboarded_at` is routinely null, and the
+ * role chooser is a dead end for them. The header used to skip that exemption,
+ * so every admin was offered "Finish setting up" and sent to "I want to teach /
+ * I want to learn", with no link back to `/admin`.
+ */
+export function accountLink(role: Role, onboarded: boolean): { label: string; href: string } {
+  if (role === 'admin' || role === 'moderator') return { label: 'Admin', href: roleHome(role) };
+  if (!onboarded) return { label: 'Finish setting up', href: '/onboarding/role' };
+  return { label: 'Dashboard', href: roleHome(role) };
+}
+
+/**
  * Where a user lands after signing in (docs/09 §6), in this order:
  *
  *   1. a safe `next` — intent preservation, the funnel's highest-value rule;

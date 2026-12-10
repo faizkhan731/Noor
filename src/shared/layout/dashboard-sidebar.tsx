@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import {
   BarChart3,
   Bell,
+  BellRing,
   Bookmark,
   ClipboardList,
   Flag,
@@ -41,6 +42,7 @@ const ICONS: Record<DashboardIcon, LucideIcon> = {
   edit: Pencil,
   search: Search,
   bookmark: Bookmark,
+  alert: BellRing,
   inbox: Inbox,
   mail: Mail,
   send: Send,

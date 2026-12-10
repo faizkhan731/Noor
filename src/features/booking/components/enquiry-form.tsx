@@ -6,6 +6,11 @@ import { useEffect, useState, useSyncExternalStore, useTransition } from 'react'
 import { CheckCircle2, Loader2, MessageSquare } from 'lucide-react';
 
 import { cn } from '@/lib/utils/cn';
+import {
+  ENQUIRY_DRAFT_KEY,
+  stashEnquiryDraft,
+  type EnquiryDraft,
+} from '@/shared/navigation/enquiry-draft';
 import { useResilientRouter } from '@/shared/navigation/resilient-router';
 import { Button } from '@/shared/ui/button';
 import { Input, Label, Select, Textarea } from '@/shared/ui/field';
@@ -27,16 +32,13 @@ const WEEKDAYS = [
 
 type ServiceOption = { id: number; name: string; involvesMinors: boolean };
 
-/** Where a draft waits while the visitor signs in. */
-const DRAFT_KEY = 'noor:enquiry-draft';
+/**
+ * Where a draft waits while the visitor signs in — or, written by the requests
+ * board, the enquiry a seeker is about to send someone who replied to them.
+ */
+const DRAFT_KEY = ENQUIRY_DRAFT_KEY;
 
-type Draft = {
-  slug: string;
-  serviceId: string;
-  mode: string;
-  startsOn: string;
-  message: string;
-};
+type Draft = EnquiryDraft;
 
 /**
  * The raw stashed draft, as an external store.
@@ -156,13 +158,9 @@ export function EnquiryForm({
   const [pending, startTransition] = useTransition();
 
   const stashAndSignIn = () => {
-    try {
-      const draft: Draft = { slug: scholarSlug, serviceId, mode, startsOn, message };
-      sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
-    } catch {
-      // Private mode can refuse storage. Losing the draft is bad but blocking
-      // sign-in over it would be worse.
-    }
+    // Private mode can refuse storage. Losing the draft is bad but blocking
+    // sign-in over it would be worse, so this never throws.
+    stashEnquiryDraft({ slug: scholarSlug, serviceId, mode, startsOn, message });
     nav.push(`/login?next=${encodeURIComponent(`/scholars/${scholarSlug}`)}`);
   };
 

@@ -77,6 +77,12 @@ export type ApplicationView = {
   /** Only populated for the seeker's view of an applicant. */
   scholarSlug?: string | null;
   scholarId?: string;
+  /**
+   * A service this request asked for that the scholar actively offers — what the
+   * seeker's "Send enquiry" pre-selects. Seeker's view only; null when nothing
+   * overlaps, and the enquiry form then falls back to its own default.
+   */
+  matchingServiceId?: number | null;
 };
 
 // PostgREST returns bigint as a string once it exceeds the safe integer range,
@@ -440,7 +446,60 @@ export async function getApplicants(
     console.error('[getApplicants]', error.message);
     return [];
   }
-  return (data as unknown as ApplicationRow[]).map((r) => mapApplication(r, names, viewerId));
+
+  const rows = data as unknown as ApplicationRow[];
+  const matches = await matchingServices(supabase, requestId, [
+    ...new Set(rows.map((r) => r.scholar_id)),
+  ]);
+  return rows.map((r) => ({
+    ...mapApplication(r, names, viewerId),
+    matchingServiceId: matches.get(r.scholar_id) ?? null,
+  }));
+}
+
+/**
+ * Per scholar, the first service the request asked for that they actively offer.
+ *
+ * Both reads are already open to the seeker: `request_services` is owner-read,
+ * and `scholar_services` is readable for any listed scholar. A failure only costs
+ * the pre-selection, so it is logged and swallowed rather than failing the page.
+ */
+async function matchingServices(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  requestId: string,
+  scholarIds: string[],
+): Promise<Map<string, number>> {
+  if (scholarIds.length === 0) return new Map();
+
+  const { data: wanted, error: wantedError } = await supabase
+    .from('request_services')
+    .select('service_id')
+    .eq('request_id', requestId);
+  if (wantedError || !wanted?.length) {
+    if (wantedError) console.error('[getApplicants] request services', wantedError.message);
+    return new Map();
+  }
+
+  const { data: offered, error: offeredError } = await supabase
+    .from('scholar_services')
+    .select('scholar_id, service_id')
+    .in('scholar_id', scholarIds)
+    .in(
+      'service_id',
+      wanted.map((w) => w.service_id),
+    )
+    .eq('is_active', true)
+    .order('service_id');
+  if (offeredError) {
+    console.error('[getApplicants] scholar services', offeredError.message);
+    return new Map();
+  }
+
+  const out = new Map<string, number>();
+  for (const o of offered ?? []) {
+    if (!out.has(o.scholar_id)) out.set(o.scholar_id, o.service_id);
+  }
+  return out;
 }
 
 export async function countOpenRequests(userId: string): Promise<number> {

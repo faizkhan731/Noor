@@ -259,6 +259,7 @@ const ROLE_ROUTES = {
     '/dashboard/my-requests',
     '/dashboard/my-requests/new',
     '/dashboard/saved',
+    '/dashboard/saved-searches',
     '/dashboard/messages',
     '/dashboard/notifications',
     '/dashboard/settings',

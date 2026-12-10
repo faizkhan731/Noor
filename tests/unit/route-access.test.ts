@@ -47,6 +47,7 @@ describe('requiredRoleFor / isRoleRefused', () => {
     '/',
     '/dashboard',
     '/dashboard/saved',
+    '/dashboard/saved-searches',
     '/dashboard/requests/abc',
     '/dashboard/my-requests/new',
     '/onboarding/role',

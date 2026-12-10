@@ -119,8 +119,8 @@ async function List() {
 
                   {a.pitchRedacted && (
                     <p className="text-xs text-muted-foreground">
-                      Contact details were removed from this reply. They are released only when a
-                      booking is accepted.
+                      Contact details were removed from this reply. Your own are shared only if the
+                      family sends you an enquiry and you accept it.
                     </p>
                   )}
 

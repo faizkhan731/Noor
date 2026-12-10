@@ -8,7 +8,16 @@ import { createClient } from '@/lib/supabase/server';
 
 // Only async functions may be exported from a `'use server'` file — the schemas
 // live in ./schemas.ts. See the note at the top of that file.
-import { cityActiveSchema, citySchema } from './schemas';
+import { getCatalogue, resolveSearch } from './queries';
+import { canonicalQuery, savedSearchLabel } from './saved-query';
+import { parseSearchParams, type RawSearchParams } from './search-params';
+import {
+  cityActiveSchema,
+  citySchema,
+  savedSearchIdSchema,
+  savedSearchNotifySchema,
+  saveSearchSchema,
+} from './schemas';
 
 /**
  * Administering the city tree (`/admin/cities`, docs/10 §3, migration 0038).
@@ -180,5 +189,127 @@ export const setCityActive = createAction(
     invalidateCity([data[0].slug]);
 
     return ok({ slug: data[0].slug, isActive: input.isActive });
+  },
+);
+
+// ─── Saved searches (docs/10 §2, migration 0048) ─────────────────────────────
+
+/** `?title=a&title=b` keeps both values, as Next's own `searchParams` does. */
+function rawParams(search: string): RawSearchParams {
+  const out: Record<string, string | string[]> = {};
+  for (const [key, value] of new URLSearchParams(search)) {
+    const prev = out[key];
+    out[key] = prev === undefined ? value : [...(Array.isArray(prev) ? prev : [prev]), value];
+  }
+  return out;
+}
+
+/**
+ * Save the search on screen, notifying on new matches by default — that is the
+ * reason most people save one (docs/03 UF-1: "notify me on new match").
+ *
+ * Idempotent from the user's side: the same search saved twice returns the
+ * existing row rather than an error, because "it is saved" is true either way.
+ * The 25-per-user cap and the shape of `query` are enforced by the database.
+ */
+export const saveSearch = createAction(
+  {
+    name: 'search.save',
+    schema: saveSearchSchema,
+    auth: 'authenticated',
+    rateLimit: { bucket: 'search:save', limit: 30, windowSec: 60 * 60 },
+    audit: true,
+  },
+  async (ctx, input) => {
+    const catalogue = await getCatalogue();
+    const resolved = await resolveSearch(parseSearchParams(rawParams(input.search)), catalogue);
+    const query = canonicalQuery(resolved);
+    if (!query) {
+      return fail(
+        'VALIDATION',
+        'Choose at least one filter first — then we can tell you about new matches.',
+      );
+    }
+
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from('saved_searches')
+      .insert({
+        user_id: ctx.userId!,
+        query,
+        label: savedSearchLabel(resolved, catalogue),
+        notify: true,
+      })
+      .select('id')
+      .single();
+
+    if (error?.code === '23505') {
+      const { data: existing } = await supabase
+        .from('saved_searches')
+        .select('id')
+        .eq('user_id', ctx.userId!)
+        .eq('query', JSON.stringify(query))
+        .maybeSingle();
+      if (existing) return ok({ id: existing.id, alreadySaved: true });
+    }
+    if (error?.code === '23514') {
+      return fail(
+        'CONFLICT',
+        'You can keep up to 25 saved searches. Remove one from your dashboard to save another.',
+      );
+    }
+    if (error || !data) {
+      console.error('[search.save]', error?.message);
+      return fail('INTERNAL', 'Could not save that search.');
+    }
+    return ok({ id: data.id, alreadySaved: false });
+  },
+);
+
+/** Alerts on or off. RLS scopes the row to its owner; the `eq` makes that explicit. */
+export const setSavedSearchNotify = createAction(
+  {
+    name: 'search.saved.notify',
+    schema: savedSearchNotifySchema,
+    auth: 'authenticated',
+    rateLimit: { bucket: 'search:saved', limit: 120, windowSec: 60 * 60 },
+  },
+  async (ctx, input) => {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from('saved_searches')
+      .update({ notify: input.notify })
+      .eq('id', input.id)
+      .eq('user_id', ctx.userId!)
+      .select('id');
+    if (error) {
+      console.error('[search.saved.notify]', error.message);
+      return fail('INTERNAL', 'Could not change that alert.');
+    }
+    if (!data?.length) return fail('NOT_FOUND', 'That saved search no longer exists.');
+    return ok({ notify: input.notify });
+  },
+);
+
+export const deleteSavedSearch = createAction(
+  {
+    name: 'search.saved.delete',
+    schema: savedSearchIdSchema,
+    auth: 'authenticated',
+    rateLimit: { bucket: 'search:saved', limit: 120, windowSec: 60 * 60 },
+    audit: true,
+  },
+  async (ctx, input) => {
+    const supabase = await createClient();
+    const { error } = await supabase
+      .from('saved_searches')
+      .delete()
+      .eq('id', input.id)
+      .eq('user_id', ctx.userId!);
+    if (error) {
+      console.error('[search.saved.delete]', error.message);
+      return fail('INTERNAL', 'Could not remove that saved search.');
+    }
+    return ok({ id: input.id });
   },
 );

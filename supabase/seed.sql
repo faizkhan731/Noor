@@ -250,6 +250,18 @@ select id, 'scholar'::public.app_role
  where id::text like '11111111-1111-4111-8111-1111111111%'
 on conflict do nothing;
 
+-- Onboarding state that matches the fixtures. The scholars have finished
+-- profiles (most are listed and verified) and the seeker sends real enquiries,
+-- yet all of them were left with a null `onboarded_at` — so every one was told
+-- "Finish setting up" and offered the role chooser for a flow they had, by the
+-- fixtures' own account, completed. Staff are left null on purpose: that is
+-- their real state in production, and the header and `resolveDestination` must
+-- keep routing them past onboarding (see `accountLink`).
+update public.profiles
+   set onboarded_at = now()
+ where id::text like '11111111-1111-4111-8111-1111111111%'
+    or id = '33333333-3333-4333-8333-333333333301'::uuid;
+
 -- Staff roles. `handle_new_user` already granted each of them `seeker`;
 -- `readRoleClaim` resolves to the highest role held, so these are additive.
 insert into public.user_roles (user_id, role)

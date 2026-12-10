@@ -67,6 +67,7 @@ async function Thread({ params }: { params: Promise<{ id: string }> }) {
         initialMessages={conversation.messages}
         contactUnlocked={header.contactUnlocked}
         counterpartyName={header.counterpartyName}
+        kind={conversation.applicationId ? 'application' : 'booking'}
         reportSlot={
           <ReportControl
             subjectType="message"

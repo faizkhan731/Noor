@@ -374,10 +374,16 @@ export function RequestForm({
           typed here never reaches storage — but a person who pasted their
           number and saw it vanish without explanation would reasonably think
           the site was broken.
+
+          Addresses are named separately because they are *not* removed:
+          `redact_contact_details()` catches numbers, emails, links and handles,
+          and nothing pattern-shaped can find "12 MG Road" without also mangling
+          ordinary sentences. This line used to promise otherwise.
         */}
         <p className="text-xs text-muted-foreground">
-          Please leave out your phone number and address — they are removed automatically. Teachers
-          reply through Noor, and you choose who to share details with.
+          Every teacher on the board can read this. Phone numbers, emails and links are removed
+          automatically — but please leave out your address yourself, as we cannot detect it.
+          Teachers reply through Noor, and you choose who to share details with.
         </p>
       </div>
 

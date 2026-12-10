@@ -195,6 +195,23 @@ curl -sS -H "Authorization: Bearer $CRON_SECRET" https://<site>/api/cron/mainten
 
 Safe to run by hand and safe to run twice: every job is idempotent, and pgTAP asserts that.
 
+### Saved-search alerts
+
+`/api/cron/saved-searches` runs daily at 03:00. For every saved search with alerts on, it runs the
+search exactly as `/scholars` does, sorted by most recently published, and notifies the owner about
+matching scholars published since the search's watermark (`last_notified_at`, else `created_at`). The
+watermark moves to the run's **start**, so a run can be repeated without announcing anyone twice.
+Same `CRON_SECRET` guard, failing closed.
+
+```bash
+curl -sS -H "Authorization: Bearer $CRON_SECRET" https://<site>/api/cron/saved-searches
+# {"checked":n,"notified":n,"errors":[]}
+```
+
+A seeker who says they were never told: check `notify` on their row, then `last_notified_at`, then
+whether the scholar's `published_at` is actually after it — a scholar re-listed after an unlisting
+keeps their original `published_at` and is, correctly, not "new".
+
 ### Email specifically
 
 `/api/cron/email` drains the outbox every five minutes. Unlike everything else in this codebase it

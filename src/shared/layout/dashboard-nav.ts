@@ -21,6 +21,7 @@ export type DashboardIcon =
   | 'edit'
   | 'search'
   | 'bookmark'
+  | 'alert'
   | 'inbox'
   | 'mail'
   | 'send'
@@ -158,6 +159,7 @@ export function dashboardNav(role: Role): DashboardNavSection[] {
         { label: 'Dashboard', href: '/dashboard', icon: 'home' },
         { label: 'Search teachers', href: '/scholars', icon: 'search' },
         { label: 'Saved profiles', href: '/dashboard/saved', icon: 'bookmark' },
+        { label: 'Saved searches', href: '/dashboard/saved-searches', icon: 'alert' },
       ],
     },
     {

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { ArrowRight, SearchX } from 'lucide-react';
 
 import { Arch } from '@/shared/islamic/arch';
@@ -20,12 +21,18 @@ export async function NoResults({
   filters,
   placeName,
   hasPlace,
+  notify,
 }: {
   filters: SearchFilters;
   /** The resolved city or state, for the heading. */
   placeName: string | null;
   /** Whether a city or state filter is actually applied (not merely typed). */
   hasPlace: boolean;
+  /**
+   * "Notify me when one joins" (docs/03 UF-1) — a saved search. A slot, because
+   * it reads the session, which this component deliberately does not.
+   */
+  notify?: ReactNode;
 }) {
   const candidates: { label: string; patch: Partial<SearchFilters> }[] = [];
 
@@ -110,8 +117,17 @@ export async function NoResults({
         </div>
       )}
 
+      {notify && (
+        <div className="flex flex-col items-center gap-2">
+          {notify}
+          <p className="text-xs text-muted-foreground">
+            We will email you and tell you in Noor when a scholar matching this search joins.
+          </p>
+        </div>
+      )}
+
       <div className="flex flex-col gap-3 sm:flex-row">
-        <Button asChild>
+        <Button asChild variant={notify ? 'outline' : 'primary'}>
           <Link href={buildUrl('/scholars', EMPTY_FILTERS)}>
             Browse all scholars
             <ArrowRight data-icon="trailing" aria-hidden="true" />

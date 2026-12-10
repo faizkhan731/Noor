@@ -71,15 +71,76 @@ function serviceRole(): { url: string; key: string } {
  */
 export async function deleteEnquiries(marker: string): Promise<void> {
   const { url, key } = serviceRole();
+  const headers = { apikey: key, Authorization: `Bearer ${key}` };
 
-  const res = await fetch(`${url}/rest/v1/bookings?message=like.*${encodeURIComponent(marker)}*`, {
-    method: 'DELETE',
-    headers: { apikey: key, Authorization: `Bearer ${key}` },
-  });
+  // `return=representation` so we learn which bookings went: their notifications
+  // have no foreign key to cascade through — only a `url` — and were left behind
+  // as "New enquiry" items that all opened a 404.
+  const res = await fetch(
+    `${url}/rest/v1/bookings?message=like.*${encodeURIComponent(marker)}*&select=id`,
+    { method: 'DELETE', headers: { ...headers, Prefer: 'return=representation' } },
+  );
 
   if (!res.ok) {
     throw new Error(`Could not clean up enquiries for ${marker} (${res.status}).`);
   }
+
+  const deleted = (await res.json()) as { id: string }[];
+  if (deleted.length === 0) return;
+
+  // A prefix match, not equality: a decline links to `…/<id>#alternatives`.
+  const prefixes = deleted.map((b) => `url.like./dashboard/requests/${b.id}*`).join(',');
+  const notes = await fetch(`${url}/rest/v1/notifications?or=(${encodeURIComponent(prefixes)})`, {
+    method: 'DELETE',
+    headers,
+  });
+  if (!notes.ok) {
+    throw new Error(`Could not clean up enquiry notifications for ${marker} (${notes.status}).`);
+  }
+}
+
+/**
+ * Requests-board rows a spec created, and the notifications that point at them.
+ *
+ * Deleting a request cascades to its applications and their conversations, but
+ * notifications reference it only by `url` or by `data->>requestId` — so they
+ * are removed explicitly, or every scholar's inbox fills with links to a 404.
+ */
+export async function deleteRequests(marker: string): Promise<void> {
+  const { url, key } = serviceRole();
+  const headers = { apikey: key, Authorization: `Bearer ${key}` };
+
+  const found = await fetch(
+    `${url}/rest/v1/requests?title=like.*${encodeURIComponent(marker)}*&select=id`,
+    { headers },
+  );
+  if (!found.ok) throw new Error(`Could not find requests for ${marker} (${found.status}).`);
+  const ids = ((await found.json()) as { id: string }[]).map((r) => r.id);
+  if (ids.length === 0) return;
+
+  // Prefix matches, as for enquiries, so a link with a fragment is caught too.
+  const prefixes = ids
+    .flatMap((id) => [
+      `url.like./dashboard/opportunities/${id}*`,
+      `url.like./dashboard/my-requests/${id}*`,
+    ])
+    .join(',');
+  for (const filter of [
+    `or=(${encodeURIComponent(prefixes)})`,
+    `data->>requestId=in.(${ids.join(',')})`,
+  ]) {
+    const res = await fetch(`${url}/rest/v1/notifications?${filter}`, {
+      method: 'DELETE',
+      headers,
+    });
+    if (!res.ok) throw new Error(`Could not clean up request notifications (${res.status}).`);
+  }
+
+  const res = await fetch(`${url}/rest/v1/requests?id=in.(${ids.join(',')})`, {
+    method: 'DELETE',
+    headers,
+  });
+  if (!res.ok) throw new Error(`Could not clean up requests for ${marker} (${res.status}).`);
 }
 
 /** Every enquiry any run of this suite has ever left behind. */
@@ -291,4 +352,88 @@ export async function deleteE2eCities(): Promise<void> {
   if (!res.ok) {
     throw new Error(`Could not clean up cities (${res.status}).`);
   }
+}
+
+/**
+ * Saved searches are keyed by their canonical query (migration 0048), and a test
+ * that saves one has no free-text marker to find it by — so these address the
+ * row by owner and exact query JSON, which is unique.
+ */
+function savedSearchFilter(userId: string, query: Record<string, string | string[]>): string {
+  return `user_id=eq.${userId}&query=eq.${encodeURIComponent(JSON.stringify(query))}`;
+}
+
+/**
+ * Moves a saved search's watermark into the past, so scholars published since
+ * then count as new matches for it. A precondition, not an assertion: the alert
+ * job, the notification and the page that shows it are all exercised for real.
+ */
+export async function backdateSavedSearch(
+  userId: string,
+  query: Record<string, string | string[]>,
+  iso: string,
+): Promise<string> {
+  const { url, key } = serviceRole();
+  const res = await fetch(`${url}/rest/v1/saved_searches?${savedSearchFilter(userId, query)}`, {
+    method: 'PATCH',
+    headers: {
+      apikey: key,
+      Authorization: `Bearer ${key}`,
+      'Content-Type': 'application/json',
+      Prefer: 'return=representation',
+    },
+    body: JSON.stringify({ created_at: iso, last_notified_at: null }),
+  });
+  if (!res.ok) throw new Error(`Could not backdate the saved search (${res.status}).`);
+  const rows = (await res.json()) as { id: string }[];
+  if (rows.length !== 1)
+    throw new Error(`Expected one saved search to backdate, found ${rows.length}.`);
+  return rows[0]!.id;
+}
+
+/**
+ * The saved search, and every alert it produced.
+ *
+ * Alerts are matched by owner, kind and the label quoted in their body — not by
+ * `data->>savedSearchId` — because a spec that removes the saved search through
+ * the UI leaves no row to look the id up from, and alerts deliberately outlive
+ * the search that sent them (they are history, and their link still works).
+ * Matching by id is how a previous run's alert survived into the next one.
+ */
+export async function deleteSavedSearch(
+  userId: string,
+  query: Record<string, string | string[]>,
+  label: string,
+): Promise<void> {
+  const { url, key } = serviceRole();
+  const headers = { apikey: key, Authorization: `Bearer ${key}` };
+
+  const alerts = await fetch(
+    `${url}/rest/v1/notifications?user_id=eq.${userId}&kind=eq.system` +
+      `&body=like.${encodeURIComponent(`*“${label}”*`)}`,
+    { method: 'DELETE', headers },
+  );
+  if (!alerts.ok) throw new Error(`Could not delete saved-search alerts (${alerts.status}).`);
+
+  const res = await fetch(`${url}/rest/v1/saved_searches?${savedSearchFilter(userId, query)}`, {
+    method: 'DELETE',
+    headers,
+  });
+  if (!res.ok) throw new Error(`Could not delete the saved search (${res.status}).`);
+}
+
+/** Runs the saved-search alert job the way Vercel Cron does. */
+export async function runSavedSearchCron(baseUrl: string): Promise<{ notified: number }> {
+  const secret = loadEnvLocal().CRON_SECRET ?? process.env.CRON_SECRET;
+  if (!secret) {
+    throw new Error(
+      'CRON_SECRET is not set in .env.local, so the saved-search alert job cannot be driven.\n' +
+        'Set any value there; the server under test reads the same file.',
+    );
+  }
+  const res = await fetch(`${baseUrl}/api/cron/saved-searches`, {
+    headers: { Authorization: `Bearer ${secret}` },
+  });
+  if (!res.ok) throw new Error(`The alert job answered ${res.status}: ${await res.text()}`);
+  return (await res.json()) as { notified: number };
 }

@@ -109,9 +109,14 @@ export const applicationSchema = z.object({
 
 export type ApplicationInput = z.infer<typeof applicationSchema>;
 
+/**
+ * `sent` is the seeker's Undo on a shortlist. It used to be absent, so Undo could
+ * only send `declined` — and a seeker taking back a click told the scholar they
+ * were "not selected".
+ */
 export const applicationDecisionSchema = z.object({
   id: z.string().uuid(),
-  status: z.enum(['shortlisted', 'declined']),
+  status: z.enum(['sent', 'shortlisted', 'declined']),
 });
 
 export const withdrawApplicationSchema = z.object({ id: z.string().uuid() });

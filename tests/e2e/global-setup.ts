@@ -1,5 +1,10 @@
 import { TEST_TURNSTILE_SITE_KEY } from '../../playwright.config';
-import { clearRateLimits, deleteAllE2eEnquiries, deleteE2eModerationRows } from './support/db';
+import {
+  clearRateLimits,
+  deleteAllE2eEnquiries,
+  deleteE2eModerationRows,
+  deleteRequests,
+} from './support/db';
 
 /**
  * Preconditions the whole run depends on.
@@ -17,6 +22,10 @@ export default async function globalSetup() {
   // on the second run of the day. The specs clean up after themselves too; this
   // catches whatever an interrupted run did not.
   await deleteAllE2eEnquiries();
+
+  // Requests a previous run of 13-requests-board left behind. Not a re-run
+  // blocker, but every one of them notified the matching scholars.
+  await deleteRequests('e2e-');
 
   // Reports and contact messages do not block a re-run, but they do pile up in a
   // staff queue that a developer is then trained to ignore.

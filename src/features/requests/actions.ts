@@ -332,6 +332,10 @@ export const decideApplication = createAction(
  *     notification is written, because the scholar now holds a statement that
  *     is no longer true and deserves the correction.
  *
+ * Undo (`to: 'sent'`) follows the same rule: inside the window it simply deletes
+ * the unread "You were shortlisted", because nothing net happened; after the
+ * scholar has read it, they get a correction, never a "Not selected".
+ *
  * Told either way otherwise: "Not selected" is a worse thing to learn from
  * silence than from a notification. Admin client throughout: the recipient is
  * not the caller, and `notifications` is not writable by users at all.
@@ -342,17 +346,24 @@ async function notifyDecision(d: {
   applicationId: string;
   title: string | null;
   from: DecisionStatus;
-  to: 'shortlisted' | 'declined';
+  to: 'sent' | 'shortlisted' | 'declined';
 }) {
   const admin = createAdminClient();
   const subject = d.title ?? 'a request';
   const copy = {
-    title: d.to === 'shortlisted' ? 'You were shortlisted' : 'Not selected this time',
-    body:
-      d.to === 'shortlisted'
-        ? `Your reply to “${subject}” was shortlisted.`
-        : `Your reply to “${subject}” was not taken forward.`,
-  };
+    sent: {
+      title: 'No longer shortlisted',
+      body: `Your reply to “${subject}” is still under consideration, but no longer shortlisted.`,
+    },
+    shortlisted: {
+      title: 'You were shortlisted',
+      body: `Your reply to “${subject}” was shortlisted.`,
+    },
+    declined: {
+      title: 'Not selected this time',
+      body: `Your reply to “${subject}” was not taken forward.`,
+    },
+  }[d.to];
 
   try {
     const since = new Date(Date.now() - DECISION_COALESCE_MS).toISOString();

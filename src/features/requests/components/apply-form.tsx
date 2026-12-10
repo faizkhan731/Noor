@@ -87,7 +87,7 @@ export function ApplyForm({ requestId, blocked }: { requestId: string; blocked?:
               : 'Your reply was sent.',
             {
               description: result.data.redacted
-                ? 'Contact details are released only when a booking is accepted.'
+                ? 'What was removed is gone for good. Your own contact details are shared only if the family sends you an enquiry and you accept it.'
                 : undefined,
             },
           );
@@ -109,7 +109,8 @@ export function ApplyForm({ requestId, blocked }: { requestId: string; blocked?:
         />
         <p id="pitch-hint" className="text-xs text-muted-foreground">
           Say what you teach and why you suit this family. Please leave out your phone number — it
-          is removed automatically, and released only if a booking is accepted.
+          is removed automatically. Your contact details are shared only if the family sends you an
+          enquiry and you accept it.
         </p>
         {short && (
           <p role="alert" className="text-sm text-[var(--danger-text)]">

@@ -109,3 +109,20 @@ export const cityActiveSchema = z.object({
   id: z.coerce.number().int().positive(),
   isActive: z.boolean(),
 });
+
+/**
+ * Saving the search on screen (`/scholars`, docs/10 §2). The client sends its own
+ * query string and nothing else: the server re-parses and re-resolves it, so the
+ * stored form is always the canonical one (`saved-query.ts`) whatever was typed.
+ * Bounded well inside `saved_searches_query_size` (migration 0048).
+ */
+export const saveSearchSchema = z.object({
+  search: z.string().max(2000),
+});
+
+export const savedSearchNotifySchema = z.object({
+  id: z.string().uuid(),
+  notify: z.boolean(),
+});
+
+export const savedSearchIdSchema = z.object({ id: z.string().uuid() });

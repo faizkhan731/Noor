@@ -4,7 +4,10 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { EyeOff, MessageSquare, ShieldAlert, Users } from 'lucide-react';
 
-import { ApplicantActions } from '@/features/requests/components/application-actions';
+import {
+  ApplicantActions,
+  HireApplicant,
+} from '@/features/requests/components/application-actions';
 import { RequestStatusActions } from '@/features/requests/components/request-status-actions';
 import { timeAgo } from '@/features/requests/components/request-card';
 import { getApplicants, getMyRequest } from '@/features/requests/queries';
@@ -219,6 +222,18 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
 
                         <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
                           <ApplicantActions applicationId={a.id} status={a.status} />
+                          {/* Hiring is an enquiry to a listed profile. A declined
+                              reply must be reconsidered first, and an unlisted
+                              scholar has no profile to enquire through. */}
+                          {a.scholarSlug && a.status !== 'declined' && (
+                            <HireApplicant
+                              scholarSlug={a.scholarSlug}
+                              serviceId={a.matchingServiceId ?? null}
+                              mode={request.mode}
+                              requestTitle={request.title}
+                              requestReference={request.reference}
+                            />
+                          )}
                           {a.conversationId && (
                             <Button asChild variant="ghost" size="sm">
                               <Link href={`/dashboard/messages/${a.conversationId}`}>

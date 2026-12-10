@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { BellRing, Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
 
 import { setEmailNotifications } from '../actions';
 
@@ -31,7 +32,11 @@ export function EmailPreference({ initial }: { initial: boolean }) {
       if (!result.ok) {
         setEnabled(!next);
         setError(result.error.message);
+        return;
       }
+      // The switch moved before the save, so without this nothing ever said the
+      // change had actually landed.
+      toast.success(next ? 'Email notifications are on.' : 'Email notifications are off.');
     });
   };
 

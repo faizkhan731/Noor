@@ -54,7 +54,10 @@ import { Button } from '@/shared/ui/button';
  */
 export function NotFoundState({
   title = 'This page could not be found',
-  description = 'The link may be out of date, or the profile may have been unlisted. A scholar can remove their listing at any time, and we honour that immediately.',
+  // Generic, because the root `not-found.tsx` serves every route — dashboard
+  // records included, where "the profile may have been unlisted" made no sense.
+  // The profile pages pass their own wording.
+  description = 'The link may be out of date, or what it pointed to may have been removed. Head back home, or search for what you were looking for.',
   action,
 }: {
   title?: string;

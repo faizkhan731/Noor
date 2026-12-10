@@ -45,12 +45,19 @@ export function MessageThread({
   contactUnlocked,
   counterpartyName,
   reportSlot,
+  kind = 'booking',
 }: {
   conversationId: string;
   viewerId: string;
   initialMessages: Message[];
   contactUnlocked: boolean;
   counterpartyName: string;
+  /**
+   * What the conversation hangs off. A reply on the requests board has no
+   * enquiry to accept, and its redaction is permanent (ADR-004) — so promising
+   * that details are "shared once the enquiry is accepted" was untrue there.
+   */
+  kind?: 'booking' | 'application';
   /**
    * The report affordance for this conversation (PRD TS-5).
    *
@@ -189,7 +196,9 @@ export function MessageThread({
       // Told immediately, not discovered later from a confused reply.
       if (result.data.redacted) {
         setNotice(
-          'Contact details were removed from your message. They are shared automatically once the enquiry is accepted.',
+          kind === 'application'
+            ? 'Contact details were removed from your message. They stay hidden in this conversation — to exchange them, send an enquiry from their request reply, and they are shared once it is accepted.'
+            : 'Contact details were removed from your message. They are shared automatically once the enquiry is accepted.',
         );
       }
     });

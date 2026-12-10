@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { LayoutDashboard, LogOut } from 'lucide-react';
 
-import { roleHome } from '@/lib/auth/redirect';
+import { accountLink } from '@/lib/auth/redirect';
 import { getSessionContext } from '@/lib/auth/session';
 import { Button } from '@/shared/ui/button';
 
@@ -54,9 +54,7 @@ export async function HeaderAccount() {
     );
   }
 
-  const home = roleHome(ctx.role);
-  const label = ctx.onboarded ? 'Dashboard' : 'Finish setting up';
-  const href = ctx.onboarded ? home : '/onboarding/role';
+  const { label, href } = accountLink(ctx.role, ctx.onboarded);
 
   return (
     <>

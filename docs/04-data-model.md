@@ -536,10 +536,15 @@ create table public.bookmarks (
 create table public.saved_searches (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles(id) on delete cascade,
-  label text, query jsonb not null,
-  notify boolean not null default true, last_notified_at timestamptz,
+  label text,                                   -- ≤120 chars, not blank (0048)
+  query jsonb not null,                         -- the search as URL params; an object, ≤2 KB (0048)
+  notify boolean not null default true,
+  last_notified_at timestamptz,                 -- the alert job's watermark
   created_at timestamptz not null default now()
 );
+-- 0048: unique (user_id, query) — the app stores the canonical form
+--       (features/search/saved-query.ts), so equal searches are equal JSON;
+--       at most 25 per user, by a BEFORE INSERT trigger under a per-user advisory lock.
 
 create table public.reports (
   id uuid primary key default gen_random_uuid(),
@@ -936,8 +941,9 @@ in-app notification still fires for every message — only the email is throttle
 **Backoff** is `4^attempts × 15s`, abandoning after five tries. Beyond that the address is probably
 wrong rather than the service briefly down, and retrying a bad address is actively harmful.
 
-**Two schedules** (`vercel.json`): `/api/cron/maintenance` daily at 02:00, `/api/cron/email` every
-five minutes. "Someone enquired about your services" is worth minutes; a notification email that
+**Three schedules** (`vercel.json`): `/api/cron/maintenance` daily at 02:00, `/api/cron/email` every
+five minutes, and `/api/cron/saved-searches` daily at 03:00 (saved-search alerts; they queue email
+through this same trigger). "Someone enquired about your services" is worth minutes; a notification email that
 arrives the next morning has already failed at its job. The five-minute schedule needs a Vercel plan
 that permits sub-daily crons.
 

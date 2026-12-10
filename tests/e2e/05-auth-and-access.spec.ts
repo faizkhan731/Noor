@@ -254,12 +254,24 @@ test.describe('UF-5 · the header reflects the session', () => {
         // "Dashboard" that 403s is worse than no link at all. `roleHome()` is
         // shared with `resolveDestination` so the two cannot drift, and this
         // asserts the result from outside.
-        const account = header.getByRole('link', { name: /dashboard|finish setting up/i });
+        const account = header.getByRole('link', {
+          name: /^(dashboard|finish setting up|admin)$/i,
+        });
         await expect(account).toBeVisible();
         await account.click();
 
         await expect(page).not.toHaveURL(/\/403|\/login/);
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+
+        // Staff skip onboarding entirely (`accountLink`, as in
+        // `resolveDestination`). This used to send the seeded admin — whose
+        // `onboarded_at` is null, as staff's routinely is — to the "I want to
+        // teach / I want to learn" chooser, a dead end with no way back to the
+        // console. "Not a 403" was true the whole time, so assert the place.
+        if (role === 'admin') {
+          await expect(account).toHaveText(/admin/i);
+          await expect(page).toHaveURL(/\/admin(\/|$)/);
+        }
       } finally {
         await context.close();
       }

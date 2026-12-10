@@ -8,6 +8,8 @@ import { getSessionContext } from '@/lib/auth/session';
 import { Button } from '@/shared/ui/button';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { getCatalogue, resolveSearch, searchScholars } from '../queries';
+import { canonicalQuery } from '../saved-query';
+import { findSavedSearch } from '../saved-searches';
 import {
   buildUrl,
   clearAllHref,
@@ -21,6 +23,7 @@ import { FilterPanel } from './filter-panel';
 import { MobileFilterSheet } from './mobile-filter-sheet';
 import { NoResults } from './no-results';
 import { Pagination } from './pagination';
+import { SaveSearchButton } from './save-search-button';
 import { SortSelect } from './sort-select';
 import { UnmatchedNotice } from './unmatched-notice';
 
@@ -57,6 +60,18 @@ export async function SearchResults({ searchParams }: { searchParams: Promise<Ra
         items.map((s) => s.id),
       )
     : new Set<string>();
+
+  /*
+    Whether this exact search is one the viewer has saved. Only a search with a
+    filter is saveable — "every scholar" is not a search worth watching — and
+    only a signed-in viewer can have one, so neither case costs a query.
+  */
+  const savedQuery = canonicalQuery(resolved);
+  const savedSearch =
+    session && savedQuery ? await findSavedSearch(session.user.id, savedQuery) : null;
+  const saveSearch = savedQuery ? (
+    <SaveSearchButton savedId={savedSearch?.id ?? null} signedIn={Boolean(session)} />
+  ) : null;
 
   const placeName = city?.name ?? state?.name;
   const noun = total === 1 ? 'scholar' : 'scholars';
@@ -131,11 +146,12 @@ export async function SearchResults({ searchParams }: { searchParams: Promise<Ra
               </p>
             </div>
 
-            <div className="flex items-center gap-2 sm:gap-3">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
               <MobileFilterSheet activeCount={activeCount} total={total} clearHref={clearHref}>
                 <FilterPanel filters={filters} catalogue={catalogue} idPrefix="m" />
               </MobileFilterSheet>
               <SortSelect filters={filters} />
+              {saveSearch}
             </div>
           </div>
 
@@ -154,6 +170,15 @@ export async function SearchResults({ searchParams }: { searchParams: Promise<Ra
             filters={filters}
             placeName={placeName ?? null}
             hasPlace={Boolean(city || state)}
+            notify={
+              savedQuery ? (
+                <SaveSearchButton
+                  prominent
+                  savedId={savedSearch?.id ?? null}
+                  signedIn={Boolean(session)}
+                />
+              ) : null
+            }
           />
         ) : (
           <>

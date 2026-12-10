@@ -123,6 +123,16 @@ Deliberately thin. A seeker's centre of gravity is the public site, not a dashbo
 is a classic marketplace mistake. The one job that matters is **"what happened to my enquiry?"**, so
 enquiry status with a plain-language timeline is the landing view.
 
+**Saved searches** (`/dashboard/saved-searches`, migration 0048). Any filtered search on `/scholars`
+offers **Save search** in the results header; an empty result offers **Notify me when one joins**
+instead (docs/03 UF-1). Both save the search with alerts on. It is stored canonically
+(`features/search/saved-query.ts`) — resolved filters, the matched city by slug, no page or sort,
+repeated values sorted — so `?city=Lucknow&title=hafiz` and `?title=hafiz&city=lucknow&sort=rating`
+are one saved search, and the button on either reads "Search saved". The dashboard lists each with its
+label, when it was saved and when it last alerted, a link back to the live results, an alerts switch
+and Remove. Once a day `/api/cron/saved-searches` notifies the owner of matching scholars published
+since the last alert (in-app, and by email unless they turned email off); see docs/12 §5.
+
 `Reviews to write` is the retention hook — a completed booking with no review shows a persistent (but
 dismissible) card.
 
@@ -159,6 +169,19 @@ application to the state it was in before that notification deletes it, pending 
 the scholar has read it, or the email has been sent, a change gets its own notification — they hold a
 statement that is no longer true and are owed the correction. Re-asserting the current status sends
 nothing.
+
+**Undo on a shortlist returns the reply to `sent`, never to `declined`.** It used to send `declined`,
+so taking back a click told the scholar "Not selected this time". Inside the window above, Undo simply
+deletes the unread "You were shortlisted"; after it has been read, the correction is "No longer
+shortlisted", not a rejection.
+
+**Hiring from a reply is an enquiry** (ADR-004: a request becomes a booking through the door that
+already exists). Every reply that is `sent` or `shortlisted` from a listed scholar carries **Send
+enquiry**, which opens the scholar's profile at `#enquire` with the form pre-filled through the same
+session draft it restores after sign-in (`shared/navigation/enquiry-draft.ts`): the service the request
+asked for that the scholar offers, the request's mode, and a message quoting the request reference.
+The seeker reviews and sends it; acceptance unlocks contact details in the normal way. "I found
+someone" stays as it was — it closes the request, and does not by itself create a booking.
 
 ---
 

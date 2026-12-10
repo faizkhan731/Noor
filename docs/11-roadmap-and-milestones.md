@@ -91,7 +91,7 @@ is rejected by the database, not just the UI.
 - [ ] Realtime conversations, pre-acceptance redaction, unread counts
 - [ ] Notification centre (realtime) + React Email templates via Resend
 - [ ] Moderation queue; safeguarding partition; suspension with global sign-out
-- [ ] Bookmarks, saved searches
+- [x] Bookmarks, saved searches — saved searches with daily new-match alerts landed with 0048
 - [ ] Layl dark mode across every surface
 - [ ] Sentry + typed analytics events
 - [ ] Full Playwright suite on the five critical journeys
@@ -350,7 +350,8 @@ Deliberately still open, and tracked rather than forgotten:
   - Transactional email (React Email + Resend). Notifications are in-app only.
   - Playwright E2E on the five journeys. Guarantees are covered by pgTAP instead.
   - Sentry and typed analytics events.
-  - Bookmarks and saved searches (schema exists, no UI).
+  - ~~Bookmarks and saved searches (schema exists, no UI).~~ **Closed.** Bookmarks shipped first;
+    saved searches, with "notify me on new matches", landed with migration 0048.
   - A Layl sweep over the M4–M6 surfaces; they use semantic tokens so they
     should be correct, but nobody has looked at them in dark mode. (The M7
     companion section _was_ checked in Layl and is correct.)
