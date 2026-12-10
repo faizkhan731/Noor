@@ -214,7 +214,7 @@ keeps their original `published_at` and is, correctly, not "new".
 
 ### Email specifically
 
-`/api/cron/email` drains the outbox every five minutes. Unlike everything else in this codebase it
+`/api/cron/email` drains the outbox every five minutes on Vercel Pro; `vercel.json` is set to daily (04:00) because Hobby rejects sub-daily crons — restore `*/5 * * * *` on upgrade. Unlike everything else in this codebase it
 **fails open**: without `RESEND_API_KEY` the app works and outbox rows are marked `failed` with that
 reason. In-app notifications are the primary channel and email is the courtesy.
 
