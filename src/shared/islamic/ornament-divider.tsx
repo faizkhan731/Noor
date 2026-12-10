@@ -44,6 +44,7 @@ export function OrnamentDivider({
           backgroundImage: 'linear-gradient(to right, transparent, var(--ornament-gold-line))',
         }}
       />
+      <span className="size-1 shrink-0 rotate-45 bg-[var(--ornament-gold-line)]" />
       <svg
         viewBox="0 0 40 40"
         className="size-6 shrink-0 text-[var(--ornament-gold-line)]"
@@ -65,6 +66,7 @@ export function OrnamentDivider({
         </g>
         <circle cx="20" cy="20" r="1.6" fill="currentColor" />
       </svg>
+      <span className="size-1 shrink-0 rotate-45 bg-[var(--ornament-gold-line)]" />
       <span
         className="h-px flex-1 rtl:-scale-x-100"
         style={{

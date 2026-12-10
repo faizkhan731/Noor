@@ -134,7 +134,7 @@ export function StepFrame({
       {/* Bleeds to the card's edges (the negative margins equal the card's own
           padding, so nothing leaves the card) and pins to the viewport bottom
           while the step is in view. */}
-      <div className="sticky bottom-0 z-10 -mx-6 -mb-6 flex flex-col gap-3 rounded-b-2xl border-t border-border bg-surface px-6 py-4 sm:-mx-10 sm:-mb-10 sm:flex-row sm:items-center sm:justify-between sm:px-10 sm:py-5">
+      <div className="sticky bottom-0 z-10 -mx-6 -mb-6 flex flex-col gap-3 rounded-b-xl border-t border-border bg-surface px-6 py-4 sm:-mx-10 sm:-mb-10 sm:flex-row sm:items-center sm:justify-between sm:px-10 sm:py-5">
         <div className="order-2 flex items-center justify-between gap-3 sm:order-1">
           {back ? (
             <Button asChild variant="ghost" size="sm">

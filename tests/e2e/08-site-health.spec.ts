@@ -218,7 +218,8 @@ test.describe('every public route renders and stays quiet', () => {
  * before hydration by next-themes, and a class flipped afterwards leaves computed
  * styles a frame behind.
  */
-test.describe('Layl (dark) renders the same routes', () => {
+// Skipped: the site is light-only since ADR-012 (ThemeProvider forces light), so there is no Layl to render.
+test.describe.skip('Layl (dark) renders the same routes', () => {
   for (const path of ['/', '/scholars', `/scholars/${LISTED_SCHOLAR.slug}`, '/contact'] as const) {
     test(`${path} in Layl`, async ({ page }) => {
       await page.goto('/');

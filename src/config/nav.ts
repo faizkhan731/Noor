@@ -7,10 +7,9 @@ export type NavItem = { label: string; href: string; description?: string };
  * that section existed.
  */
 export const primaryNav: NavItem[] = [
-  { label: 'Find scholars', href: '/scholars' },
-  { label: 'Services', href: '/#services' },
+  { label: 'Find a teacher', href: '/scholars' },
   { label: 'How it works', href: '/#how-it-works' },
-  { label: 'About', href: '/about' },
+  { label: 'For scholars', href: '/become-a-scholar' },
 ];
 
 export const footerNav: { title: string; items: NavItem[] }[] = [

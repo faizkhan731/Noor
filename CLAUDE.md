@@ -56,7 +56,7 @@ remedy — new code must not add to the list.
 - **`src/app/`** — route groups mirror audiences: `(marketing)`, `(discovery)` (`/scholars`,
   `/scholars/[slug]`, and the `/[country]/[state]` SEO tree), `(auth)`, `(onboarding)`,
   `(dashboard)`, `(admin)`. `src/app/api/` is only webhooks, OAuth callback, health and cron —
-  never app mutations. `/kitchen-sink` renders every primitive in both themes.
+  never app mutations. `/kitchen-sink` renders every primitive on the light theme.
 - **`src/features/<slice>/`** — `{actions,queries,schemas,types,components}`. A slice may reach into
   `shared/` and `lib/`, never into a sibling slice.
 - **Two demand rails, deliberately separate tables** (ADR-004): `features/booking` (a seeker

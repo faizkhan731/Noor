@@ -17,9 +17,9 @@ const TONES = {
   email_verified: 'bg-surface-sunken text-subtle-foreground ring-border',
   id_verified: 'bg-primary-subtle text-primary-subtle-foreground ring-primary/20',
   document_verified:
-    'bg-[var(--color-gold-100)] text-[var(--color-gold-800)] ring-[var(--color-gold-500)]/40 dark:bg-[var(--accent-subtle)] dark:text-[var(--color-gold-200)]',
+    'bg-[var(--color-gold-100)] text-[var(--color-gold-800)] ring-[var(--color-gold-500)]/40',
   institution_endorsed:
-    'bg-[var(--color-gold-200)] text-[var(--color-gold-900)] ring-[var(--color-gold-600)]/50 dark:bg-[var(--accent-subtle)] dark:text-[var(--color-gold-100)]',
+    'bg-[var(--color-gold-200)] text-[var(--color-gold-900)] ring-[var(--color-gold-600)]/50',
 } as const;
 
 const SIZES = {

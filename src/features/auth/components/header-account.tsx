@@ -37,7 +37,7 @@ export async function HeaderAccount() {
           page a signed-out visitor looks at, for a click most of them never
           make. See `shared/layout/nav-prefetch.ts`.
         */}
-        <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
+        <Button asChild variant="ghost" size="sm" className="text-primary">
           <Link href="/login" prefetch={false}>
             Log in
           </Link>
@@ -45,7 +45,7 @@ export async function HeaderAccount() {
         {/* `/join`, not `/become-a-scholar`: the header serves both audiences,
             and half the people who click here want to hire, not teach. The
             scholar funnel keeps its own dedicated landing page. */}
-        <Button asChild size="sm" className="hidden sm:inline-flex">
+        <Button asChild variant="outline" size="sm">
           <Link href="/join" prefetch={false}>
             Create account
           </Link>
@@ -92,7 +92,7 @@ export function HeaderAccountSkeleton() {
   return (
     <div
       aria-hidden="true"
-      className="hidden h-8 w-[13.5rem] animate-pulse rounded-lg bg-surface-sunken sm:block"
+      className="hidden h-11 w-[13.5rem] animate-pulse rounded-lg bg-surface-sunken sm:block"
     />
   );
 }

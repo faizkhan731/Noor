@@ -251,7 +251,7 @@ export function LoginForm() {
   if (stage === 'code') {
     return (
       <div className="flex flex-col gap-7">
-        <div className="flex flex-col items-center gap-3 text-center">
+        <div className="flex flex-col gap-3">
           <Enter step={2}>
             <CardIcon className="size-14 rounded-xl [&_svg]:size-6">
               <MailCheck />
@@ -261,7 +261,7 @@ export function LoginForm() {
             <h1 className="type-h1">Enter your code</h1>
           </Enter>
           <Enter step={4}>
-            <p className="text-sm leading-relaxed text-pretty text-muted-foreground">
+            <p className="text-base leading-relaxed text-pretty text-subtle-foreground">
               We sent a 6-digit code to{' '}
               <span className="font-medium break-all text-foreground">
                 {formatSentTo(channel, sentTo)}
@@ -347,15 +347,17 @@ export function LoginForm() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col items-center gap-2.5 text-center">
+      <div className="flex flex-col gap-2.5">
         <Enter step={2}>
-          <span className="type-overline">Assalamu alaikum</span>
+          <span className="type-arabic text-2xl text-accent-text" lang="ar" dir="rtl">
+            السلام عليكم
+          </span>
         </Enter>
         <Enter step={3}>
           <h1 className="type-h1">Sign in to Noor</h1>
         </Enter>
         <Enter step={4}>
-          <p className="text-sm leading-relaxed text-pretty text-muted-foreground">
+          <p className="text-base leading-relaxed text-pretty text-subtle-foreground">
             No password. We send you a code each time — and if you are new, the same code creates
             your account.
           </p>
@@ -552,7 +554,7 @@ export function LoginForm() {
         </Button>
       </form>
 
-      <p className="text-center text-xs leading-relaxed text-muted-foreground">
+      <p className="text-sm leading-relaxed text-muted-foreground">
         By continuing you agree to our{' '}
         <Link
           href="/terms"

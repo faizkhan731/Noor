@@ -104,7 +104,7 @@ export function BookingActions({
   return (
     <div className="flex flex-col gap-4">
       {error && (
-        <p role="alert" className="text-sm text-[var(--danger-text)]">
+        <p role="alert" className="text-base text-[var(--danger-text)]">
           {error}
         </p>
       )}
@@ -116,7 +116,7 @@ export function BookingActions({
             {busy ?? <Check aria-hidden="true" />}
             Accept
           </Button>
-          <Button variant="outline" disabled={pending} onClick={() => setPanel('decline')}>
+          <Button variant="neutral" disabled={pending} onClick={() => setPanel('decline')}>
             <X aria-hidden="true" />
             Decline
           </Button>
@@ -124,19 +124,21 @@ export function BookingActions({
       )}
 
       {status === 'pending' && !viewerIsScholar && (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-base text-muted-foreground">
           Waiting for a reply. You will be notified as soon as they respond.
         </p>
       )}
 
       {panel === 'decline' && (
         <div className="flex flex-col gap-3 rounded-lg border border-border p-4">
-          <Label htmlFor={ids.reason}>Why are you declining?</Label>
+          <Label className="text-lg" htmlFor={ids.reason}>
+            Why are you declining?
+          </Label>
           <Select
             id={ids.reason}
             value={reason}
             onChange={(e) => setReason(e.target.value as typeof reason)}
-            className="h-11 text-sm"
+            className="h-11 h-14 text-base"
           >
             {DECLINE_REASONS.map((r) => (
               <option key={r.value} value={r.value}>
@@ -146,20 +148,22 @@ export function BookingActions({
           </Select>
           {/* A real label: a placeholder disappears on the first keystroke and is
               not an accessible name. */}
-          <Label htmlFor={ids.note}>Anything you want to add (optional)</Label>
+          <Label className="text-lg" htmlFor={ids.note}>
+            Anything you want to add (optional)
+          </Label>
           <Input
             id={ids.note}
             maxLength={500}
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            className="h-11 text-sm"
+            className="h-11 h-14 text-base"
           />
-          <p className="text-xs text-muted-foreground">
+          <p className="text-base text-muted-foreground">
             The reason helps us suggest better alternatives to them. It is not shown as a criticism.
           </p>
           <div className="flex gap-2">
             <Button
-              variant="outline"
+              variant="neutral"
               disabled={pending}
               onClick={() =>
                 void run(() => declineBooking({ bookingId, reason, note: note || undefined }))
@@ -187,14 +191,16 @@ export function BookingActions({
 
       {panel === 'confirm' && (
         <div className="flex flex-col gap-3 rounded-lg border border-border p-4">
-          <p className="text-sm font-medium">What did you agree?</p>
-          <p className="text-xs leading-relaxed text-muted-foreground">
+          <p className="text-base font-medium">What did you agree?</p>
+          <p className="text-base leading-relaxed text-muted-foreground">
             Noor records this so you both have the same written record. We do not hold or process
             the money.
           </p>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor={ids.amount}>Agreed amount (₹)</Label>
+              <Label className="text-lg" htmlFor={ids.amount}>
+                Agreed amount (₹)
+              </Label>
               <Input
                 id={ids.amount}
                 type="number"
@@ -202,16 +208,18 @@ export function BookingActions({
                 inputMode="numeric"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                className="h-11 text-sm"
+                className="h-11 h-14 text-base"
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor={ids.period}>Period</Label>
+              <Label className="text-lg" htmlFor={ids.period}>
+                Period
+              </Label>
               <Select
                 id={ids.period}
                 value={period}
                 onChange={(e) => setPeriod(e.target.value)}
-                className="h-11 text-sm"
+                className="h-11 h-14 text-base"
               >
                 <option value="hour">per hour</option>
                 <option value="session">per session</option>
@@ -223,13 +231,15 @@ export function BookingActions({
             {/* Pre-filled with the date already on the booking, and sent only if
                 it was changed — confirming terms must never erase a date. */}
             <div className="flex flex-col gap-1.5 sm:col-span-2">
-              <Label htmlFor={ids.start}>Start date</Label>
+              <Label className="text-lg" htmlFor={ids.start}>
+                Start date
+              </Label>
               <Input
                 id={ids.start}
                 type="date"
                 value={agreedStart}
                 onChange={(e) => setAgreedStart(e.target.value)}
-                className="h-11 text-sm"
+                className="h-11 h-14 text-base"
               />
             </div>
           </div>
@@ -266,7 +276,7 @@ export function BookingActions({
             Mark complete
           </Button>
           <Button
-            variant="outline"
+            variant="neutral"
             disabled={pending}
             onClick={() => void run(() => markNoShow({ bookingId }))}
           >
@@ -280,13 +290,15 @@ export function BookingActions({
 
       {panel === 'cancel' && (
         <div className="flex flex-col gap-3 rounded-lg border border-border p-4">
-          <Label htmlFor={ids.cancel}>Why are you cancelling?</Label>
+          <Label className="text-lg" htmlFor={ids.cancel}>
+            Why are you cancelling?
+          </Label>
           <Input
             id={ids.cancel}
             value={cancelReason}
             onChange={(e) => setCancelReason(e.target.value)}
             placeholder="A short reason"
-            className="h-11 text-sm"
+            className="h-11 h-14 text-base"
           />
           <div className="flex gap-2">
             <Button
@@ -305,7 +317,7 @@ export function BookingActions({
       )}
 
       {['completed', 'declined', 'cancelled', 'no_show', 'expired'].includes(status) && (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-base text-muted-foreground">
           This enquiry is closed. Nothing further to do here.
         </p>
       )}

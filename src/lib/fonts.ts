@@ -1,4 +1,4 @@
-import { Amiri, Fraunces, Geist } from 'next/font/google';
+import { Amiri, Figtree, Fraunces } from 'next/font/google';
 
 /**
  * Display — warm editorial serif. Heritage without pastiche.
@@ -8,13 +8,13 @@ import { Amiri, Fraunces, Geist } from 'next/font/google';
 export const fontDisplay = Fraunces({
   variable: '--font-fraunces',
   subsets: ['latin'],
-  weight: ['300', '400', '500', '600'],
+  weight: ['400', '500', '600'],
   display: 'swap',
 });
 
-/** UI and body — neutral, excellent at 14–16px, wide tabular numerals. */
-export const fontSans = Geist({
-  variable: '--font-geist-sans',
+/** UI and body — Figtree (ADR-013): friendly, open apertures, legible at 18px. */
+export const fontSans = Figtree({
+  variable: '--font-figtree',
   subsets: ['latin'],
   display: 'swap',
 });

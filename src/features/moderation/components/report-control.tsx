@@ -100,7 +100,7 @@ export function ReportControl({
   subjectId: string;
   subjectLabel: string;
   returnTo: string;
-  variant?: 'ghost' | 'outline';
+  variant?: 'ghost' | 'neutral';
   className?: string;
 }) {
   // Guarded push — see `shared/navigation/resilient-router.ts`.
@@ -297,7 +297,7 @@ export function ReportControl({
 
       {/* Shown to everyone, because this control no longer knows who is signed in
           — the same trade the enquiry composer makes. */}
-      <p className="text-xs text-muted-foreground">
+      <p className="text-sm text-muted-foreground">
         If you are not signed in yet, what you have written is kept while you do.
       </p>
     </form>

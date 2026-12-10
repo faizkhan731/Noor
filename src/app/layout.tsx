@@ -36,17 +36,17 @@ export const metadata: Metadata = {
   The address-bar tint, derived from `--background` in each theme rather than
   eyeballed.
 
-  It was two hand-typed hexes, and the dark one (`#0d1f1a`) was a *different
-  colour* from Layl's `--background` — three steps lighter and less saturated — so
-  on a phone the browser chrome never quite met the page it framed. Both values
-  now come through the same OKLCH → sRGB conversion as `app/manifest.ts`, which
+  It was two hand-typed hexes, and one was a *different colour* from the
+  theme's `--background`, so on a phone the browser chrome never quite met the
+  page it framed. The value now comes through the same OKLCH → sRGB conversion as `app/manifest.ts`, which
   reads the same object, and `tests/unit/design-tokens.test.ts` fails if either
   literal drifts from `globals.css`.
 */
 export const viewport: Viewport = {
-  // Layl is the only theme the site presents (ADR-009), whatever the OS prefers.
-  themeColor: BROWSER_THEME_COLOR.dark,
-  colorScheme: 'dark',
+  // Light ivory is the only theme the site presents (ADR-012), whatever the OS
+  // prefers — so the address bar is ivory too and native controls draw light.
+  themeColor: BROWSER_THEME_COLOR.light,
+  colorScheme: 'light',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -63,8 +63,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             Skip to content
           </a>
           {children}
-          {/* Inside ThemeProvider: the toaster reads `resolvedTheme`, and outside
-              it would render light toasts over Layl. */}
+          {/* Inside ThemeProvider, with the rest of the themed tree; outside
+              it would not follow the forced theme. */}
           <Toaster />
         </ThemeProvider>
       </body>

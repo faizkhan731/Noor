@@ -68,6 +68,7 @@ const SPACING = {
 const TONE = {
   default: '',
   sunken: 'bg-surface-sunken [--ornament-seam:var(--surface-sunken)]',
+  /* The mint wash #e4f1ea (ADR-013) — `--tint`; the old saturated green is gone. */
   tint: 'surface-tint',
   // Bounded by gold hairlines, the way an inscription band is. `overflow-hidden`
   // contains the grain and any ornament the caller adds; it is on the section,

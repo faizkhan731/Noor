@@ -4,9 +4,11 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import {
+  ArrowLeft,
   BarChart3,
   Bell,
   BellRing,
+  Check,
   Bookmark,
   ClipboardList,
   Flag,
@@ -136,12 +138,18 @@ export function DashboardSidebar({
       null,
     );
 
+  const activeLabel =
+    sections.flatMap((section) => section.items).find((item) => item.href === activeHref)?.label ??
+    null;
+
   const nav = (
     <nav aria-label="Dashboard" className="flex flex-col gap-6">
       {sections.map((section, i) => (
         <div key={section.title ?? i} className="flex flex-col gap-1">
           {section.title && (
-            <h2 className="mb-1 px-3 type-overline text-muted-foreground">{section.title}</h2>
+            <h2 className="mb-1 px-4 font-sans text-base font-semibold text-muted-foreground">
+              {section.title}
+            </h2>
           )}
           {section.items.map((item) => {
             const Icon = ICONS[item.icon];
@@ -181,26 +189,27 @@ export function DashboardSidebar({
                 prefetch={false}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium',
+                  'group relative flex min-h-12 items-center gap-3 rounded-xl px-4 py-2 text-[1.0625rem] font-medium',
                   'transition-[color,background-color] duration-200',
                   // The active marker is a bar at the inline start as well as
                   // a fill, so the current page is not signalled by hue alone.
-                  "before:absolute before:inset-y-2 before:start-0 before:w-[3px] before:rounded-full before:content-['']",
+                  "before:absolute before:inset-y-2.5 before:start-0 before:w-1 before:rounded-full before:content-['']",
                   active
-                    ? 'bg-primary-subtle text-primary-subtle-foreground before:bg-primary'
+                    ? 'bg-tint font-semibold text-primary-subtle-foreground before:bg-primary'
                     : 'text-subtle-foreground before:bg-transparent hover:bg-surface-sunken hover:text-foreground',
                 )}
               >
                 <Icon
                   className={cn(
-                    'size-4.5 shrink-0 transition-colors',
+                    'size-5 shrink-0 transition-colors',
                     active ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground',
                   )}
                   aria-hidden="true"
                 />
                 <span className="flex-1 truncate">{item.label}</span>
+                {active && <Check className="size-5 shrink-0 text-primary" aria-hidden="true" />}
                 {count > 0 && (
-                  <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 py-0.5 text-[0.6875rem] font-semibold text-primary-foreground tabular-nums shadow-xs">
+                  <span className="inline-flex min-w-6 items-center justify-center rounded-full bg-accent-subtle px-2 py-0.5 text-sm font-bold text-accent-on-subtle tabular-nums ring-1 ring-[var(--gold-hairline)]">
                     {count > 99 ? '99+' : count}
                     {/* The number alone announces as a bare digit next to the
                         label, so it needs a noun — and the right noun. "My
@@ -218,19 +227,25 @@ export function DashboardSidebar({
 
   return (
     <>
-      {/* Mobile bar. Sticky under the site header, which is `top-0 h-18`. */}
-      <div className="sticky top-18 z-30 flex items-center gap-3 border-b border-border bg-surface/95 px-4 py-3 backdrop-blur lg:hidden">
+      {/* Mobile bar. Sticky under the site header, which is `top-0 h-18`. One
+          strip rather than two stacked bars: the button opens the rail, and the
+          line beside it names the page you are on, so the user is oriented
+          without opening anything. */}
+      <div className="sticky top-18 z-30 -mx-4 flex items-center gap-3 border-b border-border bg-surface/95 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6 lg:hidden">
         <button
           type="button"
           onClick={() => setOpen(true)}
           aria-expanded={open}
           aria-controls="dashboard-nav"
-          className="inline-flex items-center gap-2 rounded-lg border border-border-strong px-3 py-2 text-sm font-medium hover:bg-surface-sunken"
+          className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-border-strong bg-surface px-4 text-base font-semibold transition-colors hover:bg-surface-sunken"
         >
-          <LayoutGrid className="size-4" aria-hidden="true" />
+          <LayoutGrid className="size-5" aria-hidden="true" />
           Menu
         </button>
-        <span className="type-overline text-muted-foreground">{roleLabel}</span>
+        <span className="min-w-0 flex-1 truncate text-base text-muted-foreground">
+          {roleLabel}
+          {activeLabel && <span className="font-semibold text-foreground"> · {activeLabel}</span>}
+        </span>
       </div>
 
       {open && (
@@ -253,7 +268,7 @@ export function DashboardSidebar({
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="grid size-9 place-items-center rounded-lg hover:bg-surface-sunken"
+                className="grid size-12 place-items-center rounded-xl hover:bg-surface-sunken"
               >
                 <X className="size-5" aria-hidden="true" />
                 <span className="sr-only">Close menu</span>
@@ -266,12 +281,16 @@ export function DashboardSidebar({
 
       {/* Desktop rail. `top-18` clears the sticky site header; the height
           calculation is what lets the rail scroll independently of the page. */}
-      <aside className="sticky top-18 hidden h-[calc(100dvh-4.5rem)] w-60 shrink-0 overflow-y-auto border-e border-border py-8 pe-5 lg:block">
-        <p className="mb-6 flex items-center gap-2 px-3 type-overline">
-          <span aria-hidden="true" className="size-1.5 rotate-45 bg-[var(--ornament-gold-line)]" />
-          {roleLabel}
-        </p>
+      <aside className="sticky top-18 hidden h-[calc(100dvh-4.5rem)] w-72 shrink-0 overflow-y-auto border-e border-border bg-surface px-4 py-8 lg:block">
+        <p className="mb-5 px-4 text-base font-semibold text-accent-text">{roleLabel}</p>
         {nav}
+        <Link
+          href="/"
+          className="mt-8 mb-2 flex min-h-12 items-center gap-2 rounded-xl px-4 text-base text-muted-foreground transition-colors hover:bg-surface-sunken hover:text-foreground"
+        >
+          <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
+          Back to {siteConfig.name}
+        </Link>
       </aside>
     </>
   );

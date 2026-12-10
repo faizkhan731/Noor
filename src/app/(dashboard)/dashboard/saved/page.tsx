@@ -55,7 +55,7 @@ async function Saved() {
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm text-muted-foreground" role="status">
+      <p className="text-base text-muted-foreground" role="status">
         {scholars.length} saved {scholars.length === 1 ? 'teacher' : 'teachers'}
       </p>
       <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">

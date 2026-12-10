@@ -12,13 +12,13 @@ import {
   getScholarsByCityAndCategory,
   resolveCategory,
 } from '@/features/search/queries';
+import { DirectoryHeader } from '@/features/search/components/directory-header';
 import { buildUrl, EMPTY_FILTERS } from '@/features/search/search-params';
 import { breadcrumbLd, jsonLdScript, serviceLd } from '@/lib/seo/json-ld';
 import { NotFoundState } from '@/shared/feedback/not-found-state';
 import { Arch } from '@/shared/islamic/arch';
 import { OrnamentDivider } from '@/shared/islamic/ornament-divider';
 import { Container } from '@/shared/layout/container';
-import { PageHeader } from '@/shared/layout/page-header';
 import { Section } from '@/shared/layout/section';
 import { chipVariants } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
@@ -160,7 +160,7 @@ export default async function CityCategoryPage(
         dangerouslySetInnerHTML={{ __html: jsonLdScript(structuredData) }}
       />
 
-      <PageHeader
+      <DirectoryHeader
         overline={`${city.name} · ${city.stateName}`}
         title={heading}
         description={
@@ -169,15 +169,15 @@ export default async function CityCategoryPage(
             : `No one is listed for ${category.label.toLowerCase()} in ${city.name} yet. Many scholars teach online from nearby cities, and we would like to hear who you are looking for.`
         }
       >
-        <Button asChild size="lg" shape="pill">
+        <Button asChild>
           <Link href={buildUrl('/scholars', filters)}>
             <SlidersHorizontal aria-hidden="true" />
             Search and filter
           </Link>
         </Button>
-      </PageHeader>
+      </DirectoryHeader>
 
-      <Container className="py-12 sm:py-20">
+      <Container className="py-10 sm:py-14">
         {items.length > 0 ? (
           <>
             {/* See the note on the city page: without this the grid skips from
@@ -185,20 +185,20 @@ export default async function CityCategoryPage(
             <h2 className="sr-only">{heading}</h2>
             {/* Same CSS cascade as /scholars: server-rendered, never held
                 invisible for hydration, capped at six steps. */}
-            <ul className="grid gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+            <ul className="mx-auto flex max-w-4xl flex-col gap-5">
               {items.map((s, i) => (
                 <li
                   key={s.id}
                   className="enter-fade-up"
                   style={{ '--enter-step': Math.min(i, 6) } as CSSProperties}
                 >
-                  <ScholarCard scholar={s} priority={i < 3} />
+                  <ScholarCard scholar={s} priority={i < 3} layout="row" />
                 </li>
               ))}
             </ul>
             {total > items.length && (
               <div className="mt-10 flex justify-center">
-                <Button asChild variant="outline" size="lg" shape="pill">
+                <Button asChild variant="outline">
                   <Link href={buildUrl('/scholars', filters)}>
                     See all {total} in {city.name}
                     <ArrowRight data-icon="trailing" aria-hidden="true" />
@@ -208,7 +208,7 @@ export default async function CityCategoryPage(
             )}
           </>
         ) : (
-          <div className="flex flex-col items-center gap-6 rounded-2xl border border-border bg-surface px-6 py-14 text-center shadow-sm sm:px-10">
+          <div className="flex flex-col items-center gap-6 rounded-[var(--radius-xl)] border border-border bg-surface px-6 py-12 text-center sm:px-10">
             <Arch bordered className="grid h-28 w-22 place-items-center bg-tint text-primary">
               <MapPin className="mt-3 size-8" aria-hidden="true" />
             </Arch>
@@ -245,7 +245,7 @@ export default async function CityCategoryPage(
         titleSize="compact"
         align="start"
         rule
-        tone="tint"
+        tone="sunken"
       >
         <SiblingCategories cityPath={cityPath} citySlug={citySlug} currentSlug={categorySlug} />
         <OrnamentDivider size="sm" className="my-10" />
@@ -283,7 +283,7 @@ async function SiblingCategories({
 
   return (
     <>
-      <h3 className="mb-4 type-h3">Other searches in this city</h3>
+      <h3 className="mb-4 type-h3 text-heading">Other searches in this city</h3>
       {siblings.length > 0 ? (
         <ul className="flex flex-wrap gap-2.5">
           {siblings.map((c) => (
@@ -328,7 +328,7 @@ async function SameCategoryElsewhere({
 
   return (
     <>
-      <h3 className="mb-4 type-h3">{categoryLabel} in other cities</h3>
+      <h3 className="mb-4 type-h3 text-heading">{categoryLabel} in other cities</h3>
       <ul className="flex flex-wrap gap-2.5">
         {elsewhere.map((p) => (
           <li key={`${p.citySlug}/${p.categorySlug}`}>

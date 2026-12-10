@@ -61,7 +61,7 @@ export function RequestTakedownControl({
   if (removed) {
     return (
       <div className="flex flex-col items-end gap-1.5">
-        <Button variant="outline" size="sm" disabled={pending} onClick={() => run(false)}>
+        <Button variant="neutral" size="sm" disabled={pending} onClick={() => run(false)}>
           {pending ? (
             <Loader2 className="animate-spin" aria-hidden="true" />
           ) : (
@@ -70,7 +70,7 @@ export function RequestTakedownControl({
           Restore<span className="sr-only"> “{title}” to the board</span>
         </Button>
         {error && (
-          <p role="alert" className="max-w-xs text-end text-xs text-[var(--danger-text)]">
+          <p role="alert" className="max-w-xs text-end text-sm text-[var(--danger-text)]">
             {error}
           </p>
         )}
@@ -127,7 +127,7 @@ export function RequestTakedownControl({
         </Button>
       </div>
       {error && (
-        <p role="alert" className="text-xs text-[var(--danger-text)]">
+        <p role="alert" className="text-sm text-[var(--danger-text)]">
           {error}
         </p>
       )}

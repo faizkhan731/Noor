@@ -173,13 +173,13 @@ export function ActiveFilters({
               href={chip.href}
               scroll={false}
               className={cn(
-                'group inline-flex h-8 items-center gap-1.5 rounded-full border py-1 ps-3 pe-2 text-sm font-medium',
+                'group inline-flex h-10 items-center gap-2 rounded-full border py-1 ps-4 pe-2 text-sm font-medium',
                 'border-primary/25 bg-primary-subtle text-primary-subtle-foreground',
                 'transition-colors hover:border-[var(--color-danger)]/40',
               )}
             >
               {chip.label}
-              <span className="grid size-4.5 place-items-center rounded-full bg-surface/70 transition-colors group-hover:bg-surface">
+              <span className="grid size-6 place-items-center rounded-full bg-surface/70 transition-colors group-hover:bg-surface">
                 <X className="size-3 group-hover:text-[var(--danger-text)]" aria-hidden="true" />
               </span>
               <span className="sr-only">Remove filter</span>
@@ -190,7 +190,7 @@ export function ActiveFilters({
       <Link
         href={clearAllHref(filters)}
         scroll={false}
-        className="ms-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
+        className="ms-1 inline-flex min-h-10 items-center text-sm font-medium text-primary underline underline-offset-4"
       >
         Clear all
       </Link>

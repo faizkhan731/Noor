@@ -80,7 +80,7 @@ async function List() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center gap-3">
-        <Badge variant={published > 0 ? 'success' : 'warning'} dot>
+        <Badge size="lg" variant={published > 0 ? 'success' : 'warning'} dot>
           {published} on the home page
         </Badge>
         <span className="text-sm text-muted-foreground">
@@ -90,7 +90,7 @@ async function List() {
       </div>
 
       {ctx.role === 'moderator' && (
-        <p className="max-w-prose text-xs text-muted-foreground">
+        <p className="max-w-prose text-sm text-muted-foreground">
           Editing testimonials is admin-only. The database enforces it — the write policy on{' '}
           <code className="font-mono">testimonials</code> is{' '}
           <code className="font-mono">is_admin()</code>, so the controls are hidden here *and* a
@@ -119,7 +119,7 @@ async function List() {
         </ul>
       )}
 
-      <p className="max-w-prose text-xs text-muted-foreground">
+      <p className="max-w-prose text-sm text-muted-foreground">
         The home page reads these through a cached query. Publishing invalidates that cache in the
         same request, so a change is visible on the next load rather than eventually.
       </p>
@@ -141,7 +141,7 @@ function ReadOnlyCard({
   return (
     <Card>
       <CardContent className="flex flex-col gap-3 p-5 sm:p-6">
-        <Badge variant={published ? 'success' : 'neutral'} className="self-start" dot>
+        <Badge size="lg" variant={published ? 'success' : 'neutral'} className="self-start" dot>
           {published ? 'on the home page' : 'draft'}
         </Badge>
         <blockquote className="border-s-2 border-[var(--color-gold-500)] ps-4 font-display text-lg leading-relaxed text-foreground">
@@ -164,7 +164,7 @@ function Empty({ canEdit }: { canEdit: boolean }) {
       actions={
         <>
           {canEdit && <NewTestimonial />}
-          <Button asChild variant="outline">
+          <Button asChild variant="neutral">
             <Link href="/admin/reviews">Read what people wrote in reviews</Link>
           </Button>
         </>

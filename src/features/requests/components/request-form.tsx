@@ -150,8 +150,11 @@ export function RequestForm({
       noValidate
     >
       <div className="flex flex-col gap-2">
-        <Label htmlFor="req-title">What are you looking for?</Label>
+        <Label className="text-lg" htmlFor="req-title">
+          What are you looking for?
+        </Label>
         <Input
+          className="h-14"
           id="req-title"
           value={v.title}
           maxLength={120}
@@ -161,7 +164,7 @@ export function RequestForm({
           aria-invalid={err('title') ? true : undefined}
         />
         {err('title') && (
-          <p id="req-title-error" role="alert" className="text-sm text-[var(--danger-text)]">
+          <p id="req-title-error" role="alert" className="text-base text-[var(--danger-text)]">
             {err('title')}
           </p>
         )}
@@ -217,8 +220,11 @@ export function RequestForm({
           city, and asking anyway is a field people abandon forms over. */}
       {v.mode !== 'online' && (
         <div className="flex flex-col gap-2">
-          <Label htmlFor="req-city">Which city?</Label>
+          <Label className="text-lg" htmlFor="req-city">
+            Which city?
+          </Label>
           <Select
+            className="h-14"
             id="req-city"
             value={v.cityId}
             onChange={(e) => set('cityId', e.target.value)}
@@ -236,7 +242,7 @@ export function RequestForm({
             ))}
           </Select>
           {err('cityId') && (
-            <p role="alert" className="text-sm text-[var(--danger-text)]">
+            <p role="alert" className="text-base text-[var(--danger-text)]">
               {err('cityId')}
             </p>
           )}
@@ -244,8 +250,8 @@ export function RequestForm({
       )}
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="text-sm font-medium">When suits you?</legend>
-        <p className="-mt-1 text-xs text-muted-foreground">
+        <legend className="text-base font-medium">When suits you?</legend>
+        <p className="-mt-1 text-base text-muted-foreground">
           Leave all four unticked if you are flexible — you will be shown to more teachers, not
           fewer.
         </p>
@@ -265,8 +271,11 @@ export function RequestForm({
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
-          <Label htmlFor="req-count">How many students?</Label>
+          <Label className="text-lg" htmlFor="req-count">
+            How many students?
+          </Label>
           <Input
+            className="h-14"
             id="req-count"
             type="number"
             inputMode="numeric"
@@ -279,8 +288,11 @@ export function RequestForm({
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label htmlFor="req-learner-gender">Who will be taught?</Label>
+          <Label className="text-lg" htmlFor="req-learner-gender">
+            Who will be taught?
+          </Label>
           <Select
+            className="h-14"
             id="req-learner-gender"
             value={v.learnerGender}
             onChange={(e) =>
@@ -292,23 +304,24 @@ export function RequestForm({
             <option value="female">Girls / women</option>
             <option value="both">Mixed</option>
           </Select>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-base text-muted-foreground">
             Used to match you with teachers who teach that group.
           </p>
         </div>
       </div>
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="text-sm font-medium">Your budget</legend>
-        <p className="-mt-1 text-xs text-muted-foreground">
+        <legend className="text-base font-medium">Your budget</legend>
+        <p className="-mt-1 text-base text-muted-foreground">
           Optional, and worth filling in: a request with no figure gets far fewer replies.
         </p>
         <div className="grid gap-3 sm:grid-cols-3">
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="req-budget-min" className="text-xs text-muted-foreground">
+            <Label htmlFor="req-budget-min" className="text-base text-muted-foreground">
               From (₹)
             </Label>
             <Input
+              className="h-14"
               id="req-budget-min"
               type="number"
               inputMode="numeric"
@@ -319,10 +332,11 @@ export function RequestForm({
             />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="req-budget-max" className="text-xs text-muted-foreground">
+            <Label htmlFor="req-budget-max" className="text-base text-muted-foreground">
               To (₹)
             </Label>
             <Input
+              className="h-14"
               id="req-budget-max"
               type="number"
               inputMode="numeric"
@@ -334,10 +348,11 @@ export function RequestForm({
             />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="req-budget-period" className="text-xs text-muted-foreground">
+            <Label htmlFor="req-budget-period" className="text-base text-muted-foreground">
               Period
             </Label>
             <Select
+              className="h-14"
               id="req-budget-period"
               value={v.budgetPeriod}
               onChange={(e) =>
@@ -353,14 +368,16 @@ export function RequestForm({
           </div>
         </div>
         {err('budgetMax') && (
-          <p role="alert" className="text-sm text-[var(--danger-text)]">
+          <p role="alert" className="text-base text-[var(--danger-text)]">
             {err('budgetMax')}
           </p>
         )}
       </fieldset>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="req-notes">Anything else?</Label>
+        <Label className="text-lg" htmlFor="req-notes">
+          Anything else?
+        </Label>
         <Textarea
           id="req-notes"
           value={v.notes}
@@ -380,7 +397,7 @@ export function RequestForm({
           and nothing pattern-shaped can find "12 MG Road" without also mangling
           ordinary sentences. This line used to promise otherwise.
         */}
-        <p className="text-xs text-muted-foreground">
+        <p className="text-base text-muted-foreground">
           Every teacher on the board can read this. Phone numbers, emails and links are removed
           automatically — but please leave out your address yourself, as we cannot detect it.
           Teachers reply through Noor, and you choose who to share details with.
@@ -388,7 +405,7 @@ export function RequestForm({
       </div>
 
       {error && (
-        <p role="alert" className="text-sm text-[var(--danger-text)]">
+        <p role="alert" className="text-base text-[var(--danger-text)]">
           {error}
         </p>
       )}
@@ -398,7 +415,7 @@ export function RequestForm({
           {pending && <Loader2 className="animate-spin" aria-hidden="true" />}
           {pending ? 'Posting…' : submitLabel}
         </Button>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-base text-muted-foreground">
           Teachers see your city, not your address. Never your number.
         </p>
       </div>

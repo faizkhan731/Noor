@@ -78,7 +78,7 @@ async function Board({
         title="Nothing matches those filters"
         actions={
           <>
-            <Button asChild variant="outline">
+            <Button asChild variant="neutral">
               <Link href="/dashboard/opportunities">Clear filters</Link>
             </Button>
             <Button asChild>
@@ -129,7 +129,7 @@ async function Board({
             shipped at 2.43:1 once — and WCAG's inactive-control exemption is a reason
             it is not a *failure*, not a reason to make it hard to read.
           */}
-          <Button asChild variant="outline" size="sm">
+          <Button asChild variant="neutral" size="sm">
             <Link
               href={boardUrl('/dashboard/opportunities', { ...params, page: params.page - 1 })}
               aria-disabled={params.page <= 1 || undefined}
@@ -140,10 +140,10 @@ async function Board({
               Previous
             </Link>
           </Button>
-          <span className="text-sm text-muted-foreground" data-tabular>
+          <span className="text-base text-muted-foreground" data-tabular>
             Page {params.page} of {pages}
           </span>
-          <Button asChild variant="outline" size="sm">
+          <Button asChild variant="neutral" size="sm">
             <Link
               href={boardUrl('/dashboard/opportunities', { ...params, page: params.page + 1 })}
               aria-disabled={params.page >= pages || undefined}

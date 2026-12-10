@@ -14,9 +14,13 @@
    outlines, card edges, and one gold **surface** per view. The instant gold becomes a fill colour,
    the product looks cheap — `gold-500` on ivory is 2.4:1 and banned for text by a test, not by a
    convention.
-4. **Layl only** (ADR-009, superseding "light-first"). Every page is Layl, a deep emerald night, never
-   grey-black, never `#000`. The ivory palette is kept in the token file and under the contrast gate,
-   but no route presents it.
+4. **One light theme: ivory, emerald, gold** (ADR-012, reversing ADR-009's Layl-only). Every page is
+   warm ivory parchment with layered depth (page → ivory card → parchment band), deep emerald for
+   primary actions and headings, gold for hairlines, numerals, badges and key highlights, and body ink
+   that is emerald-black, never `#000`. Deep-emerald `ink` appears **only** as the footer and at most
+   one CTA panel per page — it is a punctuation mark inside one product, not a second UI (ADR-008's
+   "two UIs" warning). Layl stays in the token file as a retired `.dark` block, unreferenced and still
+   under the contrast gate.
 5. **Motion carries meaning.** Enter = rise + fade (content arriving). Exit = fade only. Emphasis = scale
    ≤1.02. If an animation doesn't clarify a relationship, it's deleted.
 6. **Respect the reader.** Arabic/Quranic text always in a naskh face, always at ≥1.25× the Latin size,
@@ -42,7 +46,8 @@ Three mechanisms, all of which matter:
   `scale=80, strokeWidth=1` while covering less area. Bigger, thicker, fewer.
 - **Alpha is a token** (`--ornament-ink`, `--ornament-ink-quiet`, `--ornament-ink-strong`,
   `--ornament-gold`, `--ornament-gold-line`), not an `opacity` prop, so stacked layers composite
-  predictably and Layl can differ in hue _and_ alpha.
+  predictably and a theme can differ in hue _and_ alpha. On the light theme the tokens are emerald-700
+  at 9 / 17 / 24% and gold-600 at 46% (line 70%).
 
 **Zone 3 is not enforced by any test.** axe measures an element's own background, never the layer
 behind it, so a pattern under prose is invisible to it. Keeping the results grid and the profile
@@ -50,7 +55,7 @@ body clean is a review responsibility.
 
 ## 2. Colour — OKLCH tokens
 
-OKLCH because perceptual lightness is uniform: `--emerald-600` on ivory and `--emerald-300` on Layl are
+OKLCH because perceptual lightness is uniform: `--emerald-700` on ivory and `--emerald-300` on ink are
 guaranteed the same _perceived_ weight, which hue-based HSL ramps cannot promise.
 
 ```css
@@ -95,32 +100,43 @@ guaranteed the same _perceived_ weight, which hue-based HSL ramps cannot promise
 
 **Semantic layer** (what components actually consume — components never reference a ramp directly):
 
-| Token                  | Light               | Layl (dark)              |
-| ---------------------- | ------------------- | ------------------------ |
-| `--background`         | `sand-50`           | `emerald-950`            |
-| `--surface`            | `white`             | `oklch(0.245 0.030 168)` |
-| `--surface-raised`     | `white`             | `oklch(0.285 0.032 168)` |
-| `--foreground`         | `sand-900`          | `oklch(0.955 0.010 120)` |
-| `--muted-foreground`   | `sand-500`          | `oklch(0.72 0.015 140)`  |
-| `--border`             | `sand-200`          | `oklch(0.34 0.028 168)`  |
-| `--primary`            | `emerald-600`       | `emerald-400`            |
-| `--primary-foreground` | `white`             | `emerald-950`            |
-| `--accent`             | `gold-600`          | `gold-400`               |
-| `--ring`               | `emerald-500 / 45%` | `emerald-300 / 45%`      |
+The light theme is the one presented (ADR-012); the Layl column is the retired `.dark` block, kept
+for reversibility and for the Open Graph cards.
+
+| Token                  | Light (presented)                  | Layl (retired)           |
+| ---------------------- | ---------------------------------- | ------------------------ |
+| `--background`         | `sand-50` warm ivory               | `emerald-950`            |
+| `--surface`            | `oklch(0.994 0.006 92)` ivory card | `oklch(0.245 0.030 168)` |
+| `--surface-raised`     | `oklch(0.999 0.003 92)`            | `oklch(0.285 0.032 168)` |
+| `--surface-sunken`     | `sand-100` parchment               | `oklch(0.195 0.028 168)` |
+| `--foreground`         | `sand-900` emerald-black ink       | `oklch(0.955 0.014 95)`  |
+| `--heading`            | `emerald-900`                      | = foreground             |
+| `--muted-foreground`   | `sand-600` (4.5:1 on every ground) | `oklch(0.72 0.015 140)`  |
+| `--border`             | gold-tinted `oklch(0.89 0.036 88)` | `oklch(0.355 0.034 155)` |
+| `--input-border`       | `oklch(0.60 0.04 110)` (3:1)       | `oklch(0.55 0.04 140)`   |
+| `--primary`            | `emerald-700` (hover `-800`)       | `emerald-400`            |
+| `--primary-foreground` | `white`                            | `emerald-950`            |
+| `--accent`             | `gold-600`                         | `gold-400`               |
+| `--accent-text`        | `gold-700` (AA on every ground)    | `gold-300`               |
+| `--focus-ring`         | `emerald-600`                      | `emerald-300`            |
+
+On ink (`surface-ink`, footer and one CTA panel) the same tokens remap: `--primary` becomes
+`emerald-400` with dark ink, `--accent-text` becomes `gold-300`, `--heading` becomes ivory.
 
 **Contrast is verified, not assumed.** `tests/unit/contrast.test.ts` converts every OKLCH token to sRGB,
 computes WCAG relative luminance, and asserts the shipped foreground/background pairs clear 4.5:1
-(3:1 for ≥24px) in both themes. It also asserts that the _banned_ pairs still fail, so nobody
+in every ground the light theme uses (page, card, raised, lacquer crown, parchment, emerald wash, ink)
+and against the retired Layl palette. It also asserts that the _banned_ pairs still fail, so nobody
 reintroduces them.
 
 It earned its place immediately by catching two live defects:
 
-| Defect                                    | Measured   | Fix                                                                                                                              |
-| ----------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Gold CTA shipped white text on `gold-600` | **1.9:1**  | Gold buttons use dark ink (`emerald-950` on `gold-500`). Dark-on-gold also reads as gold leaf, which is the reference we wanted. |
-| `gold-700` overline on ivory (12px text)  | **4.30:1** | `gold-700` lightness nudged 0.575 → 0.545. Visually imperceptible, now 4.6:1.                                                    |
+| Defect                                    | Measured   | Fix                                                                                                                                  |
+| ----------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Gold CTA shipped white text on `gold-600` | **1.9:1**  | Gold buttons use dark ink (`emerald-950` on `gold-500`). Dark-on-gold also reads as gold leaf, which is the reference we wanted.     |
+| `gold-700` overline on ivory (12px text)  | **4.30:1** | `gold-700` lightness nudged 0.575 → 0.525 (the last 0.02 when the ivory page deepened from L 0.99 to 0.982). Visually imperceptible. |
 
-Gold text is only ever `gold-700` on light and `gold-300` on dark. `gold-500` on ivory is 2.4:1 and is
+Gold text is only ever `gold-700` (`--accent-text`) on light grounds and `gold-300` on ink. `gold-500` on ivory is 2.4:1 and is
 banned for text — enforced by a test, not a convention.
 
 ### Signature gradients
@@ -197,9 +213,9 @@ Measure is capped at `65ch` for prose. Headings never exceed `20ch` before wrapp
   (`arch-pointed` / `arch-ogee` / `arch-horseshoe` in `globals.css`) scale to any box, so one definition
   serves a 40px avatar frame and a 600px hero panel. Trade-off: a mask clips `box-shadow` and `border`
   too, so arch surfaces rely on fill contrast plus the optional `<Arch bordered>` SVG outline.
-- **Elevation** — shadows are emerald-tinted, never black; black shadows on warm ivory read as dirt.
+- **Elevation** — shadows are warm olive-brown, never black; black shadows on warm ivory read as dirt.
   Six steps, `shadow-xs … shadow-2xl`, each a composite of contact + key + ambient layers, defined per
-  theme as `--elevation-*` (Layl uses near-black emerald at ~3× the alpha) and mapped onto Tailwind's
+  theme as `--elevation-*` (retired Layl used near-black emerald at ~3× the alpha) and mapped onto Tailwind's
   `--shadow-*` in `@theme` (ADR-008). `shadow-gold` is the gold glow, used by the gold CTA and by
   `shadow-gold-lift`. Filled buttons use `btn-depth` (a lit top edge plus `shadow-sm`, one
   declaration). Never stack two shadow utilities on one element.
@@ -512,3 +528,11 @@ Tap targets ≥44px. Bottom-safe-area padding on sticky CTAs.
 - Colour never carries meaning alone — verification status is badge **+ label**, not badge colour alone.
 - Arabic blocks carry `lang="ar" dir="rtl"`.
 - Reduced motion honoured (§6). Reduced transparency drops glass to a solid surface.
+
+
+## Redesign v3 — Madinah green (ADR-013)
+
+Refines ADR-012. Ground is a cool off-white `#f6f8f3`, surfaces white, primary green `#0b6b4b`, gold `#c19a3e`
+(text `#7a5c12`, on green `#ecd083`), mint tint `#e4f1ea`, lines `#dbe3d8`. Body type is Figtree 18px/1.6,
+display is Fraunces 500, Arabic is Amiri. Buttons are 56px (48px `sm`) with 14px radius; cards 18px with a 1px
+border. Shared motifs live in `src/shared/islamic/`: `TileBand`, `ArchPhoto`, `PhotoCard`.

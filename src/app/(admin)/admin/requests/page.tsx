@@ -111,7 +111,7 @@ async function List({
               className="h-10 w-full ps-10 text-sm sm:w-64"
             />
           </div>
-          <Button type="submit" variant="outline" size="sm" className="h-10">
+          <Button type="submit" variant="neutral" size="sm" className="h-10">
             Search
           </Button>
         </form>
@@ -129,7 +129,7 @@ async function List({
           }
           actions={
             filtered ? (
-              <Button asChild variant="outline">
+              <Button asChild variant="neutral">
                 <DocumentLink href="/admin/requests">Show every request</DocumentLink>
               </Button>
             ) : undefined
@@ -180,7 +180,7 @@ async function List({
                         </Badge>
                       )}
                     </div>
-                    <p className="mt-1 text-xs text-muted-foreground">
+                    <p className="mt-1 text-sm text-muted-foreground">
                       <span className="font-mono">{r.reference}</span>
                       {' · '}
                       {AUDIENCE_LABEL[r.audience] ?? r.audience}

@@ -2,7 +2,7 @@ import { Suspense, type ReactNode } from 'react';
 
 import { HeaderAccount, HeaderAccountSkeleton } from '@/features/auth/components/header-account';
 import { HeaderNotifications } from '@/features/notifications/header-notifications';
-import { EdgeBorder } from '@/shared/islamic/edge-border';
+import { TileBand } from '@/shared/islamic/tile-band';
 
 import { SiteFooter } from './site-footer';
 import { SiteHeader } from './site-header';
@@ -15,6 +15,9 @@ import { SiteHeader } from './site-header';
 export function PublicShell({ children }: { children: ReactNode }) {
   return (
     <>
+      {/* The tile band caps every public page (ADR-013); the one above the footer
+          lives in `SiteFooter`. Decorative, full-width, scrolls away. */}
+      <TileBand />
       <SiteHeader
         notifications={
           /* `null`, deliberately, and this is the one place it is right: the bell
@@ -37,17 +40,6 @@ export function PublicShell({ children }: { children: ReactNode }) {
         {children}
       </main>
       <SiteFooter />
-      {/*
-        The manuscript frame. `xl:` only, and that is load-bearing rather than
-        conservative: below 1280px there is no gutter for it to occupy —
-        Container is max-w-7xl with 20px of padding on a phone — so the band
-        would either sit under the text or widen the document. The e2e suite
-        asserts no horizontal overflow at 412px.
-
-        Rendered last so it paints over section backgrounds, and `fixed`, which
-        also means it contributes nothing to the document's scroll width.
-      */}
-      <EdgeBorder motif="chain" width={28} tone="ink" className="hidden xl:block" />
     </>
   );
 }

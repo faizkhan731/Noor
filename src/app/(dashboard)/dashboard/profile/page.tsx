@@ -8,6 +8,7 @@ import { PublishToggle } from '@/features/onboarding/components/publish-toggle';
 import { getMyDraft } from '@/features/onboarding/queries';
 import { requireRole } from '@/lib/auth/guards';
 import { formatSalaryRange } from '@/lib/format/money';
+import { formatPhone } from '@/lib/format/phone';
 import {
   SCHOLAR_TITLES,
   TIMES_OF_DAY,
@@ -66,7 +67,7 @@ async function Body() {
         title="My profile"
         description={draft.headline ?? 'No headline yet.'}
       >
-        <Button asChild variant="outline">
+        <Button asChild variant="neutral">
           <Link href="/dashboard/profile/edit">
             <Pencil aria-hidden="true" />
             Edit
@@ -91,7 +92,7 @@ async function Body() {
             {initials(draft.fullName)}
           </span>
           <h2 className="type-h2">{draft.fullName}</h2>
-          <SanadBadge level={level} size="sm" />
+          <SanadBadge level={level} size="md" />
           <Badge variant={draft.status === 'listed' ? 'success' : 'neutral'}>
             {draft.status === 'listed' ? (
               <>
@@ -118,7 +119,7 @@ async function Body() {
 
         <Card>
           <CardContent className="p-6 sm:p-7">
-            <p className="mb-5 type-overline">What families see</p>
+            <p className="mb-5 text-base font-semibold text-accent-text">What families see</p>
             {/* A real <dl>: `Field` renders dt/dd, and either outside a
                 definition list is an axe `dlitem` violation. */}
             <dl className="grid gap-x-8 gap-y-6 sm:grid-cols-2 xl:grid-cols-3">
@@ -178,7 +179,7 @@ async function Body() {
               </CardIcon>
               <div>
                 <h2 className="type-h3">Private to Noor</h2>
-                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                <p className="mt-1 text-base leading-relaxed text-muted-foreground">
                   Never on your public profile, never in search results, and never sent to a family.
                   {VERIFICATION_LEVELS[level]
                     ? ` Verification status: ${VERIFICATION_LEVELS[level].label}.`
@@ -187,7 +188,7 @@ async function Body() {
               </div>
             </div>
             <dl className="grid gap-6 sm:grid-cols-2">
-              <Field label="Mobile number">{draft.phone ?? 'Not given'}</Field>
+              <Field label="Mobile number">{formatPhone(draft.phone) ?? 'Not given'}</Field>
               <Field label="Current address">{draft.addressLine ?? 'Not given'}</Field>
             </dl>
           </CardContent>
@@ -200,8 +201,8 @@ async function Body() {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="min-w-0">
-      <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="mt-1 text-sm font-medium break-words">{children}</dd>
+      <dt className="text-base text-muted-foreground">{label}</dt>
+      <dd className="mt-1 text-base font-medium break-words">{children}</dd>
     </div>
   );
 }

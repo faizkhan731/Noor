@@ -44,13 +44,13 @@ export function ApplyForm({ requestId, blocked }: { requestId: string; blocked?:
     return (
       <div className="flex items-start gap-3 rounded-xl border border-[var(--color-warning)]/40 bg-[var(--color-warning)]/10 p-5">
         <ShieldAlert
-          className="mt-0.5 size-5 shrink-0 text-[var(--color-gold-800)] dark:text-[var(--color-gold-300)]"
+          className="mt-0.5 size-5 shrink-0 text-[var(--color-gold-800)]"
           aria-hidden="true"
         />
         <div className="flex flex-col gap-2">
-          <p className="text-sm font-medium">You cannot reply to this one yet</p>
-          <p className="text-sm leading-relaxed text-subtle-foreground">{blocked}</p>
-          <Button asChild size="sm" variant="outline" className="mt-1 self-start">
+          <p className="text-base font-medium">You cannot reply to this one yet</p>
+          <p className="text-base leading-relaxed text-subtle-foreground">{blocked}</p>
+          <Button asChild size="md" variant="neutral" className="mt-1 self-start">
             <Link href="/onboarding/scholar/documents">Submit certificates</Link>
           </Button>
         </div>
@@ -97,7 +97,9 @@ export function ApplyForm({ requestId, blocked }: { requestId: string; blocked?:
       }}
     >
       <div className="flex flex-col gap-2">
-        <Label htmlFor="pitch">Your reply</Label>
+        <Label className="text-lg" htmlFor="pitch">
+          Your reply
+        </Label>
         <Textarea
           id="pitch"
           value={pitch}
@@ -107,22 +109,23 @@ export function ApplyForm({ requestId, blocked }: { requestId: string; blocked?:
           aria-describedby="pitch-hint"
           aria-invalid={short ? true : undefined}
         />
-        <p id="pitch-hint" className="text-xs text-muted-foreground">
+        <p id="pitch-hint" className="text-base text-muted-foreground">
           Say what you teach and why you suit this family. Please leave out your phone number — it
           is removed automatically. Your contact details are shared only if the family sends you an
           enquiry and you accept it.
         </p>
         {short && (
-          <p role="alert" className="text-sm text-[var(--danger-text)]">
+          <p role="alert" className="text-base text-[var(--danger-text)]">
             A sentence or two, please — at least {MIN_PITCH} characters.
           </p>
         )}
       </div>
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm font-medium">Your rate for this work (optional)</legend>
+        <legend className="mb-1 text-base font-medium">Your rate for this work (optional)</legend>
         <div className="grid gap-3 sm:grid-cols-2">
           <Input
+            className="h-14"
             type="number"
             inputMode="numeric"
             min={0}
@@ -132,6 +135,7 @@ export function ApplyForm({ requestId, blocked }: { requestId: string; blocked?:
             onChange={(e) => setAmount(e.target.value)}
           />
           <Select
+            className="h-14"
             value={period}
             aria-label="Rate period"
             onChange={(e) => setPeriod(e.target.value)}
@@ -146,7 +150,7 @@ export function ApplyForm({ requestId, blocked }: { requestId: string; blocked?:
       </fieldset>
 
       {error && (
-        <p role="alert" className="text-sm text-[var(--danger-text)]">
+        <p role="alert" className="text-base text-[var(--danger-text)]">
           {error}
         </p>
       )}

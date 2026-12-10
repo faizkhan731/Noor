@@ -63,7 +63,7 @@ test.describe('UF-4 · verification queue', () => {
     await expect(page.getByRole('heading', { name: /^documents$/i })).toBeVisible();
     await expect(page.getByText(/this request cannot be approved/i)).toBeHidden();
 
-    const approve = page.getByRole('button', { name: /^approve$/i });
+    const approve = page.getByRole('button', { name: /^approve/i });
     const hint = page.getByText(/work through the checks above to enable approve/i);
 
     // The gate itself. If this ever passes with Approve enabled on arrival, the

@@ -15,11 +15,12 @@ import {
 } from '@/features/marketing/components/popular-cities';
 import { ServicesDirectory } from '@/features/marketing/components/services-directory';
 import { Testimonials } from '@/features/marketing/components/testimonials';
-import { TrustStrip, TrustStripSkeleton } from '@/features/marketing/components/trust-strip';
+import { VerseAndPlaces } from '@/features/marketing/components/verse-and-places';
+import { TrustStory } from '@/features/marketing/components/trust-story';
+import { TrustStrip } from '@/features/marketing/components/trust-strip';
 import { FAQS } from '@/features/marketing/faq-data';
 import { getCatalogue } from '@/features/search/queries';
 import { faqPageLd, jsonLdScript, organizationLd, websiteLd } from '@/lib/seo/json-ld';
-import { GeometricBand } from '@/shared/islamic/geometric-band';
 
 /**
  * Home.
@@ -43,21 +44,18 @@ export default function HomePage() {
 
       <Hero />
 
-      <Suspense fallback={<TrustStripSkeleton />}>
-        <TrustStrip />
-      </Suspense>
+      {/* Static: three promises of the product, nothing to fetch. */}
+      <TrustStrip />
 
-      {/*
-        Sections are separated by their ground, not by friezes (ADR-008):
-        ink hero → page → tint (featured) → page (cities) → sunken (services) →
-        tint (testimonials) → the one band → sunken (companion) → page (FAQ,
-        closing panel).
-      */}
+      <VerseAndPlaces />
+
       <HowItWorks />
 
       <Suspense fallback={<FeaturedScholarsSkeleton />}>
         <FeaturedScholars />
       </Suspense>
+
+      <TrustStory />
 
       <Suspense fallback={<PopularCitiesSkeleton />}>
         <PopularCities />
@@ -82,12 +80,6 @@ export default function HomePage() {
         space. `fallback={null}` makes a stuck boundary invisible.
       */}
       <Testimonials />
-
-      {/* The page's one full-width band (ADR-008), where the page changes
-          register: the marketplace above, the daily companion below. Nothing
-          sits on a band, which is why it can run at the middle tier where a
-          plane behind copy cannot. */}
-      <GeometricBand motif="strapwork" height="sm" tone="ink" />
 
       {/* Below the marketplace content, deliberately: the product is a trust
           rail first, and a companion second. */}

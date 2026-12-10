@@ -60,7 +60,7 @@ export function SuspendControl({
 
   if (suspended) {
     return (
-      <Button variant="outline" size="sm" disabled={pending} onClick={() => run(false)}>
+      <Button variant="neutral" size="sm" disabled={pending} onClick={() => run(false)}>
         {pending ? (
           <Loader2 className="animate-spin" aria-hidden="true" />
         ) : (

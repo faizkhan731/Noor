@@ -54,11 +54,11 @@ export function ApplicantActions({
   if (status === 'shortlisted') {
     return (
       <div className="flex items-center gap-3">
-        <span className="flex items-center gap-1.5 text-sm text-[var(--success-text)] dark:text-[oklch(0.78_0.14_155)]">
+        <span className="flex items-center gap-1.5 text-base text-[var(--success-text)]">
           <Check className="size-4" aria-hidden="true" />
           Shortlisted
         </span>
-        <Button variant="ghost" size="sm" disabled={pending} onClick={() => decide('sent')}>
+        <Button variant="ghost" size="md" disabled={pending} onClick={() => decide('sent')}>
           Undo
         </Button>
       </div>
@@ -68,8 +68,8 @@ export function ApplicantActions({
   if (status === 'declined') {
     return (
       <div className="flex items-center gap-3">
-        <span className="text-sm text-muted-foreground">Not selected</span>
-        <Button variant="ghost" size="sm" disabled={pending} onClick={() => decide('shortlisted')}>
+        <span className="text-base text-muted-foreground">Not selected</span>
+        <Button variant="ghost" size="md" disabled={pending} onClick={() => decide('shortlisted')}>
           Reconsider
         </Button>
       </div>
@@ -78,7 +78,7 @@ export function ApplicantActions({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Button size="sm" disabled={pending} onClick={() => decide('shortlisted')}>
+      <Button size="md" disabled={pending} onClick={() => decide('shortlisted')}>
         {pending ? (
           <Loader2 className="animate-spin" aria-hidden="true" />
         ) : (
@@ -86,7 +86,7 @@ export function ApplicantActions({
         )}
         Shortlist
       </Button>
-      <Button variant="outline" size="sm" disabled={pending} onClick={() => decide('declined')}>
+      <Button variant="neutral" size="md" disabled={pending} onClick={() => decide('declined')}>
         <X aria-hidden="true" />
         Not for us
       </Button>
@@ -118,7 +118,7 @@ export function HireApplicant({
   requestReference: string;
 }) {
   return (
-    <Button asChild size="sm" variant="outline">
+    <Button asChild size="md" variant="neutral">
       <Link
         href={`/scholars/${scholarSlug}#enquire`}
         onClick={() =>
@@ -152,7 +152,7 @@ export function WithdrawApplication({ applicationId }: { applicationId: string }
   return (
     <Button
       variant="ghost"
-      size="sm"
+      size="md"
       disabled={pending}
       onClick={() =>
         startTransition(async () => {

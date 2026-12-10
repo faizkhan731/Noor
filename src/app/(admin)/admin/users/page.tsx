@@ -109,7 +109,7 @@ async function People({
               className="h-10 w-full ps-10 text-sm sm:w-56"
             />
           </div>
-          <Button type="submit" variant="outline" size="sm" className="h-10">
+          <Button type="submit" variant="neutral" size="sm" className="h-10">
             Search
           </Button>
         </form>
@@ -129,7 +129,7 @@ async function People({
           title="Nobody matches that"
           actions={
             <>
-              <Button asChild variant="outline">
+              <Button asChild variant="neutral">
                 <DocumentLink href="/admin/users">Clear the filters</DocumentLink>
               </Button>
               <Button asChild variant="ghost">
@@ -185,7 +185,7 @@ async function People({
                     )}
                   </div>
 
-                  <p className="mt-1 text-xs text-muted-foreground">
+                  <p className="mt-1 text-sm text-muted-foreground">
                     Joined {timeAgo(p.createdAt)}
                     {p.scholar &&
                       ` · profile ${p.scholar.status} · ${p.scholar.completionScore}% complete`}

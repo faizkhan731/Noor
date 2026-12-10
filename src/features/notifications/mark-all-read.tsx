@@ -18,8 +18,8 @@ export function MarkAllRead({ disabled }: { disabled: boolean }) {
 
   return (
     <Button
-      variant="outline"
-      size="sm"
+      variant="neutral"
+      size="md"
       disabled={disabled || pending}
       onClick={() =>
         startTransition(async () => {

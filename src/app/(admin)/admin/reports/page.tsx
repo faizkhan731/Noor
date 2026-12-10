@@ -90,7 +90,7 @@ async function Reports() {
           title="Nothing waiting"
           actions={
             <>
-              <Button asChild variant="outline">
+              <Button asChild variant="neutral">
                 <Link href="/admin/messages">Check the contact inbox</Link>
               </Button>
               <Button asChild variant="ghost">
@@ -119,7 +119,7 @@ async function Reports() {
                           {report.subjectType} · {report.reason.replace(/_/g, ' ')}
                         </h2>
                         {report.isSafeguarding && (
-                          <Badge variant="danger">
+                          <Badge size="lg" variant="danger">
                             <ShieldAlert className="size-3" aria-hidden="true" />
                             Safeguarding
                           </Badge>
@@ -146,7 +146,7 @@ async function Reports() {
                           <span className="text-muted-foreground"> · {report.subject.detail}</span>
                         )}
                       </p>
-                      <p className="mt-0.5 font-mono text-xs break-all text-muted-foreground">
+                      <p className="mt-0.5 font-mono text-sm break-all text-muted-foreground">
                         {report.subjectId}
                       </p>
                       {report.details && (
@@ -155,7 +155,7 @@ async function Reports() {
                         </blockquote>
                       )}
                     </div>
-                    <span className="shrink-0 text-xs text-muted-foreground">
+                    <span className="shrink-0 text-sm text-muted-foreground">
                       {/* The year is now included: a queue that can hold a report
                           from last year should not print "3 Feb" for it. */}
                       {formatDayShort(report.createdAt)}

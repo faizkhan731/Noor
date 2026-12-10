@@ -1,9 +1,8 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { ArrowLeft, ArrowUpRight } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, CircleCheck } from 'lucide-react';
 
 import { cn } from '@/lib/utils/cn';
-import { Arch } from '@/shared/islamic/arch';
 import { CountUp } from '@/shared/motion/count-up';
 import { Enter } from '@/shared/motion/enter';
 import { Button } from '@/shared/ui/button';
@@ -80,36 +79,29 @@ export function EmptyState({
 }) {
   return (
     <Enter>
-      <Card
-        variant="flat"
-        className={cn('border-dashed border-border-strong shadow-xs', className)}
-      >
+      <Card variant="flat" className={cn('shadow-xs', className)}>
         <div
           className={cn(
             'flex flex-col items-center gap-5 text-center',
             compact ? 'px-6 py-10' : 'px-6 py-14 sm:px-12 sm:py-16',
           )}
         >
-          <Arch
-            bordered
+          {/* Plain words first; the icon is a quiet round tile, not ornament. */}
+          <span
+            aria-hidden="true"
             className={cn(
-              // `:not([data-decorative])`: the arch's own gold frame is an svg
-              // child too, and sizing it like an icon shrank it to a corner.
-              'grid place-items-center',
-              compact
-                ? 'h-20 w-16 [&>svg:not([data-decorative])]:size-6'
-                : 'h-24 w-20 [&>svg:not([data-decorative])]:size-7',
+              'grid size-16 place-items-center rounded-full [&_svg]:size-7',
               EMPTY_TONE[tone],
             )}
           >
             {icon}
-          </Arch>
+          </span>
           <div className="flex max-w-lg flex-col gap-2">
-            <p className="font-display text-xl leading-tight tracking-[-0.01em] text-foreground">
+            <p className="font-display text-2xl leading-tight tracking-[-0.01em] text-foreground">
               {title}
             </p>
             {children && (
-              <p className="text-sm leading-relaxed text-muted-foreground">{children}</p>
+              <p className="text-lg leading-relaxed text-subtle-foreground">{children}</p>
             )}
           </div>
           {actions && <div className="flex flex-wrap justify-center gap-3">{actions}</div>}
@@ -172,7 +164,7 @@ export function Row({
       id={id}
       step={Math.min(index, 6)}
       className={cn(
-        'relative px-4 py-4 transition-colors duration-200 first:rounded-t-xl last:rounded-b-xl sm:px-5',
+        'relative px-5 py-5 transition-colors duration-200 first:rounded-t-xl last:rounded-b-xl sm:px-6',
         'focus-within:bg-surface-sunken/70 hover:bg-surface-sunken/70',
         className,
       )}
@@ -257,7 +249,7 @@ export function Toolbar({ children, className }: { children: ReactNode; classNam
   return (
     <div
       className={cn(
-        'flex flex-wrap items-end justify-between gap-4 rounded-xl border border-border bg-surface p-3 shadow-xs sm:p-4',
+        'flex flex-wrap items-end justify-between gap-4 rounded-xl border border-border bg-surface p-5 shadow-xs sm:p-6',
         className,
       )}
     >
@@ -269,7 +261,7 @@ export function Toolbar({ children, className }: { children: ReactNode; classNam
 /** "13 people". A live region, because filters change it without a reload. */
 export function ResultCount({ children }: { children: ReactNode }) {
   return (
-    <p className="text-sm text-muted-foreground" role="status">
+    <p className="text-lg text-subtle-foreground" role="status">
       {children}
     </p>
   );
@@ -298,15 +290,15 @@ export function PanelHeading({
   return (
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div className="flex min-w-0 flex-col gap-1">
-        <h2 id={id} className="flex flex-wrap items-center gap-2.5 type-h3">
+        <h2 id={id} className="flex flex-wrap items-center gap-2.5 type-h2">
           {title}
           {count !== undefined && (
-            <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-surface-sunken px-2 font-sans text-xs font-semibold text-subtle-foreground ring-1 ring-border ring-inset">
+            <span className="inline-flex h-8 min-w-8 items-center justify-center rounded-full bg-surface-sunken px-2.5 font-sans text-base font-semibold text-subtle-foreground ring-1 ring-border ring-inset">
               {count}
             </span>
           )}
         </h2>
-        {description && <p className="text-sm text-muted-foreground">{description}</p>}
+        {description && <p className="text-lg text-subtle-foreground">{description}</p>}
       </div>
       {action}
     </div>
@@ -320,13 +312,79 @@ export function PanelHeading({
 export function BackLink({ href, children }: { href: string; children: ReactNode }) {
   return (
     <div className="-mb-6 pt-6 sm:-mb-9 sm:pt-8">
-      <Button asChild variant="ghost" size="sm" className="-ms-3">
+      <Button asChild variant="ghost" size="sm" className="-ms-4">
         <Link href={href}>
           <ArrowLeft aria-hidden="true" />
           {children}
         </Link>
       </Button>
     </div>
+  );
+}
+
+/* ─── Needs you today ─────────────────────────────────────────────────────── */
+
+/**
+ * The first block on a home page: the few things that are waiting on this
+ * person, each with one action. Built only from rows the page already read, so
+ * it never invents a count. When nothing is waiting it says so in words — an
+ * empty block would read as a page that failed to load.
+ */
+export function NeedsYou({
+  items,
+  allClear,
+  id = 'needs-heading',
+}: {
+  items: ReadonlyArray<{
+    key: string;
+    title: ReactNode;
+    detail?: ReactNode;
+    action: ReactNode;
+  }>;
+  /** Shown when `items` is empty. */
+  allClear: ReactNode;
+  id?: string;
+}) {
+  return (
+    <section aria-labelledby={id} className="flex flex-col gap-4">
+      <h2 id={id} className="type-h2">
+        Needs you today
+      </h2>
+      {items.length === 0 ? (
+        <Card variant="flat" className="shadow-xs">
+          <p className="flex items-center gap-3 p-6 text-lg text-subtle-foreground">
+            <CircleCheck className="size-6 shrink-0 text-primary" aria-hidden="true" />
+            {allClear}
+          </p>
+        </Card>
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {items.map((it, i) => (
+            <StackItem key={it.key} index={i}>
+              <Card variant="flat" className="border-[1.5px] edge-gold shadow-xs">
+                <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 p-6">
+                  <div className="min-w-0 flex-1 basis-72">
+                    <p className="text-lg font-bold text-foreground">{it.title}</p>
+                    {it.detail && <p className="text-lg text-subtle-foreground">{it.detail}</p>}
+                  </div>
+                  {it.action}
+                </div>
+              </Card>
+            </StackItem>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+/** A stat figure in Fraunces gold with a plain label — for a card's count. */
+export function Numeral({ value, label }: { value: number; label: string }) {
+  return (
+    <p className="flex items-baseline gap-3">
+      <span className="type-numeral text-5xl">{value}</span>
+      <span className="text-lg text-subtle-foreground">{label}</span>
+    </p>
   );
 }
 
@@ -372,7 +430,7 @@ export function StatTile({
     <Card interactive={href ? 'subtle' : false} className="h-full">
       <div className="flex h-full flex-col gap-4 p-5">
         <div className="flex items-start justify-between gap-3">
-          <p className="pt-1 text-sm font-medium text-subtle-foreground">
+          <p className="pt-1 text-lg font-medium text-subtle-foreground">
             {href ? (
               <Link href={href} className="after:absolute after:inset-0 after:content-['']">
                 {label}
@@ -384,7 +442,7 @@ export function StatTile({
           <span
             aria-hidden="true"
             className={cn(
-              'grid size-9 shrink-0 place-items-center rounded-lg ring-1 ring-inset [&_svg]:size-4',
+              'grid size-11 shrink-0 place-items-center rounded-xl ring-1 ring-inset [&_svg]:size-5',
               STAT_TONE[muted ? 'neutral' : tone],
             )}
           >
@@ -394,21 +452,16 @@ export function StatTile({
         <div className="mt-auto flex flex-col gap-1.5">
           {hideValue ? (
             /* Same line box as the figure, so a row of tiles keeps one baseline. */
-            <p className="flex h-9 items-end gap-1.5 font-display text-2xl leading-none text-foreground">
+            <p className="flex h-12 items-end gap-1.5 font-display text-2xl leading-none text-foreground">
               Open
               <ArrowUpRight className="mb-0.5 size-5 text-muted-foreground" aria-hidden="true" />
             </p>
           ) : (
-            <p
-              className={cn(
-                'h-9 font-display text-4xl leading-none tracking-[-0.02em]',
-                muted ? 'text-muted-foreground' : 'text-foreground',
-              )}
-            >
+            <p className={cn('h-12 type-numeral text-5xl', muted && 'text-muted-foreground')}>
               <CountUp to={value} />
             </p>
           )}
-          {sub && <p className="text-xs leading-relaxed text-muted-foreground">{sub}</p>}
+          {sub && <p className="text-base leading-relaxed text-muted-foreground">{sub}</p>}
         </div>
       </div>
     </Card>
@@ -420,13 +473,12 @@ export function StatTile({
 /** Mirrors `DashboardHeader`: optional overline, title, one line of description, the rule. */
 export function HeaderSkeleton({ overline = true }: { overline?: boolean }) {
   return (
-    <div aria-hidden="true" className="flex flex-col gap-5 pt-8 pb-6 sm:pt-12">
+    <div aria-hidden="true" className="flex flex-col gap-5 pt-8 pb-8 sm:pt-12">
       <div className="flex flex-col gap-3">
-        {overline && <Skeleton className="h-3 w-24" />}
-        <Skeleton className="h-10 w-64 max-w-full" />
-        <Skeleton className="h-4 w-96 max-w-full" />
+        {overline && <Skeleton className="h-4 w-28" />}
+        <Skeleton className="h-12 w-72 max-w-full" />
+        <Skeleton className="h-6 w-96 max-w-full" />
       </div>
-      <Skeleton className="h-px w-full" />
     </div>
   );
 }
@@ -438,15 +490,15 @@ export function RowListSkeleton({ rows = 6, action = true }: { rows?: number; ac
       {Array.from({ length: rows }, (_, i) => (
         <div
           key={i}
-          className="flex items-center justify-between gap-4 border-b border-border px-4 py-4 last:border-b-0 sm:px-5"
+          className="flex items-center justify-between gap-4 border-b border-border px-5 py-5 last:border-b-0 sm:px-6"
         >
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <Skeleton
-              className={cn('h-4', i % 3 === 0 ? 'w-2/5' : i % 3 === 1 ? 'w-1/3' : 'w-1/2')}
+              className={cn('h-5', i % 3 === 0 ? 'w-2/5' : i % 3 === 1 ? 'w-1/3' : 'w-1/2')}
             />
-            <Skeleton className="h-3 w-3/5" />
+            <Skeleton className="h-4 w-3/5" />
           </div>
-          {action && <Skeleton className="hidden h-8 w-24 rounded-lg sm:block" />}
+          {action && <Skeleton className="hidden h-12 w-28 rounded-lg sm:block" />}
         </div>
       ))}
     </div>
@@ -461,12 +513,12 @@ export function StatTileSkeleton() {
       className="flex h-full flex-col gap-4 rounded-xl border border-border bg-surface p-5 shadow-sm"
     >
       <div className="flex items-start justify-between gap-3">
-        <Skeleton className="mt-1 h-4 w-28" />
-        <Skeleton className="size-9 rounded-lg" />
+        <Skeleton className="mt-1 h-5 w-28" />
+        <Skeleton className="size-11 rounded-xl" />
       </div>
       <div className="flex flex-col gap-2">
-        <Skeleton className="h-9 w-16" />
-        <Skeleton className="h-3 w-36" />
+        <Skeleton className="h-12 w-16" />
+        <Skeleton className="h-4 w-36" />
       </div>
     </div>
   );
@@ -479,15 +531,15 @@ export function CardStackSkeleton({ cards = 3 }: { cards?: number }) {
       {Array.from({ length: cards }, (_, i) => (
         <div
           key={i}
-          className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-5 shadow-sm"
+          className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-6 shadow-xs"
         >
           <div className="flex items-center justify-between gap-3">
-            <Skeleton className="h-4 w-48 max-w-[60%]" />
-            <Skeleton className="h-5 w-16 rounded-full" />
+            <Skeleton className="h-6 w-48 max-w-[60%]" />
+            <Skeleton className="h-7 w-24 rounded-full" />
           </div>
-          <Skeleton className="h-3 w-32" />
-          <Skeleton className="h-3 w-full" />
-          <Skeleton className="h-3 w-3/5" />
+          <Skeleton className="h-4 w-32" />
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-3/5" />
         </div>
       ))}
     </div>

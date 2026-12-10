@@ -37,7 +37,7 @@ export default function ReviewPage(props: PageProps<'/admin/verification/[id]'>)
         fallback={
           <div className="flex flex-col">
             <HeaderSkeleton />
-            <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
+            <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
               <Skeleton className="h-[28rem] w-full rounded-xl" />
               <Skeleton className="h-80 w-full rounded-xl" />
             </div>
@@ -80,28 +80,28 @@ async function Review({ params }: { params: Promise<{ id: string }> }) {
       >
         <div className="flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1.5 shadow-xs">
           <SanadBadge level={detail.currentLevel as VerificationLevel} size="sm" />
-          <span className="text-sm text-muted-foreground" aria-hidden="true">
+          <span className="text-base text-muted-foreground" aria-hidden="true">
             →
           </span>
           <span className="sr-only">requesting</span>
-          <Badge variant="gold">
+          <Badge size="lg" variant="gold">
             {VERIFICATION_LEVELS[detail.requestedLevel as VerificationLevel].label}
           </Badge>
         </div>
       </DashboardHeader>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
+      <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
         {/* ── Evidence ─────────────────────────────────────────────────── */}
         <div className="flex flex-col gap-6">
           <Card>
-            <CardContent className="flex flex-col gap-4 p-6">
+            <CardContent className="flex flex-col gap-4 p-6 sm:p-8">
               <h2 className="type-h3">Documents</h2>
               {detail.documents.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
+                <p className="text-base text-muted-foreground">
                   No documents attached — this request cannot be approved.
                 </p>
               ) : (
-                <ul className="flex flex-col gap-2">
+                <ul className="grid gap-3 sm:grid-cols-2">
                   {detail.documents.map((doc) => (
                     <DocumentLink
                       key={doc.id}
@@ -112,7 +112,7 @@ async function Review({ params }: { params: Promise<{ id: string }> }) {
                   ))}
                 </ul>
               )}
-              <p className="text-xs leading-relaxed text-muted-foreground">
+              <p className="text-base leading-relaxed text-muted-foreground">
                 Links are signed and expire after 60 seconds. Every open is recorded in the audit
                 log.
               </p>
@@ -120,30 +120,32 @@ async function Review({ params }: { params: Promise<{ id: string }> }) {
           </Card>
 
           <Card>
-            <CardContent className="flex flex-col gap-4 p-6">
+            <CardContent className="flex flex-col gap-5 p-6 sm:p-8">
               <h2 className="type-h3">What they claim</h2>
 
               <div>
-                <p className="text-sm text-muted-foreground">Titles</p>
+                <p className="text-base text-muted-foreground">Titles</p>
                 <ul className="mt-1 flex flex-wrap gap-1.5">
                   {detail.titles.map((t) => (
                     <li key={t}>
-                      <Badge variant="primary">{t}</Badge>
+                      <Badge size="lg" variant="primary">
+                        {t}
+                      </Badge>
                     </li>
                   ))}
                   {detail.titles.length === 0 && (
-                    <li className="text-sm text-muted-foreground">None stated</li>
+                    <li className="text-base text-muted-foreground">None stated</li>
                   )}
                 </ul>
               </div>
 
               <div>
-                <p className="text-sm text-muted-foreground">Institutions</p>
+                <p className="text-base text-muted-foreground">Institutions</p>
                 <ul className="mt-2 flex flex-col gap-2">
                   {detail.institutions.map((inst, i) => (
                     <li
                       key={i}
-                      className="rounded-lg border border-border bg-surface-sunken p-3 text-sm"
+                      className="rounded-xl border border-border bg-surface-sunken p-4 text-base"
                     >
                       <p className="font-medium">{inst.credential ?? 'Studied'}</p>
                       <p className="flex flex-wrap items-center gap-2 text-muted-foreground">
@@ -164,13 +166,13 @@ async function Review({ params }: { params: Promise<{ id: string }> }) {
                     </li>
                   ))}
                   {detail.institutions.length === 0 && (
-                    <li className="text-sm text-muted-foreground">None listed</li>
+                    <li className="text-base text-muted-foreground">None listed</li>
                   )}
                 </ul>
               </div>
 
               {detail.slug && (
-                <Button asChild variant="outline" size="sm" className="self-start">
+                <Button asChild variant="neutral" size="sm" className="self-start">
                   <Link href={`/scholars/${detail.slug}`} target="_blank">
                     View their profile
                     <ExternalLink aria-hidden="true" />
@@ -179,14 +181,31 @@ async function Review({ params }: { params: Promise<{ id: string }> }) {
               )}
             </CardContent>
           </Card>
+
+          <Card>
+            <CardContent className="p-6 sm:p-8">
+              {decided ? (
+                <div className="flex flex-col gap-2">
+                  <h2 className="type-h3">Already decided</h2>
+                  <p className="text-base text-muted-foreground">
+                    This request is{' '}
+                    <span className="font-medium text-foreground">{detail.status}</span>. Decisions
+                    are recorded in the audit log and cannot be edited.
+                  </p>
+                </div>
+              ) : (
+                <DecisionPanel requestId={detail.requestId} scholarName={detail.fullName} />
+              )}
+            </CardContent>
+          </Card>
         </div>
 
-        {/* ── Signals and decision ─────────────────────────────────────── */}
+        {/* ── Signals ─────────────────────────────────────── */}
         <div className="flex flex-col gap-6 lg:sticky lg:top-24 lg:self-start">
           <Card>
             <CardContent className="flex flex-col gap-3 p-6">
               <h2 className="type-h3">Signals</h2>
-              <ul className="flex flex-col gap-2 text-sm">
+              <ul className="flex flex-col gap-3 text-base">
                 <li className="flex items-center justify-between gap-3 border-b border-border pb-2">
                   <span className="text-muted-foreground">Account age</span>
                   <span className="font-medium" data-tabular>
@@ -211,26 +230,9 @@ async function Review({ params }: { params: Promise<{ id: string }> }) {
                   )}
                 </li>
               </ul>
-              <p className="text-xs leading-relaxed text-muted-foreground">
+              <p className="text-base leading-relaxed text-muted-foreground">
                 Signals are context, not verdicts. A shared phone is common in a household.
               </p>
-            </CardContent>
-          </Card>
-
-          <Card variant="raised" frame="gold">
-            <CardContent className="p-6">
-              {decided ? (
-                <div className="flex flex-col gap-2">
-                  <h2 className="type-h3">Already decided</h2>
-                  <p className="text-sm text-muted-foreground">
-                    This request is{' '}
-                    <span className="font-medium text-foreground">{detail.status}</span>. Decisions
-                    are recorded in the audit log and cannot be edited.
-                  </p>
-                </div>
-              ) : (
-                <DecisionPanel requestId={detail.requestId} scholarName={detail.fullName} />
-              )}
             </CardContent>
           </Card>
         </div>

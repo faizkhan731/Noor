@@ -136,7 +136,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
           actually agreed — see the route, which refuses the rest.
         */}
         {CALENDAR_STATES.has(booking.status) && booking.startsOn && (
-          <Button asChild variant="outline" size="sm">
+          <Button asChild variant="neutral" size="md">
             <a href={`/api/bookings/${booking.id}/calendar`} download>
               <CalendarPlus aria-hidden="true" />
               Add to calendar
@@ -157,7 +157,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
         <Card>
           <CardContent className="flex flex-col gap-5 p-6 sm:p-7">
             <h2 className="type-h3">The request</h2>
-            <dl className="grid gap-x-8 gap-y-4 text-sm sm:grid-cols-2">
+            <dl className="grid gap-x-8 gap-y-4 text-base sm:grid-cols-2">
               <div>
                 <dt className="text-muted-foreground">Format</dt>
                 <dd className="font-medium text-foreground">
@@ -202,7 +202,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
 
             {booking.message && (
               <div className="border-t border-border pt-5">
-                <p className="type-overline">Their message</p>
+                <p className="text-base font-semibold text-accent-text">Their message</p>
                 <blockquote className="mt-2 border-s-2 border-border-strong ps-4 leading-relaxed whitespace-pre-wrap text-subtle-foreground">
                   {booking.message}
                 </blockquote>
@@ -213,7 +213,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
                 so a seeker read "Declined: out_of_area". The label is what the
                 scholar chose from. */}
             {booking.declineReason && (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-base text-muted-foreground">
                 Declined:{' '}
                 <span className="text-foreground">
                   {decline.label ?? decline.note}
@@ -222,7 +222,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
               </p>
             )}
             {booking.cancelReason && (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-base text-muted-foreground">
                 Cancelled: <span className="text-foreground">{booking.cancelReason}</span>
               </p>
             )}
@@ -284,7 +284,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
                 </CardIcon>
                 <div>
                   <h2 className="type-h3">How did it go?</h2>
-                  <p className="mt-1 max-w-prose text-sm leading-relaxed text-muted-foreground">
+                  <p className="mt-1 max-w-prose text-base leading-relaxed text-muted-foreground">
                     Your review is one of the few on Noor that can exist at all — only a completed
                     booking allows one. That is what makes it worth reading.
                   </p>
@@ -330,7 +330,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
             subjectLabel="this enquiry"
             returnTo={`/dashboard/requests/${booking.id}`}
           />
-          <p className="text-xs leading-relaxed text-muted-foreground">
+          <p className="text-base leading-relaxed text-muted-foreground">
             Report anything that felt unsafe or dishonest. A concern about a child goes to a
             restricted queue only administrators can read.
           </p>
@@ -351,8 +351,8 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
                   }
                   aria-hidden="true"
                 />
-                <p className="text-sm font-medium">{EVENT_LABEL[e.toStatus] ?? e.toStatus}</p>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-base font-medium">{EVENT_LABEL[e.toStatus] ?? e.toStatus}</p>
+                <p className="text-base text-muted-foreground">
                   {/* An explicit zone, via `lib/format/date`. A bare
                     `toLocaleString()` in a Server Component formats in the
                     *server's* timezone — the developer's locally, UTC deployed. */}
@@ -384,7 +384,7 @@ async function Alternatives({
   if (!result) return null;
   return (
     <div className="flex flex-col gap-4">
-      <p className="-mt-2 text-sm text-muted-foreground">{intro(result.scholars.length)}</p>
+      <p className="-mt-2 text-base text-muted-foreground">{intro(result.scholars.length)}</p>
       <AlternativeScholars
         scholars={result.scholars}
         browseHref={result.browseHref}

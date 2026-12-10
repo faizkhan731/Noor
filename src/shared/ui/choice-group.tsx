@@ -105,7 +105,9 @@ function ChoiceCard({
         className={cn(
           'mt-0.5 grid size-5 shrink-0 place-items-center border transition-colors',
           type === 'radio' ? 'rounded-full' : 'rounded-[0.3rem]',
-          checked ? 'border-primary bg-primary text-primary-foreground' : 'border-border-strong',
+          checked
+            ? 'border-primary bg-primary text-primary-foreground'
+            : 'border-[var(--input-border)] bg-surface',
         )}
       >
         {checked &&

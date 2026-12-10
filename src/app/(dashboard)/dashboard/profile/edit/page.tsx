@@ -63,7 +63,7 @@ async function Sections() {
         finished elsewhere in the wizard.
       */}
       <div className="mb-6 flex flex-col gap-3 rounded-xl border border-border bg-surface p-5 shadow-xs">
-        <p className="text-sm text-muted-foreground" role="status">
+        <p className="text-base text-muted-foreground" role="status">
           {complete === STEPS.length ? (
             <>All {STEPS.length} sections are complete. Anything you change saves as you type.</>
           ) : (
@@ -97,7 +97,7 @@ async function Sections() {
                 <CardContent className="flex h-full items-start gap-4 p-5">
                   <span
                     className={cn(
-                      'grid size-9 shrink-0 place-items-center rounded-full text-sm font-semibold',
+                      'grid size-9 shrink-0 place-items-center rounded-full text-base font-semibold',
                       stepComplete
                         ? 'bg-primary text-primary-foreground'
                         : 'bg-surface-sunken text-muted-foreground',
@@ -124,7 +124,7 @@ async function Sections() {
                         {step.title}
                       </Link>
                     </h2>
-                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                    <p className="mt-1 text-base leading-relaxed text-muted-foreground">
                       {step.blurb}
                     </p>
                   </div>

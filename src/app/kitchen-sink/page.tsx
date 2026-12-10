@@ -3,6 +3,9 @@ import { ArrowRight, BookOpen, MapPin, Search, ShieldCheck, Star } from 'lucide-
 
 import { SCHOLAR_TITLES, VERIFICATION_LEVELS, type VerificationLevel } from '@/config/site';
 import { Arch } from '@/shared/islamic/arch';
+import { ArchPhoto } from '@/shared/islamic/arch-photo';
+import { PhotoCard } from '@/shared/islamic/photo-card';
+import { TileBand } from '@/shared/islamic/tile-band';
 import { ARCH_PATHS, ARCH_VIEWBOX } from '@/shared/islamic/arch-paths';
 import { ArabicQuote } from '@/shared/islamic/arabic-quote';
 import { CalligraphyMark } from '@/shared/islamic/calligraphy-mark';
@@ -15,6 +18,8 @@ import { GoldRule } from '@/shared/islamic/gold-rule';
 import { MihrabFrame } from '@/shared/islamic/mihrab-frame';
 import { OrnamentDivider } from '@/shared/islamic/ornament-divider';
 import { Muqarnas } from '@/shared/islamic/muqarnas';
+import { Bismillah } from '@/shared/islamic/bismillah';
+import { SignatureDivider } from '@/shared/islamic/signature-divider';
 import { SanadBadge } from '@/shared/islamic/sanad-badge';
 import { SectionFrame } from '@/shared/islamic/section-frame';
 import { Container } from '@/shared/layout/container';
@@ -51,7 +56,7 @@ import { ChoiceDemo } from './choice-demo';
 
 export const metadata: Metadata = {
   title: 'Kitchen sink',
-  description: 'Every Noor design primitive, rendered in both themes.',
+  description: 'Every Noor design primitive on the light ivory, emerald and gold theme.',
   robots: { index: false, follow: false },
 };
 
@@ -101,7 +106,12 @@ const RAMPS = {
 const SEMANTIC = [
   ['background', 'bg-background'],
   ['surface', 'bg-surface'],
+  ['surface-raised', 'bg-surface-raised'],
   ['surface-sunken', 'bg-surface-sunken'],
+  ['foreground', 'bg-foreground'],
+  ['heading', 'bg-heading'],
+  ['muted-foreground', 'bg-muted-foreground'],
+  ['input-border', 'bg-input-border'],
   ['primary', 'bg-primary'],
   ['primary-subtle', 'bg-primary-subtle'],
   ['accent', 'bg-accent'],
@@ -120,10 +130,10 @@ const ELEVATION = [
   ['shadow-2xl', 'shadow-2xl'],
 ] as const;
 
-const TONES = ['default', 'sunken', 'tint', 'ink'] as const;
+const TONES = ['default', 'parchment', 'tint', 'ink'] as const;
 const TONE_SURFACE: Record<(typeof TONES)[number], string> = {
   default: 'bg-background',
-  sunken: 'bg-surface-sunken',
+  parchment: 'surface-parchment',
   tint: 'surface-tint',
   ink: 'surface-ink grain',
 };
@@ -161,14 +171,18 @@ export default function KitchenSinkPage() {
       <PageHeader
         overline="Noor · kitchen sink"
         title="Design primitives"
-        description="Every token, primitive and motion behaviour in one place. Layl is the only theme the site presents (ADR-009) — this page is the M0 exit gate."
+        description="Every token, primitive and motion behaviour in one place. Warm ivory, rich emerald and gold is the only theme the site presents (ADR-012) — this page is the M0 exit gate."
+        tone="light"
       >
         <div className="flex flex-wrap items-center justify-center gap-3">
           <Button size="lg" variant="gold" shape="pill">
-            Gold CTA on ink <ArrowRight data-icon="trailing" />
+            Gold CTA <ArrowRight data-icon="trailing" />
+          </Button>
+          <Button size="lg" variant="primary" shape="pill">
+            Primary
           </Button>
           <Button size="lg" variant="outline" shape="pill">
-            Outline on ink
+            Outline
           </Button>
         </div>
       </PageHeader>
@@ -207,7 +221,7 @@ export default function KitchenSinkPage() {
       <Section
         overline="Foundation"
         title="Surfaces & elevation"
-        description="Six emerald-tinted shadow steps, each one composite of contact, key and ambient layers — and four grounds a section can sit on. Separate sections by surface, not by a frieze."
+        description="Six warm-tinted shadow steps, each one composite of contact, key and ambient layers — and four grounds a section can sit on: ivory, parchment, emerald wash, and deep-emerald ink (the footer and at most one CTA panel per page). Separate sections by surface, not by a frieze."
         align="start"
         rule
       >
@@ -263,7 +277,7 @@ export default function KitchenSinkPage() {
           <p className="type-section">Section — every section title</p>
           <h1 className="type-h1">Heading 1 — find a trusted Hafiz</h1>
           <h2 className="type-h2">Heading 2 — verified credentials</h2>
-          <h3 className="type-h3">Heading 3 — Geist semibold</h3>
+          <h3 className="type-h3">Heading 3 — Figtree semibold</h3>
           <p className="prose-measure text-lg leading-relaxed text-subtle-foreground">
             Body large. Measure is capped at 65 characters, because a line longer than that costs
             the reader a beat to find the next one.
@@ -585,6 +599,76 @@ export default function KitchenSinkPage() {
       </Section>
 
       {/* ── Cards ──────────────────────────────────────────────────────────── */}
+      {/* ── Foundation v2 — lacquer, carved edges, zellige ───────────────────── */}
+      <Section
+        overline="Foundation v2"
+        title="Lacquer, carved gold, zellige"
+        description="Layered surfaces with a carved gold hairline, notched corners, a turquoise secondary and the signature divider."
+        align="start"
+        rule
+      >
+        <div className="grid gap-6 md:grid-cols-3">
+          <Card variant="lacquer" interactive>
+            <CardHeader>
+              <CardEyebrow>Featured</CardEyebrow>
+              <CardTitle>Lacquer</CardTitle>
+              <CardDescription>
+                Gold hairline, inner glow, <code className="font-mono">corners-gold</code> brackets.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="flex items-end justify-between pt-4">
+              <Badge variant="gold">Sanad Verified</Badge>
+              <span className="type-numeral text-4xl">12</span>
+            </CardContent>
+          </Card>
+          <Card variant="zellige">
+            <CardHeader>
+              <CardEyebrow className="text-zellige">Secondary</CardEyebrow>
+              <CardTitle>Zellige edge</CardTitle>
+              <CardDescription>Turquoise glaze for secondary highlights only.</CardDescription>
+            </CardHeader>
+            <CardContent className="flex gap-2 pt-4">
+              <Badge variant="zellige">Online</Badge>
+              <Button size="sm" variant="hairline">
+                Hairline
+              </Button>
+            </CardContent>
+          </Card>
+          <Card corners>
+            <CardHeader>
+              <CardTitle>Default + corners</CardTitle>
+              <CardDescription>
+                <code className="font-mono">corners</code> prop on any variant.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="pt-4">
+              <div className="rule-signature" aria-hidden="true" />
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="mt-10 flex flex-col items-center gap-8 text-center">
+          <span className="type-overline-flanked">Flanked overline</span>
+          <Bismillah size="lg" translation />
+          <p lang="ar" dir="rtl" className="type-arabic-display">
+            رَبِّ زِدْنِي عِلْمًا
+          </p>
+          <SignatureDivider size="lg" />
+          <OrnamentDivider />
+        </div>
+
+        <div className="relative mt-10 h-40 overflow-hidden rounded-xl border border-border">
+          <div data-decorative className="ornament-lattice absolute inset-0" />
+          <GeometricPattern
+            motif="star-lattice"
+            scale={72}
+            tone="gold"
+            strokeWidth={1.2}
+            fade="edges"
+          />
+        </div>
+      </Section>
+
       <Section overline="Components" title="Cards & elevation" align="start" rule>
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
           <Card interactive>
@@ -671,6 +755,33 @@ export default function KitchenSinkPage() {
             </CardHeader>
             <CardContent className="pt-4">
               <Badge variant="primary">Online</Badge>
+            </CardContent>
+          </Card>
+
+          <Card variant="lacquer" notch>
+            <CardHeader>
+              <CardEyebrow>Featured</CardEyebrow>
+              <CardTitle>Lacquer, corners, notch</CardTitle>
+              <CardDescription>
+                <code className="font-mono">variant=&quot;lacquer&quot; notch</code> — gold corner
+                brackets and a keystone tab.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="pt-4">
+              <SanadBadge level="institution_endorsed" />
+            </CardContent>
+          </Card>
+
+          <Card variant="zellige">
+            <CardHeader>
+              <CardEyebrow>Secondary</CardEyebrow>
+              <CardTitle>Zellige edge</CardTitle>
+              <CardDescription>
+                A turquoise glaze, for the occasional secondary highlight.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="pt-4">
+              <Badge variant="zellige">Glazed</Badge>
             </CardContent>
           </Card>
 
@@ -946,7 +1057,7 @@ export default function KitchenSinkPage() {
             Are you a Hafiz, Qari, <span className="text-gradient-gold">Alim or Mufti?</span>
           </>
         }
-        description='tone="ink" — the deep-emerald band. text-gradient-gold is for ink and Layl only.'
+        description='tone="ink" — the deep-emerald band: footer and at most one CTA panel per page. text-gradient-gold is for ink only.'
         spacing="lg"
       >
         <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -956,6 +1067,25 @@ export default function KitchenSinkPage() {
           <Button size="xl" shape="pill" variant="outline">
             How verification works
           </Button>
+        </div>
+      </Section>
+
+      <Section overline="Design v3" title="Tile band & photo frames" align="start" spacing="sm" rule>
+        <div className="flex flex-col gap-8">
+          <TileBand />
+          <TileBand height={16} />
+          <div className="grid items-start gap-8 sm:grid-cols-2">
+            <ArchPhoto
+              src="/images/madinah-nabawi.jpg"
+              alt="Masjid An-Nabawi in Madinah"
+              className="mx-auto max-w-sm"
+            />
+            <PhotoCard
+              alt="The Kaaba in Makkah during Hajj"
+              arabic="مكة المكرمة"
+              english="Makkah al-Mukarramah"
+            />
+          </div>
         </div>
       </Section>
 

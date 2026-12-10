@@ -39,7 +39,7 @@ export function ReplyForm({ reviewId, authorName }: { reviewId: string; authorNa
 
   if (!open) {
     return (
-      <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
+      <Button variant="neutral" size="sm" onClick={() => setOpen(true)}>
         <MessageSquareReply aria-hidden="true" />
         Reply publicly
       </Button>
@@ -69,7 +69,7 @@ export function ReplyForm({ reviewId, authorName }: { reviewId: string; authorNa
       }}
     >
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={`reply-${reviewId}`} className="text-sm font-medium">
+        <label htmlFor={`reply-${reviewId}`} className="text-base font-medium">
           Your reply to {authorName}
         </label>
         <Textarea
@@ -82,7 +82,7 @@ export function ReplyForm({ reviewId, authorName }: { reviewId: string; authorNa
           autoFocus
           placeholder="Answer the substance, not the tone. Everyone considering you will read this."
         />
-        <p className="text-xs text-muted-foreground">
+        <p className="text-base text-muted-foreground">
           {reply.length}/{MAX} · One reply per review, published on your profile, and it cannot be
           edited afterwards. You cannot change the rating or the review itself — the database will
           not allow it, which is what makes the reply worth reading.
@@ -90,7 +90,7 @@ export function ReplyForm({ reviewId, authorName }: { reviewId: string; authorNa
       </div>
 
       {error && (
-        <p role="alert" className="text-sm text-[var(--danger-text)]">
+        <p role="alert" className="text-base text-[var(--danger-text)]">
           {error}
         </p>
       )}

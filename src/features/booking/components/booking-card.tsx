@@ -1,5 +1,16 @@
 import Link from 'next/link';
-import { Clock, Lock, MapPin } from 'lucide-react';
+import {
+  Ban,
+  CircleAlert,
+  CircleCheck,
+  CircleX,
+  Clock,
+  Hourglass,
+  Lock,
+  MapPin,
+  CirclePlay,
+  type LucideIcon,
+} from 'lucide-react';
 
 import { formatDay } from '@/lib/format/date';
 import { formatSalaryRange } from '@/lib/format/money';
@@ -8,24 +19,35 @@ import { Card, CardContent } from '@/shared/ui/card';
 import type { BookingSummary } from '../queries';
 import type { BookingStatus } from '../schemas';
 
+/** Status is words plus an icon, never colour alone. */
 const STATUS: Record<
   BookingStatus,
-  { label: string; variant: 'neutral' | 'primary' | 'gold' | 'success' | 'warning' | 'danger' }
+  {
+    label: string;
+    variant: 'neutral' | 'primary' | 'gold' | 'success' | 'warning' | 'danger';
+    icon: LucideIcon;
+  }
 > = {
-  pending: { label: 'Awaiting reply', variant: 'warning' },
-  accepted: { label: 'Accepted', variant: 'success' },
-  declined: { label: 'Declined', variant: 'neutral' },
-  confirmed: { label: 'Confirmed', variant: 'primary' },
-  in_progress: { label: 'In progress', variant: 'primary' },
-  completed: { label: 'Completed', variant: 'success' },
-  cancelled: { label: 'Cancelled', variant: 'neutral' },
-  no_show: { label: 'No-show', variant: 'danger' },
-  expired: { label: 'Expired', variant: 'neutral' },
+  pending: { label: 'Awaiting reply', variant: 'warning', icon: Hourglass },
+  accepted: { label: 'Accepted', variant: 'success', icon: CircleCheck },
+  declined: { label: 'Declined', variant: 'neutral', icon: CircleX },
+  confirmed: { label: 'Confirmed', variant: 'primary', icon: CircleCheck },
+  in_progress: { label: 'In progress', variant: 'primary', icon: CirclePlay },
+  completed: { label: 'Completed', variant: 'success', icon: CircleCheck },
+  cancelled: { label: 'Cancelled', variant: 'neutral', icon: Ban },
+  no_show: { label: 'No-show', variant: 'danger', icon: CircleAlert },
+  expired: { label: 'Expired', variant: 'neutral', icon: Clock },
 };
 
 export function BookingStatusBadge({ status }: { status: BookingStatus }) {
   const meta = STATUS[status];
-  return <Badge variant={meta.variant}>{meta.label}</Badge>;
+  const Icon = meta.icon;
+  return (
+    <Badge variant={meta.variant}>
+      <Icon aria-hidden="true" />
+      {meta.label}
+    </Badge>
+  );
 }
 
 /**
@@ -70,28 +92,25 @@ export function BookingCard({
   const remaining = booking.status === 'pending' ? timeLeft(booking.expiresAt) : null;
 
   return (
-    <Card interactive className="relative">
-      <CardContent className="flex flex-col gap-3 p-5">
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <h3 className="font-display text-lg leading-snug">
+    <Card variant="flat" interactive="subtle" className="relative shadow-xs">
+      <CardContent className="flex flex-col gap-4 p-6">
+        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+          {/*
+            Before acceptance a seeker's name is all the scholar sees — no
+            contact details, by construction (TS-1).
+          */}
+          <h3 className="font-display text-2xl leading-snug">
             <Link href={href} className="after:absolute after:inset-0 after:content-['']">
-              {booking.serviceName}
+              {booking.counterpartyName}
             </Link>
           </h3>
           <BookingStatusBadge status={booking.status} />
         </div>
 
-        <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-          <span>
-            {viewerIsScholar ? 'From' : 'With'}{' '}
-            {/*
-              Before acceptance a seeker's name is all the scholar sees — no
-              contact details, by construction (TS-1).
-            */}
-            <span className="font-medium text-foreground">{booking.counterpartyName}</span>
-          </span>
-          <span className="flex items-center gap-1">
-            <MapPin className="size-3.5" aria-hidden="true" />
+        <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-base text-muted-foreground">
+          <span className="font-medium text-foreground">{booking.serviceName}</span>
+          <span className="flex items-center gap-1.5">
+            <MapPin className="size-4" aria-hidden="true" />
             {booking.mode === 'online' ? 'Online' : 'In person'}
           </span>
           {/* Through `lib/format/date`: this rendered the raw column for two
@@ -100,12 +119,12 @@ export function BookingCard({
         </p>
 
         {booking.message && (
-          <p className="line-clamp-2 text-sm leading-relaxed text-subtle-foreground">
+          <p className="line-clamp-2 text-lg leading-relaxed text-subtle-foreground">
             {booking.message}
           </p>
         )}
 
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-base text-muted-foreground">
           {agreed ? (
             <span className="font-medium text-foreground">Agreed {agreed}</span>
           ) : budget ? (
@@ -113,15 +132,17 @@ export function BookingCard({
           ) : null}
 
           {!booking.contactUnlocked && booking.status === 'pending' && (
-            <span className="flex items-center gap-1">
-              <Lock className="size-3.5" aria-hidden="true" />
-              Contact details hidden
+            <span className="flex items-center gap-1.5">
+              <Lock className="size-4" aria-hidden="true" />
+              {viewerIsScholar
+                ? 'Phone and email are shared once you accept'
+                : 'Contact details hidden'}
             </span>
           )}
 
           {remaining && (
-            <span className={'flex items-center gap-1 text-accent-text'}>
-              <Clock className="size-3.5" aria-hidden="true" />
+            <span className="flex items-center gap-1.5 text-accent-text">
+              <Clock className="size-4" aria-hidden="true" />
               {remaining}
             </span>
           )}

@@ -87,7 +87,7 @@ test('browse renders results and filters that a visitor can actually see', async
   // mode put all of this in the DOM and none of it on screen.
   await expect(page.getByRole('heading', { level: 2, name: /\d+ scholars?/ })).toBeVisible();
 
-  const cards = page.locator('ul.grid > li').filter({ has: page.locator('h3') });
+  const cards = page.locator('ul.flex-col > li').filter({ has: page.locator('h3') });
   await expect(cards.first()).toBeVisible();
   expect(await cards.count()).toBeGreaterThan(0);
 

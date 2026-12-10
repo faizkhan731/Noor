@@ -104,7 +104,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
               className="mt-0.5 size-5 shrink-0 text-[var(--danger-text)]"
               aria-hidden="true"
             />
-            <div className="flex flex-col gap-1.5 text-sm leading-relaxed">
+            <div className="flex flex-col gap-1.5 text-base leading-relaxed">
               <p className="font-medium">Our moderation team took this request off the board</p>
               <p className="text-subtle-foreground">
                 Teachers can no longer find it or reply to it. Replies you already have are kept
@@ -125,7 +125,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
 
         <Card>
           <CardContent className="p-6 sm:p-7">
-            <p className="mb-5 type-overline">What you asked for</p>
+            <p className="mb-5 text-base font-semibold text-accent-text">What you asked for</p>
             <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
               <Field label="What you need">{request.serviceNames.join(', ') || '—'}</Field>
               <Field label="Who it is for">
@@ -148,7 +148,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
             </dl>
 
             {request.notes && (
-              <p className="mt-6 border-t border-border pt-5 text-sm leading-relaxed whitespace-pre-line text-subtle-foreground">
+              <p className="mt-6 border-t border-border pt-5 text-base leading-relaxed whitespace-pre-line text-subtle-foreground">
                 {request.notes}
               </p>
             )}
@@ -157,7 +157,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
               contact details before storage (migration 0032), so without this
               the seeker would just find their sentence quietly altered. */}
             {request.notesRedacted && (
-              <p className="mt-4 flex items-start gap-2 text-xs text-muted-foreground">
+              <p className="mt-4 flex items-start gap-2 text-base text-muted-foreground">
                 <EyeOff className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
                 We removed contact details from your note. Teachers reach you through Noor, and you
                 decide when to share more.
@@ -206,7 +206,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
                                 a.counterpartyName
                               )}
                             </h3>
-                            <p className="mt-0.5 text-xs text-muted-foreground">
+                            <p className="mt-0.5 text-base text-muted-foreground">
                               Replied {timeAgo(a.createdAt)}
                               {a.quotedAmountMinor !== null && quote ? ` · quoted ${quote}` : ''}
                             </p>
@@ -216,7 +216,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
                           </Badge>
                         </div>
 
-                        <blockquote className="border-s-2 border-border-strong ps-4 text-sm leading-relaxed whitespace-pre-line text-subtle-foreground">
+                        <blockquote className="border-s-2 border-border-strong ps-4 text-base leading-relaxed whitespace-pre-line text-subtle-foreground">
                           {a.pitch}
                         </blockquote>
 
@@ -235,7 +235,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
                             />
                           )}
                           {a.conversationId && (
-                            <Button asChild variant="ghost" size="sm">
+                            <Button asChild variant="ghost" size="md">
                               <Link href={`/dashboard/messages/${a.conversationId}`}>
                                 <MessageSquare aria-hidden="true" />
                                 Message
@@ -259,8 +259,8 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="min-w-0">
-      <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="mt-0.5 text-sm font-medium break-words">{children}</dd>
+      <dt className="text-base text-muted-foreground">{label}</dt>
+      <dd className="mt-0.5 text-base font-medium break-words">{children}</dd>
     </div>
   );
 }

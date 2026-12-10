@@ -63,7 +63,7 @@ async function SavedSearches() {
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm text-muted-foreground" role="status">
+      <p className="text-base text-muted-foreground" role="status">
         {searches.length} saved {searches.length === 1 ? 'search' : 'searches'}
       </p>
       <CardStack>
@@ -74,14 +74,14 @@ async function SavedSearches() {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <h2 className="font-display text-lg leading-snug break-words">{s.label}</h2>
-                    <p className="mt-0.5 text-xs text-muted-foreground">
+                    <p className="mt-0.5 text-base text-muted-foreground">
                       Saved {formatDayShort(s.createdAt)}
                       {s.lastNotifiedAt
                         ? ` · last alert ${formatDayShort(s.lastNotifiedAt)}`
                         : ' · no new matches yet'}
                     </p>
                   </div>
-                  <Button asChild variant="outline" size="sm">
+                  <Button asChild variant="neutral" size="md">
                     <Link href={s.href}>
                       See results<span className="sr-only"> for {s.label}</span>
                       <ArrowRight data-icon="trailing" aria-hidden="true" />

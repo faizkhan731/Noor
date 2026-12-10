@@ -32,7 +32,7 @@ export default function OnboardingError({
   }, [error]);
 
   return (
-    <div className="bg-dawn min-h-dvh">
+    <div className="bg-background min-h-dvh">
       <WizardHeader />
 
       <main id="main">

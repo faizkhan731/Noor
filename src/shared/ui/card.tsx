@@ -6,18 +6,27 @@ import { cn } from '@/lib/utils/cn';
 const cardVariants = cva('relative bg-surface text-foreground', {
   variants: {
     variant: {
-      default: 'rounded-xl border border-border shadow-sm',
-      raised: 'rounded-xl border border-border shadow-lg',
+      /* Ivory sheet, fine gold-tinted border (--border), soft warm shadow. */
+      default: 'rounded-xl border border-border bg-surface shadow-sm',
+      raised: 'rounded-xl border border-border bg-surface shadow-lg',
       /** Mid-tier: a lifted panel that is not a modal. Sticky enquiry cards,
        *  the search bar, featured tiles. */
-      elevated: 'rounded-xl border border-border/70 shadow-md',
+      elevated: 'rounded-xl border border-border/70 bg-surface shadow-md',
+      /**
+       * The signature surface: lacquered ground, carved gold hairline along the
+       * edge, inner glow, notched gold corner brackets. For featured content
+       * (a verified scholar, a pricing tier) — not every card in a grid.
+       */
+      lacquer: 'corners-gold rounded-xl border edge-gold-soft bg-surface shadow-md',
+      /** Secondary highlight: a turquoise zellige-glazed edge. Sparingly. */
+      zellige: 'rounded-xl border edge-zellige bg-surface shadow-sm',
       /** Pointed head — featured scholars and empty states. No border or shadow:
        *  the mask clips both, so this variant relies on fill contrast. */
       arch: 'arch-pointed',
       /** Header, filter bar and floating CTAs only — never a content card,
        *  where translucency hurts readability. */
       glass: 'glass rounded-xl border',
-      flat: 'rounded-xl border border-border',
+      flat: 'rounded-xl border border-border bg-surface',
       /** The emerald wash. For a callout that belongs to its section rather
        *  than floating above it. */
       tint: 'rounded-xl border border-primary/15 bg-tint',
@@ -51,20 +60,47 @@ const cardVariants = cva('relative bg-surface text-foreground', {
      * Has no effect on `variant="arch"`, which has no border to recolour (the
      * mask clips it). That surface uses <Arch bordered> instead.
      */
+    /** Adds the four inset gold corner brackets to any variant. */
+    corners: {
+      true: 'corners-gold',
+      false: '',
+    },
+    /** A gold keystone tab on the top edge — the arch detail. One per view. */
+    notch: {
+      true: 'notch-gold',
+      false: '',
+    },
     frame: {
       gold: 'edge-gold',
       hover: 'transition-[border-color] duration-300 focus-within:edge-gold hover:edge-gold',
       none: '',
     },
   },
-  defaultVariants: { variant: 'default', interactive: false, frame: 'none' },
+  defaultVariants: {
+    variant: 'default',
+    interactive: false,
+    frame: 'none',
+    corners: false,
+    notch: false,
+  },
 });
 
 export type CardProps = ComponentProps<'div'> & VariantProps<typeof cardVariants>;
 
-export function Card({ className, variant, interactive, frame, ...props }: CardProps) {
+export function Card({
+  className,
+  variant,
+  interactive,
+  frame,
+  corners,
+  notch,
+  ...props
+}: CardProps) {
   return (
-    <div className={cn(cardVariants({ variant, interactive, frame }), className)} {...props} />
+    <div
+      className={cn(cardVariants({ variant, interactive, frame, corners, notch }), className)}
+      {...props}
+    />
   );
 }
 
@@ -111,7 +147,7 @@ export function CardIcon({ className, ...props }: ComponentProps<'span'>) {
       aria-hidden="true"
       className={cn(
         'grid size-12 shrink-0 place-items-center rounded-lg bg-primary-subtle text-primary-subtle-foreground',
-        'ring-1 ring-primary/10 ring-inset [&_svg]:size-5',
+        'ring-1 ring-[var(--carve-line)] ring-inset [&_svg]:size-5',
         className,
       )}
       {...props}

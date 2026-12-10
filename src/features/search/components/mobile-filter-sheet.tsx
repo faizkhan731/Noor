@@ -61,7 +61,7 @@ export function MobileFilterSheet({
       <Button
         ref={trigger}
         type="button"
-        variant="outline"
+        variant="neutral"
         onClick={() => setOpen(true)}
         aria-expanded={open}
         aria-haspopup="dialog"
@@ -98,7 +98,10 @@ export function MobileFilterSheet({
               className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-border-strong"
             />
             <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-5 pt-2 pb-3">
-              <h2 id="filter-sheet-title" className="flex items-center gap-2 font-display text-xl">
+              <h2
+                id="filter-sheet-title"
+                className="flex items-center gap-2 font-display text-xl text-heading"
+              >
                 Filters
                 {activeCount > 0 && (
                   <span className="font-sans text-sm font-normal text-muted-foreground">
@@ -108,7 +111,7 @@ export function MobileFilterSheet({
               </h2>
               <div className="flex items-center gap-1">
                 {clearHref && activeCount > 0 && (
-                  <Button asChild variant="ghost" size="sm">
+                  <Button asChild variant="ghost" size="md">
                     <Link href={clearHref} scroll={false}>
                       Clear all
                     </Link>
@@ -118,7 +121,7 @@ export function MobileFilterSheet({
                   ref={close}
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="grid size-10 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-sunken hover:text-foreground"
+                  className="grid size-11 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-sunken hover:text-foreground"
                 >
                   <X className="size-5" aria-hidden="true" />
                   <span className="sr-only">Close filters</span>

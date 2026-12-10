@@ -52,12 +52,12 @@ export function DeleteAccount() {
           <AlertTriangle className="size-5" />
         </span>
         <div className="min-w-0">
-          <p className="type-overline text-[var(--danger-text)]">Danger zone</p>
+          <p className="text-base font-semibold text-[var(--danger-text)]">Danger zone</p>
           <h2 className="mt-1 type-h3">Delete your account</h2>
         </div>
       </div>
 
-      <div className="mt-5 flex flex-col gap-3 text-sm leading-relaxed text-subtle-foreground">
+      <div className="mt-5 flex flex-col gap-3 text-base leading-relaxed text-subtle-foreground">
         <p>
           Your name, phone number, date of birth, photo and any documents you uploaded are erased.
           Your email address is released, so you can sign up again later if you want to.
@@ -74,7 +74,7 @@ export function DeleteAccount() {
       {!armed ? (
         <Button
           type="button"
-          variant="outline"
+          variant="neutral"
           onClick={() => setArmed(true)}
           className="mt-6 border-[var(--color-danger)]/40 text-[var(--danger-text)]"
         >
@@ -82,7 +82,7 @@ export function DeleteAccount() {
         </Button>
       ) : (
         <div className="mt-6 flex flex-col gap-3 rounded-lg border border-border bg-surface-sunken p-4">
-          <Label htmlFor="confirm-delete">
+          <Label className="text-lg" htmlFor="confirm-delete">
             Type{' '}
             <span className="font-mono font-medium text-foreground">{DELETE_CONFIRMATION}</span> to
             confirm
@@ -94,11 +94,11 @@ export function DeleteAccount() {
             autoComplete="off"
             aria-describedby={error ? 'delete-error' : undefined}
             aria-invalid={error ? true : undefined}
-            className="h-11 max-w-sm text-sm"
+            className="h-11 h-14 max-w-sm text-base"
           />
 
           {error && (
-            <p id="delete-error" role="alert" className="text-sm text-[var(--danger-text)]">
+            <p id="delete-error" role="alert" className="text-base text-[var(--danger-text)]">
               {error}
             </p>
           )}
@@ -106,7 +106,7 @@ export function DeleteAccount() {
           <div className="flex flex-wrap gap-3">
             <Button
               type="button"
-              variant="outline"
+              variant="neutral"
               onClick={() => {
                 setArmed(false);
                 setPhrase('');

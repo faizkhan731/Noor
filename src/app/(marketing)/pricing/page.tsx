@@ -3,12 +3,10 @@ import Link from 'next/link';
 import { ArrowRight, Check, EyeOff, HandCoins, ListOrdered } from 'lucide-react';
 
 import { CtaBand } from '@/features/marketing/components/cta-band';
-import { PageHeader, Prose } from '@/shared/layout/page-header';
-import { Section, SectionHeading } from '@/shared/layout/section';
-import { Stagger } from '@/shared/motion/stagger';
-import { Badge } from '@/shared/ui/badge';
+import { Band, H2, WhiteCard } from '@/features/marketing/components/page-kit';
+import { cn } from '@/lib/utils/cn';
+import { PageHeader } from '@/shared/layout/page-header';
 import { Button } from '@/shared/ui/button';
-import { Card, CardContent, CardIcon } from '@/shared/ui/card';
 
 export const metadata: Metadata = {
   title: 'Pricing',
@@ -65,118 +63,89 @@ export default function PricingPage() {
     <>
       <PageHeader
         overline="Pricing"
-        title="Free, on both sides"
+        title="Free for families, free for scholars"
         description="Noor charges neither the family nor the scholar, and takes no commission on what is agreed between them."
       />
 
-      <Section width="content">
-        <Stagger
-          as="ul"
-          itemAs="li"
-          gap={0.1}
-          className="grid items-stretch gap-6 md:grid-cols-2"
-          itemClassName="h-full"
-        >
+      <Band width="content">
+        {/* One card, two halves: the price is the same on both sides, so it is
+            one object rather than two competing plans. */}
+        <div className="grid overflow-hidden rounded-[18px] border border-border bg-surface md:grid-cols-2">
           {PLANS.map((plan) => (
-            <Card
+            <div
               key={plan.name}
-              variant={plan.highlight ? 'raised' : 'elevated'}
-              frame={plan.highlight ? 'gold' : 'none'}
-              className="flex h-full flex-col"
+              className={cn(
+                'flex flex-col gap-6 p-8 sm:p-10',
+                plan.highlight ? 'border-t border-border bg-tint md:border-s md:border-t-0' : '',
+              )}
             >
-              <CardContent className="flex h-full flex-col p-8 sm:p-10">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex flex-col gap-1">
-                    <h2 className="font-display text-2xl leading-tight">{plan.name}</h2>
-                    <p className="text-sm text-muted-foreground">{plan.audience}</p>
-                  </div>
-                  {plan.highlight && (
-                    <Badge variant="gold" size="lg">
-                      No commission
-                    </Badge>
-                  )}
-                </div>
-
-                <p className="mt-8 font-display text-6xl leading-none tracking-tight text-primary">
-                  {plan.price}
-                </p>
-                <p className="mt-4 leading-relaxed text-subtle-foreground">{plan.tagline}</p>
-
-                <ul className="mt-8 flex flex-1 flex-col gap-3.5 border-t border-border pt-8">
-                  {plan.features.map((f) => (
-                    <li key={f} className="flex items-start gap-3 text-sm text-subtle-foreground">
-                      <span
-                        aria-hidden="true"
-                        className="mt-px grid size-5 shrink-0 place-items-center rounded-full bg-primary-subtle text-primary-subtle-foreground"
-                      >
-                        <Check className="size-3" />
-                      </span>
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-
-                <Button
-                  asChild
-                  size="xl"
-                  shape="pill"
-                  variant={plan.highlight ? 'gold' : 'outline'}
-                  className="mt-10"
-                >
-                  <Link href={plan.cta.href}>
-                    {plan.cta.label} <ArrowRight data-icon="trailing" aria-hidden="true" />
-                  </Link>
-                </Button>
-              </CardContent>
-            </Card>
+              <div className="flex flex-col gap-1">
+                <h2 className="font-display text-[26px] leading-tight font-medium text-heading">
+                  {plan.name}
+                </h2>
+                <p className="text-muted-foreground">{plan.audience}</p>
+              </div>
+              <p className="type-numeral text-7xl">{plan.price}</p>
+              <p className="text-lg text-subtle-foreground">{plan.tagline}</p>
+              <ul className="flex flex-1 flex-col gap-3.5 border-t border-border-strong pt-6">
+                {plan.features.map((f) => (
+                  <li key={f} className="flex items-start gap-3 text-lg text-subtle-foreground">
+                    <Check className="mt-1.5 size-5 shrink-0 text-primary" aria-hidden="true" />
+                    {f}
+                  </li>
+                ))}
+              </ul>
+              <Button
+                asChild
+                variant={plan.highlight ? 'primary' : 'outline'}
+                className="max-sm:w-full"
+              >
+                <Link href={plan.cta.href}>
+                  {plan.cta.label} <ArrowRight data-icon="trailing" aria-hidden="true" />
+                </Link>
+              </Button>
+            </div>
           ))}
-        </Stagger>
-      </Section>
+        </div>
+      </Band>
 
-      <Section tone="tint" spacing="md">
+      <Band tone="tint">
         <div className="grid gap-12 lg:grid-cols-[1.3fr_1fr] lg:gap-16">
           <div className="flex flex-col gap-6">
-            <SectionHeading
-              overline="Sustainability"
-              title="How will Noor sustain itself?"
-              titleSize="compact"
-              align="start"
-            />
-            <Prose className="mx-0">
+            <H2>How will Noor sustain itself?</H2>
+            <div className="flex max-w-[40rem] flex-col gap-5 text-lg leading-[1.6] text-subtle-foreground">
               <p>
                 An honest answer: we have not decided, and we would rather say so than invent a
                 business model in a marketing page. What we have decided is what we will{' '}
-                <strong>not</strong> do — we will not take a commission on a scholar’s earnings, we
-                will not sell your data, and we will not let payment influence the order of search
-                results.
+                <strong className="text-foreground">not</strong> do — we will not take a commission
+                on a scholar’s earnings, we will not sell your data, and we will not let payment
+                influence the order of search results.
               </p>
               <p>
                 If featured placement is ever introduced, it will be labelled as such wherever it
                 appears, and it will never displace a more relevant or better-verified scholar
                 without saying so.
               </p>
-            </Prose>
+            </div>
           </div>
 
           <ul className="flex flex-col gap-4 self-center">
             {COMMITMENTS.map((c) => (
-              <li key={c.title} className="reveal-on-scroll">
-                <Card variant="elevated">
-                  <CardContent className="flex items-center gap-4 p-5">
-                    <CardIcon>
-                      <c.icon />
-                    </CardIcon>
-                    <div>
-                      <h3 className="font-display text-lg leading-snug">{c.title}</h3>
-                      <p className="text-sm text-muted-foreground">{c.body}</p>
-                    </div>
-                  </CardContent>
-                </Card>
+              <li key={c.title}>
+                <WhiteCard className="flex items-center gap-4 p-5 sm:p-5">
+                  <span className="grid size-12 shrink-0 place-items-center rounded-full bg-primary-subtle text-primary">
+                    <c.icon className="size-6" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h3 className="font-display text-xl leading-snug text-heading">{c.title}</h3>
+                    <p className="text-muted-foreground">{c.body}</p>
+                  </div>
+                </WhiteCard>
               </li>
             ))}
           </ul>
         </div>
-      </Section>
+      </Band>
 
       <CtaBand />
     </>

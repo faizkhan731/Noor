@@ -209,11 +209,11 @@ export function NotificationBell({
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}
-        className="relative grid size-10 place-items-center rounded-lg text-subtle-foreground transition-colors hover:bg-surface-sunken hover:text-foreground"
+        className="relative grid size-12 place-items-center rounded-xl text-subtle-foreground transition-colors hover:bg-surface-sunken hover:text-foreground"
       >
         <Bell className="size-4.5" aria-hidden="true" />
         {unread > 0 && (
-          <span className="absolute end-1 top-1 grid min-w-4 place-items-center rounded-full bg-primary px-1 text-[0.625rem] font-semibold text-primary-foreground">
+          <span className="absolute end-0.5 top-0.5 grid min-w-5 place-items-center rounded-full bg-primary px-1 text-xs font-semibold text-primary-foreground">
             {unread > 9 ? '9+' : unread}
           </span>
         )}
@@ -222,12 +222,12 @@ export function NotificationBell({
       {open && (
         <div className="absolute end-0 top-12 z-50 w-80 overflow-hidden rounded-xl border border-border bg-surface shadow-lg">
           <div className="flex items-center justify-between border-b border-border p-3">
-            <p className="text-sm font-medium">Notifications</p>
+            <p className="text-base font-medium">Notifications</p>
             {unread > 0 && (
               <button
                 type="button"
                 onClick={markAllRead}
-                className="text-xs text-primary underline underline-offset-4"
+                className="text-sm text-primary underline underline-offset-4"
               >
                 Mark all read
               </button>
@@ -241,13 +241,13 @@ export function NotificationBell({
             {items.slice(0, 20).map((n) => {
               const inner = (
                 <>
-                  <p className="text-sm font-medium">{n.title}</p>
+                  <p className="text-base font-medium">{n.title}</p>
                   {n.body && (
-                    <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                    <p className="mt-0.5 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
                       {n.body}
                     </p>
                   )}
-                  <p className="mt-1 text-[0.6875rem] text-muted-foreground">{ago(n.createdAt)}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{ago(n.createdAt)}</p>
                 </>
               );
               return (

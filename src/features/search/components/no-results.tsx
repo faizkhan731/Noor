@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { ArrowRight, SearchX } from 'lucide-react';
 
 import { Arch } from '@/shared/islamic/arch';
+import { SignatureDivider } from '@/shared/islamic/signature-divider';
 import { Chip } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { countScholars } from '../queries';
@@ -77,7 +78,7 @@ export async function NoResults({
   const suggestions = counted.filter((s) => s.count > 0).sort((a, b) => b.count - a.count);
 
   return (
-    <div className="flex flex-col items-center gap-7 rounded-2xl border border-border bg-surface px-6 py-14 text-center shadow-sm sm:px-10 sm:py-16">
+    <div className="flex flex-col items-center gap-7 rounded-2xl border border-border bg-surface lacquer px-6 py-12 text-center shadow-md sm:px-10 sm:py-14">
       {/* No geometry behind this copy: it is body text (Zone 3). The arch is
           the ornament, and it carries no text of its own. */}
       <Arch bordered className="grid h-28 w-22 place-items-center bg-tint text-primary">
@@ -85,7 +86,11 @@ export async function NoResults({
       </Arch>
 
       <div className="flex flex-col items-center gap-3">
-        <h2 className="type-h2 text-balance">
+        {/* "Search" in Arabic — an accent above the heading, not a quotation. */}
+        <p lang="ar" dir="rtl" className="type-arabic-display" aria-hidden="true">
+          ابحث
+        </p>
+        <h2 className="type-h2 text-balance text-heading">
           {placeName ? `No matching scholars in ${placeName} yet` : 'No matching scholars yet'}
         </h2>
         <p className="max-w-prose text-pretty text-subtle-foreground">
@@ -116,6 +121,8 @@ export async function NoResults({
           </ul>
         </div>
       )}
+
+      <SignatureDivider size="md" />
 
       {notify && (
         <div className="flex flex-col items-center gap-2">

@@ -11,16 +11,18 @@ const badgeVariants = cva(
       variant: {
         neutral: 'bg-surface-sunken text-subtle-foreground ring-border',
         primary: 'bg-primary-subtle text-primary-subtle-foreground ring-primary/20',
-        gold: 'bg-[var(--accent-subtle)] text-[var(--accent-on-subtle)] ring-[var(--color-gold-500)]/35',
+        gold: 'bg-[var(--accent-subtle)] text-[var(--accent-on-subtle)] ring-[var(--gold-hairline)]',
+        /** Secondary highlight — a pale zellige glaze with deep-lapis text. */
+        zellige:
+          'bg-[oklch(0.95_0.03_205)] text-[var(--color-zellige-700)] ring-[var(--zellige-line)]',
         outline: 'bg-transparent text-subtle-foreground ring-border-strong',
-        // Status text is lightened in Layl: the light-mode inks sit at L≈0.47–0.62
-        // and drop below 4.5:1 against the dark surface.
+        // Status text uses the *-text tokens (AA); the raw ramp tints the fill.
         success:
-          'bg-[var(--color-success)]/12 text-[var(--success-text)] ring-[var(--color-success)]/25 dark:text-[oklch(0.78_0.14_155)]',
+          'bg-[var(--color-success)]/12 text-[var(--success-text)] ring-[var(--color-success)]/25',
         warning:
-          'bg-[var(--color-warning)]/15 text-[var(--color-gold-800)] ring-[var(--color-warning)]/30 dark:text-[var(--color-gold-300)]',
+          'bg-[var(--color-warning)]/15 text-[var(--color-gold-800)] ring-[var(--color-warning)]/30',
         danger:
-          'bg-[var(--color-danger)]/12 text-[var(--danger-text)] ring-[var(--color-danger)]/25 dark:text-[oklch(0.74_0.15_27)]',
+          'bg-[var(--color-danger)]/12 text-[var(--danger-text)] ring-[var(--color-danger)]/25',
       },
       size: {
         sm: 'px-2 py-0.5 text-[0.6875rem] [&>svg]:size-3',
@@ -63,15 +65,19 @@ const chipVariants = cva(
     variants: {
       variant: {
         default:
-          'border-border-strong bg-surface text-subtle-foreground shadow-xs hover:border-primary/40 hover:bg-primary-subtle hover:text-primary-subtle-foreground',
+          'border-[var(--carve-line)] bg-surface text-subtle-foreground shadow-xs hover:border-[var(--gold-hairline)] hover:bg-primary-subtle hover:text-primary-subtle-foreground',
         /** On a tinted or ink band, where a white pill would glare. */
         quiet:
           'border-border bg-transparent text-subtle-foreground hover:border-primary/40 hover:bg-primary-subtle hover:text-primary-subtle-foreground',
         active: 'border-primary bg-primary text-primary-foreground shadow-xs',
       },
       size: {
-        sm: 'h-8 px-3 text-xs',
-        md: 'h-9 px-3.5',
+        /* All three clear a 44px hit area (WCAG 2.5.8 AAA / design brief): the
+         pill stays visually compact via a transparent pseudo-element would be
+         over-engineering, so the heights are simply the targets. */
+        sm: 'min-h-11 px-4 text-sm',
+        md: 'min-h-12 px-5 text-base',
+        lg: 'min-h-14 px-6 text-lg',
       },
     },
     defaultVariants: { variant: 'default', size: 'md' },

@@ -19,9 +19,9 @@
   --color-emerald-300: oklch(0.825 0.08 164);
   --color-emerald-400: oklch(0.725 0.105 164);
   --color-emerald-500: oklch(0.63 0.118 164);
-  --color-emerald-600: oklch(0.545 0.115 165);
-  --color-emerald-700: oklch(0.455 0.098 166);
-  --color-emerald-800: oklch(0.375 0.078 167);
+  --color-emerald-600: oklch(0.533 0.108 164); /* #12805c */
+  --color-emerald-700: oklch(0.469 0.097 164); /* #0b6b4b — Madinah green (ADR-013) */
+  --color-emerald-800: oklch(0.364 0.073 166); /* #064a35 */
   --color-emerald-900: oklch(0.3 0.06 168);
   --color-emerald-950: oklch(0.215 0.042 168);
 
@@ -31,27 +31,38 @@
   --color-gold-100: oklch(0.96 0.032 89);
   --color-gold-200: oklch(0.92 0.06 88);
   --color-gold-300: oklch(0.87 0.085 87);
-  --color-gold-400: oklch(0.82 0.105 86);
+  --color-gold-400: oklch(0.864 0.101 90); /* #ecd083 */
   --color-gold-500: oklch(0.77 0.115 85);
-  --color-gold-600: oklch(0.68 0.11 82);
+  --color-gold-600: oklch(0.705 0.118 86); /* #c19a3e */
   /* L nudged 0.575 → 0.545: at 0.575 this measured 4.30:1 on ivory and missed
      AA for the overline, which is 12px text. The shift is imperceptible. */
-  --color-gold-700: oklch(0.545 0.098 79);
-  --color-gold-800: oklch(0.47 0.078 76);
-  --color-gold-900: oklch(0.385 0.062 74);
+  --color-gold-700: oklch(0.493 0.094 84); /* #7a5c12 */
+  --color-gold-800: oklch(0.42 0.075 80);
+  --color-gold-900: oklch(0.35 0.06 78);
 
   /* Sand — warm neutrals. A cool grey would read clinical against emerald. */
-  --color-sand-50: oklch(0.99 0.004 95);
-  --color-sand-100: oklch(0.972 0.006 95);
-  --color-sand-200: oklch(0.936 0.008 95);
-  --color-sand-300: oklch(0.88 0.01 95);
-  --color-sand-400: oklch(0.76 0.012 95);
-  --color-sand-500: oklch(0.63 0.012 100);
-  --color-sand-600: oklch(0.52 0.012 110);
-  --color-sand-700: oklch(0.42 0.014 130);
-  --color-sand-800: oklch(0.32 0.016 150);
-  --color-sand-900: oklch(0.24 0.018 160);
-  --color-sand-950: oklch(0.175 0.02 163);
+  --color-sand-50: oklch(0.976 0.007 124); /* the page: cool off-white #f6f8f3 */
+  --color-sand-100: oklch(0.958 0.013 131); /* sunken panels #eef3ea */
+  --color-sand-200: oklch(0.907 0.017 137); /* #dbe3d8 */
+  --color-sand-300: oklch(0.87 0.022 139); /* #cdd8ca */
+  --color-sand-400: oklch(0.76 0.025 150);
+  --color-sand-500: oklch(0.63 0.025 158);
+  --color-sand-600: oklch(0.454 0.025 165); /* muted text #4a5b53 */
+  --color-sand-700: oklch(0.373 0.026 165); /* secondary text #34453d */
+  --color-sand-800: oklch(0.31 0.03 165);
+  --color-sand-900: oklch(0.237 0.03 165); /* body ink #10231b */
+  --color-sand-950: oklch(0.17 0.03 168);
+
+  /* Zellige — restrained turquoise/lapis for secondary highlights only: a tile
+     glaze, a verified tick, a chart series. Never a CTA, never a second brand
+     colour; gold and emerald do that work. zellige-300 is the text-safe step. */
+  --color-zellige-200: oklch(0.9 0.06 200);
+  --color-zellige-300: oklch(0.83 0.09 200);
+  --color-zellige-400: oklch(0.74 0.105 205);
+  --color-zellige-500: oklch(0.64 0.105 215);
+  --color-zellige-600: oklch(0.52 0.1 225);
+  --color-zellige-700: oklch(0.42 0.09 240);
+  --color-lapis-500: oklch(0.5 0.12 262);
 
   /* Status */
   --color-success: oklch(0.62 0.13 155);
@@ -61,14 +72,14 @@
 
   /* Type */
   --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
   --font-arabic: var(--font-amiri), 'Noto Naskh Arabic', 'Geeza Pro', serif;
 
   /* Radius */
   --radius-sm: 0.5rem;
   --radius-md: 0.75rem;
-  --radius-lg: 1rem;
-  --radius-xl: 1.5rem;
+  --radius-lg: 0.875rem; /* 14px: buttons (ADR-013) */
+  --radius-xl: 1.125rem; /* 18px: cards (ADR-013) */
   --radius-2xl: 2rem;
   --radius-3xl: 2.5rem;
 
@@ -98,23 +109,35 @@
    ──────────────────────────────────────────────────────────────────────────── */
 :root {
   --background: var(--color-sand-50);
+  /* Crisp ivory, a half-step lighter than the page: a card is a sheet laid on
+     the table, not a hole cut in it. Pure white would glare against the warm
+     ground and lose the paper feel. */
   --surface: oklch(1 0 0);
   --surface-raised: oklch(1 0 0);
   --surface-sunken: var(--color-sand-100);
   --foreground: var(--color-sand-900);
+  /* Headings are deep emerald rather than the body ink: the colour of the
+     brand speaks at the top of every section, the ink does the reading. */
+  --heading: var(--color-sand-900);
   /* sand-600, not sand-500: this token labels form hints and metadata at
      `text-xs`, which is normal-size text and so needs 4.5:1, not the 3:1 that
      sand-500 (3.4:1 on the page, 3.2:1 on a sunken surface) delivers. axe found
      41 failing nodes in the browse filter panel alone. */
   --muted-foreground: var(--color-sand-600);
   --subtle-foreground: var(--color-sand-700);
+  /* Hairlines carry a breath of gold: the join between tiles, not a grey rule. */
   --border: var(--color-sand-200);
   --border-strong: var(--color-sand-300);
+  /* The edge of an input. Held to 3:1 against the surface it sits on (WCAG
+     1.4.11) — the decorative hairlines above are not. Tested. */
+  --input-border: oklch(0.6 0.03 150);
 
-  --primary: var(--color-emerald-600);
-  --primary-hover: var(--color-emerald-700);
+  /* Rich emerald, one step deeper than the old 600: white on it is ~7:1, and
+     it holds its own against gold without looking minty on ivory. */
+  --primary: var(--color-emerald-700);
+  --primary-hover: var(--color-emerald-800);
   --primary-foreground: oklch(1 0 0);
-  --primary-subtle: var(--color-emerald-50);
+  --primary-subtle: oklch(0.946 0.017 163); /* mint #e4f1ea */
   --primary-subtle-foreground: var(--color-emerald-800);
 
   /* Status colours as *text*.
@@ -142,14 +165,20 @@
   --focus-ring: var(--color-emerald-600);
   --overlay: oklch(0.215 0.042 168 / 0.45);
 
-  --glass-bg: oklch(1 0 0 / 0.72);
-  --glass-border: oklch(1 0 0 / 0.5);
+  --glass-bg: oklch(1 0 0 / 0.82);
+  --glass-border: oklch(0.87 0.022 139 / 0.7);
 
+  /* The room: a pool of daylight high on the page, a breath of gold at one
+     corner, settling to parchment at the foot. Painted on the body, fixed. Its
+     darkest point (~sand-100) is inside the AA matrix. */
+  --gradient-room:
+    radial-gradient(90% 55% at 50% -10%, oklch(1 0 0 / 0.7) 0%, transparent 70%),
+    linear-gradient(180deg, transparent 60%, oklch(0.958 0.013 131 / 0.7) 100%);
   --gradient-dawn: linear-gradient(
     165deg,
-    oklch(0.985 0.012 95) 0%,
-    oklch(0.955 0.03 150) 45%,
-    oklch(0.93 0.045 168) 100%
+    oklch(0.985 0.014 95) 0%,
+    oklch(0.962 0.03 120) 48%,
+    oklch(0.938 0.042 152) 100%
   );
   --gradient-mihrab: radial-gradient(
     120% 90% at 50% 0%,
@@ -190,39 +219,51 @@
      divider strips, muqarnas, the field around an auth card. `quiet` is for a
      plane that carries display text. Body copy gets no pattern at all.
      ─────────────────────────────────────────────────────────────────────── */
-  --ornament-ink: oklch(0.455 0.098 166 / 0.16); /* emerald-700 */
-  --ornament-ink-strong: oklch(0.455 0.098 166 / 0.24);
-  --ornament-ink-quiet: oklch(0.455 0.098 166 / 0.08);
-  --ornament-gold: oklch(0.68 0.11 82 / 0.3); /* gold-600 */
-  --ornament-gold-line: oklch(0.68 0.11 82 / 0.55);
+  --ornament-ink: oklch(0.469 0.097 164 / 0.17); /* emerald-700 */
+  --ornament-ink-strong: oklch(0.469 0.097 164 / 0.24);
+  --ornament-ink-quiet: oklch(0.469 0.097 164 / 0.09);
+  --ornament-gold: oklch(0.705 0.118 86 / 0.46); /* gold-600 */
+  --ornament-gold-line: oklch(0.705 0.118 86 / 0.75);
   /* The colour a muqarnas cell or a strapwork band is separated with. Defaults
      to the page, but a component sitting on a sunken surface overrides it —
      the seam is meant to disappear, and the wrong one reads as a halo. */
   --ornament-seam: var(--background);
 
+  /* ── LACQUER & CARVED STONE ─────────────────────────────────────────────────
+     Surfaces are layered, not flat: a crown of light at the top edge, a faint
+     gold hairline carved along it, a darker foot. All three are backgrounds
+     *behind* content, so they never touch a measured text contrast beyond the
+     lightest point (--lacquer-top), which stays inside the AA matrix. */
+  --lacquer-top: oklch(1 0 0);
+  --lacquer-glow: oklch(0.946 0.017 163 / 0.75);
+  --carve-line: oklch(0.705 0.118 86 / 0.45);
+  --gold-hairline: oklch(0.705 0.118 86 / 0.7);
+  --zellige-text: var(--color-zellige-600);
+  --zellige-line: oklch(0.52 0.1 225 / 0.45);
+
   /* ── ELEVATION ──────────────────────────────────────────────────────────────
      Contact + key + ambient, emerald-tinted. Consumed through Tailwind's
      `shadow-xs … shadow-2xl` (mapped in @theme above), never directly. */
-  --elevation-xs: 0 1px 2px oklch(0.3 0.05 168 / 0.06);
+  --elevation-xs: 0 1px 2px oklch(0.32 0.045 100 / 0.06);
   --elevation-sm:
-    0 1px 2px oklch(0.3 0.05 168 / 0.05), 0 2px 6px -1px oklch(0.3 0.05 168 / 0.06),
-    0 6px 14px -6px oklch(0.3 0.05 168 / 0.06);
+    0 1px 2px oklch(0.32 0.045 100 / 0.05), 0 2px 6px -1px oklch(0.32 0.045 100 / 0.06),
+    0 6px 14px -6px oklch(0.32 0.045 100 / 0.06);
   --elevation-md:
-    0 1px 2px oklch(0.3 0.05 168 / 0.05), 0 4px 10px -2px oklch(0.3 0.05 168 / 0.07),
-    0 14px 28px -10px oklch(0.3 0.05 168 / 0.12);
+    0 1px 2px oklch(0.32 0.045 100 / 0.05), 0 4px 10px -2px oklch(0.32 0.045 100 / 0.07),
+    0 14px 28px -10px oklch(0.32 0.045 100 / 0.12);
   --elevation-lg:
-    0 2px 4px oklch(0.3 0.05 168 / 0.05), 0 10px 20px -6px oklch(0.3 0.05 168 / 0.08),
-    0 28px 52px -16px oklch(0.3 0.05 168 / 0.18);
+    0 2px 4px oklch(0.32 0.045 100 / 0.05), 0 10px 20px -6px oklch(0.32 0.045 100 / 0.08),
+    0 28px 52px -16px oklch(0.32 0.045 100 / 0.18);
   --elevation-xl:
-    0 2px 6px oklch(0.3 0.05 168 / 0.06), 0 18px 36px -10px oklch(0.3 0.05 168 / 0.1),
-    0 44px 84px -24px oklch(0.3 0.05 168 / 0.24);
+    0 2px 6px oklch(0.32 0.045 100 / 0.06), 0 18px 36px -10px oklch(0.32 0.045 100 / 0.1),
+    0 44px 84px -24px oklch(0.32 0.045 100 / 0.24);
   --elevation-2xl:
-    0 4px 10px oklch(0.3 0.05 168 / 0.06), 0 30px 60px -16px oklch(0.3 0.05 168 / 0.16),
-    0 70px 120px -40px oklch(0.3 0.05 168 / 0.3);
-  --elevation-gold: 0 10px 30px -8px oklch(0.7 0.11 82 / 0.32);
+    0 4px 10px oklch(0.32 0.045 100 / 0.06), 0 30px 60px -16px oklch(0.32 0.045 100 / 0.16),
+    0 70px 120px -40px oklch(0.32 0.045 100 / 0.3);
+  --elevation-gold: 0 10px 30px -8px oklch(0.7 0.11 82 / 0.3);
   /* The lit top edge of a raised control — the bevel that makes a button read
      as an object. Composed into btn-depth*, never applied on its own. */
-  --highlight-inset: inset 0 1px 0 oklch(1 0 0 / 0.2);
+  --highlight-inset: inset 0 1px 0 oklch(1 0 0 / 0.22);
 
   /* ── INK ────────────────────────────────────────────────────────────────────
      The deep-emerald surface for dramatic bands: interior page heroes, CTA
@@ -243,7 +284,7 @@
   /* ── TINT ───────────────────────────────────────────────────────────────────
      A soft emerald wash for alternating sections. Lighter-touch than ink; text
      keeps the page's own tokens and is measured against it. */
-  --tint: oklch(0.965 0.02 160);
+  --tint: oklch(0.946 0.017 163); /* mint #e4f1ea */
 
   /* ── MOTION ─────────────────────────────────────────────────────────────────
      Mirrors `duration` in shared/motion/variants.ts. Keep the two in sync. */
@@ -253,17 +294,26 @@
   --duration-reveal: 700ms;
 }
 
-/* Layl — deep emerald night. Never neutral grey, never pure black. */
+/* Layl — deep emerald night. RETIRED (ADR-012): next-themes forces `light`, so
+   nothing ever carries `.dark`. Kept whole, still under the contrast gate and
+   still the source of the Open Graph card colours, so a dark theme can come
+   back without rebuilding the token file. Never neutral grey, never pure black. */
 .dark {
   --background: var(--color-emerald-950);
   --surface: oklch(0.245 0.03 168);
   --surface-raised: oklch(0.285 0.032 168);
   --surface-sunken: oklch(0.195 0.028 168);
-  --foreground: oklch(0.955 0.01 120);
+  /* Parchment, not paper-white: hue 95 puts a candle-lit warmth in the text
+     against the cool emerald ground. Same lightness as before, so the AA matrix
+     is unchanged (re-measured in contrast.test.ts). */
+  --foreground: oklch(0.955 0.014 95);
+  --heading: var(--foreground);
+  --input-border: oklch(0.55 0.04 140);
   --muted-foreground: oklch(0.72 0.015 140);
-  --subtle-foreground: oklch(0.84 0.014 130);
-  --border: oklch(0.34 0.028 168);
-  --border-strong: oklch(0.42 0.03 168);
+  --subtle-foreground: oklch(0.84 0.016 105);
+  /* Hairlines carry a breath of gold: the join between tiles, not a grey rule. */
+  --border: oklch(0.355 0.034 155);
+  --border-strong: oklch(0.45 0.04 140);
 
   --primary: var(--color-emerald-400);
   --primary-hover: var(--color-emerald-300);
@@ -303,6 +353,10 @@
     oklch(0.42 0.07 164 / 0.4) 0%,
     transparent 62%
   );
+  --gradient-room:
+    radial-gradient(90% 55% at 50% -8%, oklch(0.3 0.066 165 / 0.75) 0%, transparent 70%),
+    radial-gradient(60% 40% at 100% 100%, oklch(0.26 0.05 200 / 0.28) 0%, transparent 70%),
+    linear-gradient(180deg, transparent 60%, oklch(0.18 0.032 168 / 0.6) 100%);
 
   /* Layl needs a lighter hue at slightly lower alpha. A 16% emerald-700 line on
      emerald-950 is invisible; the same alpha in emerald-300 is louder than the
@@ -313,6 +367,13 @@
   --ornament-ink-quiet: oklch(0.825 0.08 164 / 0.07);
   --ornament-gold: oklch(0.82 0.105 86 / 0.26); /* gold-400 */
   --ornament-gold-line: oklch(0.82 0.105 86 / 0.5);
+
+  --lacquer-top: oklch(0.3 0.036 168);
+  --lacquer-glow: oklch(0.42 0.07 164 / 0.34);
+  --carve-line: oklch(0.82 0.105 86 / 0.42);
+  --gold-hairline: oklch(0.82 0.105 86 / 0.6);
+  --zellige-text: var(--color-zellige-300);
+  --zellige-line: oklch(0.83 0.09 200 / 0.45);
 
   /* Layl shadows: near-black emerald at roughly three times the alpha. On a
      dark ground a shadow separates by darkening, and needs far more of it. */
@@ -356,6 +417,8 @@
   --color-foreground: var(--foreground);
   --color-muted-foreground: var(--muted-foreground);
   --color-subtle-foreground: var(--subtle-foreground);
+  --color-heading: var(--heading);
+  --color-input-border: var(--input-border);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
   --color-primary: var(--primary);
@@ -380,6 +443,8 @@
   --color-ornament-gold: var(--ornament-gold);
   /* bg-tint for a single element; whole sections use the surface-* utilities. */
   --color-tint: var(--tint);
+  --color-zellige: var(--zellige-text);
+  --color-gold-hairline: var(--gold-hairline);
 }
 
 @layer base {
@@ -390,6 +455,9 @@
   }
 
   html {
+    /* Native controls, scrollbars and form autofill draw light, matching the one
+       theme the site presents (ADR-012). */
+    color-scheme: light;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     scroll-padding-block-start: 6rem; /* clears the sticky header on anchor jumps */
@@ -397,9 +465,18 @@
 
   body {
     background-color: var(--background);
+    /* Depth, not flatness: a pool of lamp-light high on the page and a darker
+       foot. Painted on the body so every route inherits it; the lightest point
+       (~L 0.27) is inside the AA matrix. Fixed so it reads as a room, not a
+       stripe that scrolls away. */
+    background-image: var(--gradient-room);
+    background-attachment: fixed;
     color: var(--foreground);
     font-family: var(--font-sans);
-    font-feature-settings: 'cv11', 'ss01';
+    /* Body is 18px at 1.6 (ADR-013): the readers a scholar directory serves are
+       often older. Components size down from here with explicit text-* utilities. */
+    font-size: 1.125rem;
+    line-height: 1.6;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
   }
@@ -409,8 +486,11 @@
   h3,
   h4 {
     font-family: var(--font-display);
-    font-weight: 400;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    font-optical-sizing: auto;
     text-wrap: balance;
+    color: var(--heading);
   }
 
   p {
@@ -433,8 +513,8 @@
   }
 
   ::selection {
-    background: var(--color-emerald-200);
-    color: var(--color-emerald-900);
+    background: var(--color-gold-300);
+    color: var(--color-emerald-950);
   }
 }
 
@@ -447,7 +527,7 @@
    ──────────────────────────────────────────────────────────────────────────── */
 @utility type-display-xl {
   font-family: var(--font-display);
-  font-weight: 300;
+  font-weight: 500;
   /* Capped at 4.5rem rather than 5rem: at 5rem the hero headline ran to three
      lines and pushed the search field — the primary action — below the fold on
      a 780px viewport. */
@@ -459,7 +539,7 @@
 
 @utility type-display-lg {
   font-family: var(--font-display);
-  font-weight: 300;
+  font-weight: 500;
   font-size: clamp(2.25rem, 1.5rem + 3.2vw, 3.75rem);
   line-height: 1.05;
   letter-spacing: -0.025em;
@@ -472,7 +552,7 @@
    ~3rem the hairline weight starts to look faint rather than refined. */
 @utility type-section {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 500;
   font-size: clamp(2rem, 1.35rem + 2.2vw, 3rem);
   line-height: 1.08;
   letter-spacing: -0.022em;
@@ -481,6 +561,14 @@
 
 /* The lede under a section or page title. Size, leading and measure in one
    utility; colour is left to the caller (text-subtle-foreground usually). */
+/* Running copy that deserves to be a little larger than UI text: the intro to
+   a profile, a plain-language explanation. 17px at 1.75. Colour is the caller's. */
+@utility type-body {
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  text-wrap: pretty;
+}
+
 @utility type-lede {
   font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
   line-height: 1.7;
@@ -490,7 +578,7 @@
 
 @utility type-h1 {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 500;
   font-size: clamp(1.875rem, 1.4rem + 2vw, 2.75rem);
   line-height: 1.1;
   letter-spacing: -0.02em;
@@ -499,7 +587,7 @@
 
 @utility type-h2 {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 500;
   font-size: clamp(1.5rem, 1.25rem + 1.1vw, 2rem);
   line-height: 1.2;
   letter-spacing: -0.015em;
@@ -534,6 +622,56 @@
   line-height: 2.1;
 }
 
+/* Arabic as a display accent: larger, gold, generous leading so the tashkeel
+   (vowel marks) above and below never collide with the line above. Direction is
+   the caller's (`dir="rtl"` / lang="ar"). Gold text uses --accent-text, which
+   is held to 4.5:1 on every ground. */
+@utility type-arabic-display {
+  font-family: var(--font-arabic);
+  font-weight: 400;
+  font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.75rem);
+  line-height: 2;
+  color: var(--accent-text);
+  text-wrap: balance;
+}
+
+/* A numeral in the display face, lining and tabular, in gold: stats, steps,
+   prices. Gold as punctuation — one number, not a paragraph of them. */
+@utility type-numeral {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--accent-text);
+}
+
+/* The overline, flanked by short gold hairlines (a cartouche in one line).
+   Centred contexts use this; left-aligned ones keep type-overline. */
+@utility type-overline-flanked {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  &::before,
+  &::after {
+    content: '';
+    width: 1.75rem;
+    height: 1px;
+    background-image: linear-gradient(90deg, transparent, var(--gold-hairline));
+  }
+  &::after {
+    background-image: linear-gradient(270deg, transparent, var(--gold-hairline));
+  }
+}
+
 /* ─────────────────────────────────────────────────────────────────────────────
    ARCHES
    The signature shape. These are SVG masks, not border-radius: an elliptical
@@ -554,6 +692,41 @@
   mask-size: 100% 100%;
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
+}
+
+/* The v3 photo frame (ADR-013): a polygon-clipped pointed arch. Unlike the SVG
+   masks below it has straight facets, which is the look the design draws, and
+   it is cheap to composite over an <img>. Pair with the gold outline path that
+   <ArchPhoto> draws over it. Clips children, so never wrap a focusable hero. */
+@utility arch-photo {
+  clip-path: polygon(
+    0 100%,
+    0 46%,
+    3% 33%,
+    10% 22%,
+    22% 12%,
+    36% 5%,
+    50% 0,
+    64% 5%,
+    78% 12%,
+    90% 22%,
+    97% 33%,
+    100% 46%,
+    100% 100%
+  );
+}
+
+/* The tile band (ADR-013), CSS form: a 20px strip of Madinah green carrying gold
+   outlined square + rotated-square tiles. <TileBand> is the component form; use
+   this when the band has to be a border or a pseudo-element. Decorative: the
+   caller marks it aria-hidden. Gold stroke on green is Zone 1 ornament. */
+@utility tile-band {
+  block-size: 1.25rem;
+  inline-size: 100%;
+  background-color: var(--color-emerald-700);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20'%3E%3Cg fill='none' stroke='%23ecd083' stroke-width='1.2'%3E%3Crect x='10' y='3' width='14' height='14'/%3E%3Crect x='10' y='3' width='14' height='14' transform='rotate(45 17 10)'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 40px 20px;
+  background-repeat: repeat-x;
 }
 
 @utility arch-ogee {
@@ -598,10 +771,10 @@
 }
 
 @utility shadow-gold-lift {
-  box-shadow:
-    0 0 0 1px var(--ornament-gold-line),
-    var(--shadow-lg),
-    var(--shadow-gold);
+  /* The gold edge itself comes from `edge-gold` (a border-colour). The ring that
+     used to be the first layer here is gone: on ivory it doubled the border into
+     a heavy outline. Soft warm lift plus a faint gold glow is all that remains. */
+  box-shadow: var(--shadow-lg), var(--shadow-gold);
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -617,10 +790,12 @@
   --surface-raised: var(--ink-raised);
   --surface-sunken: var(--ink-deep);
   --foreground: var(--ink-foreground);
+  --heading: var(--ink-foreground);
   --subtle-foreground: var(--ink-subtle-foreground);
   --muted-foreground: var(--ink-muted-foreground);
   --border: var(--ink-border);
   --border-strong: oklch(0.48 0.05 166);
+  --input-border: oklch(0.62 0.05 160);
   /* Primary inverts to the Layl form: a light emerald with dark ink. */
   --primary: var(--color-emerald-400);
   --primary-hover: var(--color-emerald-300);
@@ -645,6 +820,12 @@
   --glass-bg: oklch(0.29 0.05 167 / 0.6);
   --glass-border: oklch(1 0 0 / 0.1);
   --highlight-inset: inset 0 1px 0 oklch(1 0 0 / 0.1);
+  --lacquer-top: oklch(0.32 0.05 167);
+  --lacquer-glow: oklch(0.45 0.08 164 / 0.3);
+  --carve-line: oklch(0.82 0.105 86 / 0.42);
+  --gold-hairline: oklch(0.82 0.105 86 / 0.6);
+  --zellige-text: var(--color-zellige-300);
+  --zellige-line: oklch(0.83 0.09 200 / 0.45);
   background-color: var(--ink);
   background-image: var(--gradient-ink);
   color: var(--foreground);
@@ -653,6 +834,55 @@
 @utility surface-tint {
   --ornament-seam: var(--tint);
   background-color: var(--tint);
+}
+
+/* Parchment: the page's second ground. A band that alternates with the ivory
+   page so a long scroll has rhythm without a hard colour change. A soft gold
+   crown at the top edge, flat sand-100 below. Tokens are unchanged inside it
+   (every text pairing is measured on --surface-sunken). */
+@utility surface-parchment {
+  --ornament-seam: var(--surface-sunken);
+  background-color: var(--surface-sunken);
+  background-image:
+    linear-gradient(90deg, transparent, var(--carve-line) 25%, var(--carve-line) 75%, transparent),
+    radial-gradient(80% 60% at 50% 0%, oklch(0.985 0.02 92 / 0.8), transparent 75%);
+  background-size:
+    100% 1px,
+    100% 100%;
+  background-repeat: no-repeat;
+}
+
+/* A small gold tab set into the top edge of a card — the keystone of an arch.
+   Sits on the card's own border (1px overhang, never wider than the box), in
+   ::before so it composes with corners-gold's ::after. */
+@utility notch-gold {
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block-start: -1px;
+    inset-inline-start: 50%;
+    translate: -50% 0;
+    width: 2.75rem;
+    height: 4px;
+    pointer-events: none;
+    border-radius: 0 0 4px 4px;
+    background-image: linear-gradient(
+      90deg,
+      transparent,
+      var(--color-gold-500) 20%,
+      var(--color-gold-400) 50%,
+      var(--color-gold-500) 80%,
+      transparent
+    );
+  }
+
+  @media print {
+    &::before {
+      display: none;
+    }
+  }
 }
 
 /* Film grain over a deep surface — the difference between a flat fill and a
@@ -679,6 +909,117 @@
       display: none;
     }
   }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   LACQUER, CARVED EDGES, NOTCHED CORNERS (the card vocabulary)
+
+   `lacquer` is the card ground: a crown of light across the top, a gold
+   hairline carved into the top edge, settling to the surface colour. Pure
+   background layers — no box-shadow, no border — so it composes with every
+   shadow-*, edge-gold and lift utility. Text contrast is measured against the
+   lightest layer (--lacquer-top, ≤ L 0.30 on Layl).
+
+   `corners-gold` draws four small gold L-brackets *inside* the box (6px inset),
+   the cusp of a tile set into stone. Inside, never negative, so it cannot widen
+   the document (ADR-007), and it sits in ::after so the card's focus outline —
+   which is the element's own — is never clipped.
+   ──────────────────────────────────────────────────────────────────────────── */
+@utility lacquer {
+  background-image:
+    linear-gradient(90deg, transparent, var(--carve-line) 30%, var(--carve-line) 70%, transparent),
+    radial-gradient(120% 70% at 50% 0%, var(--lacquer-glow), transparent 65%),
+    linear-gradient(180deg, var(--lacquer-top), var(--surface) 55%);
+  background-size:
+    100% 1px,
+    100% 100%,
+    100% 100%;
+  background-repeat: no-repeat;
+}
+
+@utility corners-gold {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    pointer-events: none;
+    --c: var(--gold-hairline);
+    background:
+      linear-gradient(var(--c), var(--c)) top left / 14px 1px,
+      linear-gradient(var(--c), var(--c)) top left / 1px 14px,
+      linear-gradient(var(--c), var(--c)) top right / 14px 1px,
+      linear-gradient(var(--c), var(--c)) top right / 1px 14px,
+      linear-gradient(var(--c), var(--c)) bottom left / 14px 1px,
+      linear-gradient(var(--c), var(--c)) bottom left / 1px 14px,
+      linear-gradient(var(--c), var(--c)) bottom right / 14px 1px,
+      linear-gradient(var(--c), var(--c)) bottom right / 1px 14px;
+    background-repeat: no-repeat;
+    border-radius: 3px;
+  }
+
+  @media print {
+    &::after {
+      display: none;
+    }
+  }
+}
+
+/* A hairline that is the colour of the join between tiles. */
+@utility edge-gold-soft {
+  border-color: var(--carve-line);
+}
+
+/* Zellige edge: the secondary, turquoise-glazed border. Secondary highlights only. */
+@utility edge-zellige {
+  border-color: var(--zellige-line);
+}
+
+/* Inner glow: a soft light pooled inside the edge, as a background layer so it
+   never competes for the box-shadow slot. */
+@utility glow-inner {
+  background-image: radial-gradient(90% 60% at 50% 0%, var(--lacquer-glow), transparent 70%);
+}
+
+/* Zone-1 girih/star lattice as a CSS mask: a coloured plane punched through
+   with an eight-point-star tessellation. Use on a decorative <div
+   data-decorative class="absolute inset-0 ornament-lattice"> in zone-1 ground
+   only (edge bands, friezes, around an auth card) — never under body copy. The
+   tone is a background-color, i.e. an --ornament-* token with its own alpha. */
+@utility ornament-lattice {
+  pointer-events: none;
+  background-color: var(--ornament-ink-strong);
+  --lattice: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='black' stroke-width='1.2' stroke-linejoin='round'%3E%3Cpath d='M36 4 L43.4 17.5 L58.2 13.8 L54.5 28.6 L68 36 L54.5 43.4 L58.2 58.2 L43.4 54.5 L36 68 L28.6 54.5 L13.8 58.2 L17.5 43.4 L4 36 L17.5 28.6 L13.8 13.8 L28.6 17.5 Z'/%3E%3Cpath d='M36 20 L52 36 L36 52 L20 36 Z'/%3E%3Cpath d='M0 0 L8 0 L0 8 Z M72 0 L64 0 L72 8 Z M0 72 L8 72 L0 64 Z M72 72 L64 72 L72 64 Z'/%3E%3C/g%3E%3C/svg%3E");
+  -webkit-mask-image: var(--lattice);
+  mask-image: var(--lattice);
+  -webkit-mask-size: 72px 72px;
+  mask-size: 72px 72px;
+}
+
+/* The signature divider as a pure-CSS rule: a double hairline (one bold, one
+   fine) that fades at both ends, with a small gold lozenge at the centre. For
+   dividing a card's header from its body or a list's groups; the full-width
+   section break is <SignatureDivider>. */
+@utility rule-signature {
+  position: relative;
+  height: 5px;
+  background-image:
+    linear-gradient(
+      90deg,
+      transparent,
+      var(--gold-hairline) 20%,
+      var(--gold-hairline) 80%,
+      transparent
+    ),
+    linear-gradient(90deg, transparent, var(--carve-line) 10%, var(--carve-line) 90%, transparent);
+  background-size:
+    100% 1px,
+    100% 1px;
+  background-position:
+    0 0,
+    0 4px;
+  background-repeat: no-repeat;
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -732,10 +1073,7 @@
     &:hover {
       translate: 0 -4px;
       border-color: var(--ornament-gold-line);
-      box-shadow:
-        0 0 0 1px var(--ornament-gold-line),
-        var(--shadow-lg),
-        var(--shadow-gold);
+      box-shadow: var(--shadow-lg), var(--shadow-gold);
     }
   }
 
@@ -1076,6 +1414,7 @@
     --surface-raised: oklch(1 0 0);
     --surface-sunken: oklch(1 0 0);
     --foreground: oklch(0.18 0 0);
+    --heading: oklch(0.18 0 0);
     --subtle-foreground: oklch(0.3 0 0);
     --muted-foreground: oklch(0.45 0 0);
     --border: oklch(0.82 0 0);

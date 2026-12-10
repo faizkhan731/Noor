@@ -2,7 +2,16 @@ import Link from 'next/link';
 import { ArrowRight, BookOpen, HeartHandshake, Landmark, MessagesSquare } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
-import { Section } from '@/shared/layout/section';
+import { Band, H2, Lede } from './page-kit';
+import { Chip } from '@/shared/ui/badge';
+
+/** Bento widths at md and up, out of twelve columns. */
+const SPAN: Record<string, string> = {
+  masjid: 'md:col-span-5',
+  teaching: 'md:col-span-7',
+  occasion: 'md:col-span-6',
+  guidance: 'md:col-span-6',
+};
 
 /** The view-model: what this section needs from a catalogue row, nothing more. */
 export type ServiceLink = { slug: string; name: string; category: string };
@@ -50,61 +59,69 @@ export function ServicesDirectory({ services }: { services: ServiceLink[] }) {
   if (groups.length === 0) return null;
 
   return (
-    <Section
-      id="services"
-      overline="Browse by service"
-      title="What do you need help with?"
-      description="From leading Tarawih to a child’s first Noorani Qaida lesson. Choose a service to see every scholar who offers it."
-      align="start"
-      tone="sunken"
-      rule
-    >
-      {/* `items-start`: the groups hold one to eight services, and stretched to
-          one height the short ones were mostly empty card. */}
-      <ul className="grid items-start gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
-        {groups.map((group) => {
-          const Icon = group.icon;
-          const headingId = `services-${group.category}`;
-          return (
-            <li
-              key={group.category}
-              className="flex flex-col rounded-xl border border-border bg-surface p-5 shadow-sm sm:p-6"
-            >
-              <div className="mb-3 flex items-center gap-3">
-                <span
-                  aria-hidden="true"
-                  className="grid size-10 shrink-0 place-items-center bg-primary-subtle arch-pointed text-primary-subtle-foreground"
-                >
-                  <Icon className="mt-1 size-4" />
-                </span>
-                <h3 id={headingId} className="font-display text-xl leading-tight text-foreground">
-                  {group.title}
-                </h3>
-              </div>
-              <ul aria-labelledby={headingId} className="flex flex-col">
-                {group.items.map((service) => (
-                  <li key={service.slug} className="border-b border-border last:border-b-0">
-                    <Link
-                      href={`/scholars?service=${encodeURIComponent(service.slug)}`}
-                      /* Thirteen links in one section; prefetching them all on a
-                         home-page view is the amplification `nav-prefetch.ts`
-                         measured and removed. */
-                      prefetch={false}
-                      className="group flex items-center justify-between gap-3 rounded-md py-2.5 text-sm text-subtle-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+    <Band id="services" tone="tint">
+      <div className="flex flex-col gap-10">
+        <div className="flex flex-col gap-4">
+          <H2 className="max-w-[18ch]">What do you need help with?</H2>
+          <Lede>
+            From leading Tarawih to a child’s first Noorani Qaida lesson. Choose a service to see
+            every scholar who offers it.
+          </Lede>
+        </div>
+        <ul className="grid gap-4 sm:gap-5 md:grid-cols-12">
+          {groups.map((group) => {
+            const Icon = group.icon;
+            const headingId = `services-${group.category}`;
+            return (
+              <li
+                key={group.category}
+                className={`flex flex-col gap-6 rounded-[18px] border border-border bg-surface p-6 sm:p-8 ${SPAN[group.category] ?? 'md:col-span-6'}`}
+              >
+                <div className="flex items-center gap-4">
+                  <span
+                    aria-hidden="true"
+                    className="grid size-12 shrink-0 place-items-center rounded-full bg-primary-subtle text-primary"
+                  >
+                    <Icon className="size-6" />
+                  </span>
+                  <div className="flex flex-col">
+                    <h3
+                      id={headingId}
+                      className="font-display text-2xl leading-tight font-medium text-heading"
                     >
-                      {service.name}
-                      <ArrowRight
-                        aria-hidden="true"
-                        className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-primary motion-reduce:transition-none rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
-                      />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </li>
-          );
-        })}
-      </ul>
-    </Section>
+                      {group.title}
+                    </h3>
+                    <span className="text-muted-foreground">
+                      {group.items.length} {group.items.length === 1 ? 'service' : 'services'}
+                    </span>
+                  </div>
+                </div>
+                <ul aria-labelledby={headingId} className="flex flex-wrap gap-2.5">
+                  {group.items.map((service) => (
+                    <li key={service.slug}>
+                      <Chip asChild size="md">
+                        <Link
+                          href={`/scholars?service=${encodeURIComponent(service.slug)}`}
+                          /* Thirteen links in one section; prefetching them all on a
+                             home-page view is the amplification `nav-prefetch.ts`
+                             measured and removed. */
+                          prefetch={false}
+                        >
+                          {service.name}
+                          <ArrowRight
+                            aria-hidden="true"
+                            className="size-3.5 text-muted-foreground rtl:-scale-x-100"
+                          />
+                        </Link>
+                      </Chip>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </Band>
   );
 }

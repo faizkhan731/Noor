@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import {
+  Check,
   Briefcase,
   Clock,
   Globe,
@@ -14,11 +15,10 @@ import {
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import { SCHOLAR_TITLES, TIMES_OF_DAY } from '@/config/site';
-import { formatDay, timeZoneLabel } from '@/lib/format/date';
+import { SCHOLAR_TITLES, TIMES_OF_DAY, VERIFICATION_LEVELS } from '@/config/site';
+import { formatDay, formatDayShort, timeZoneLabel } from '@/lib/format/date';
 import { formatSalaryRange } from '@/lib/format/money';
 import { cn } from '@/lib/utils/cn';
-import { SectionHeading } from '@/shared/layout/section';
 import { Badge } from '@/shared/ui/badge';
 import { Card, CardIcon } from '@/shared/ui/card';
 import { StarRating } from '@/shared/ui/star-rating';
@@ -58,28 +58,23 @@ const MODE_LABEL: Record<string, string> = {
  */
 function ProfileSection({
   id,
-  overline,
   title,
   children,
   className,
 }: {
   id: string;
-  overline: string;
+  /** Kept for call-site stability; v3 sections carry no overline. */
+  overline?: string;
   title: string;
   children: ReactNode;
   className?: string;
 }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className={cn('scroll-mt-28', className)}>
-      <SectionHeading
-        overline={overline}
-        title={<span id={`${id}-title`}>{title}</span>}
-        titleSize="compact"
-        align="start"
-        rule
-        className="mb-6"
-      />
-      <div className="reveal-on-scroll">{children}</div>
+      <h2 id={`${id}-title`} className="mb-4 type-h2 text-heading">
+        {title}
+      </h2>
+      <div>{children}</div>
     </section>
   );
 }
@@ -117,7 +112,7 @@ export function CredentialsSection({ scholar }: { scholar: ScholarProfile }) {
 
   return (
     <ProfileSection id="credentials" overline="Training" title="Credentials">
-      <Card variant="flat">
+      <Card variant="flat" className="rounded-[var(--radius-xl)]">
         <ul className="divide-y divide-border">
           {scholar.institutions.map((inst) => (
             <li key={inst.id} className="flex items-start gap-4 p-5 sm:p-6">
@@ -163,8 +158,8 @@ export function ServicesSection({ scholar }: { scholar: ScholarProfile }) {
     scholar.verificationLevel !== 'institution_endorsed';
 
   return (
-    <ProfileSection id="services" overline="What they offer" title="Services & rates">
-      <ul className="grid gap-4 sm:grid-cols-2">
+    <ProfileSection id="services" title="What they offer">
+      <ul className="divide-y divide-border rounded-[var(--radius-xl)] border border-border bg-surface">
         {scholar.services.map((s) => {
           const rate = formatSalaryRange(
             s.rateMinMinor,
@@ -173,43 +168,30 @@ export function ServicesSection({ scholar }: { scholar: ScholarProfile }) {
             s.ratePeriod,
           );
           return (
-            <li key={s.id}>
-              <Card className="flex h-full flex-col p-5 sm:p-6">
-                <div className="flex items-start justify-between gap-3">
-                  <h3 className="font-display text-xl leading-tight">{s.name}</h3>
-                  <Badge variant="outline" className="shrink-0">
-                    {MODE_LABEL[s.mode] ?? 'In person'}
-                  </Badge>
-                </div>
-
-                <p className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
-                  <Users className="size-3.5 shrink-0" aria-hidden="true" />
-                  {TEACHES_LABEL[s.teachesGender]}
+            <li
+              key={s.id}
+              className="flex flex-col gap-2 p-5 sm:flex-row sm:items-start sm:justify-between sm:gap-6 sm:p-6"
+            >
+              <div className="min-w-0 flex-1">
+                <h3 className="text-lg leading-snug font-semibold text-heading">{s.name}</h3>
+                <p className="text-base text-muted-foreground">
+                  {MODE_LABEL[s.mode] ?? 'In person'} · {TEACHES_LABEL[s.teachesGender]}
                 </p>
-                {s.notes && (
-                  <p className="mt-3 text-sm leading-relaxed text-subtle-foreground">{s.notes}</p>
-                )}
-
+                {s.notes && <p className="mt-2 text-pretty text-subtle-foreground">{s.notes}</p>}
                 {/* PRD TS-2: services involving children require document
                     verification. If this ever renders, the gate has failed
                     upstream and the visitor deserves to know. */}
                 {s.involvesMinors && unverifiedForMinors && (
-                  <p className="mt-3 flex items-start gap-2 text-sm text-[var(--danger-text)]">
-                    <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                  <p className="mt-2 flex items-start gap-2 text-base text-[var(--danger-text)]">
+                    <ShieldAlert className="mt-1 size-4 shrink-0" aria-hidden="true" />
                     Documents not yet verified — not eligible for work with children.
                   </p>
                 )}
-
-                <div aria-hidden="true" className="min-h-4 flex-1" />
-                <p className="flex flex-col gap-0.5 border-t border-border pt-4">
-                  <span className="text-xs text-muted-foreground">Rate</span>
-                  {rate ? (
-                    <span className="font-display text-xl text-foreground">{rate}</span>
-                  ) : (
-                    <span className="font-display text-xl text-subtle-foreground">On request</span>
-                  )}
-                </p>
-              </Card>
+              </div>
+              <p className="shrink-0 font-display text-xl text-heading sm:text-end sm:text-[1.375rem]">
+                <span className="sr-only">Rate: </span>
+                {rate ?? <span className="text-subtle-foreground">On request</span>}
+              </p>
             </li>
           );
         })}
@@ -470,7 +452,7 @@ export function AtAGlance({ scholar }: { scholar: ScholarProfile }) {
       <h2 id="glance-title" className="sr-only">
         At a glance
       </h2>
-      <dl className="grid gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-2">
+      <dl className="grid gap-px overflow-hidden rounded-[var(--radius-xl)] border border-border bg-border sm:grid-cols-2">
         {facts.map((f) => (
           /* A <dl> item may hold only <dt>/<dd>, so the icon tile lives
              inside the <dt> (positioned into the gutter) rather than beside it. */
@@ -478,7 +460,7 @@ export function AtAGlance({ scholar }: { scholar: ScholarProfile }) {
             key={f.label}
             className="relative min-h-[4.25rem] bg-surface py-4 ps-16 pe-4 sm:last:odd:col-span-2"
           >
-            <dt className="text-xs text-muted-foreground">
+            <dt className="text-sm text-muted-foreground">
               <span
                 aria-hidden="true"
                 className="absolute start-4 top-4 grid size-9 place-items-center rounded-lg bg-primary-subtle text-primary-subtle-foreground"
@@ -487,7 +469,7 @@ export function AtAGlance({ scholar }: { scholar: ScholarProfile }) {
               </span>
               {f.label}
             </dt>
-            <dd className="text-sm font-medium text-foreground">{f.value}</dd>
+            <dd className="text-base font-medium text-foreground">{f.value}</dd>
           </div>
         ))}
       </dl>
@@ -530,5 +512,108 @@ export function SchoolOfThought({ scholar }: { scholar: ScholarProfile }) {
         </Link>
       </p>
     </div>
+  );
+}
+
+/**
+ * The verification ledger: what Noor checked, step by step, and what it did not.
+ *
+ * Derived from the one `verification_level` the database holds (the levels are a
+ * ladder: each implies the ones below it), so the list can never claim a check
+ * the badge does not. Unchecked rows are shown as unchecked rather than hidden —
+ * an absence a visitor can see is more honest than a short list of good news
+ * (PRD TS-8). The only date is the decision's own, `verified_at`.
+ */
+export function VerificationLedger({ scholar }: { scholar: ScholarProfile }) {
+  const rank = VERIFICATION_LEVELS[scholar.verificationLevel].rank;
+  const steps = [
+    { rank: 1, label: 'Email address', done: 'Confirmed', todo: 'Not confirmed' },
+    { rank: 2, label: 'Government ID', done: 'Reviewed by Noor', todo: 'Not reviewed' },
+    {
+      rank: 3,
+      label: 'Credential certificates',
+      done: 'Checked against the issuing institution',
+      todo: 'Not yet checked',
+    },
+    {
+      rank: 4,
+      label: 'Institution confirmation',
+      done: 'Confirmed directly by the institution',
+      todo: 'Not requested',
+    },
+  ];
+  const decided = scholar.verifiedAt ? formatDayShort(scholar.verifiedAt) : null;
+
+  return (
+    <section aria-labelledby="ledger-title">
+      <h2 id="ledger-title" className="type-h2 text-heading">
+        What Noor checked
+      </h2>
+      {decided && (
+        <p className="mt-1 text-base text-muted-foreground" data-tabular>
+          Last reviewed {decided}
+        </p>
+      )}
+      <ul className="mt-3 divide-y divide-border">
+        {steps.map((st) => {
+          const ok = rank >= st.rank;
+          return (
+            <li key={st.label} className="flex items-start gap-4 py-4">
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'mt-0.5 grid size-7 shrink-0 place-items-center rounded-full',
+                  ok
+                    ? 'bg-primary text-primary-foreground'
+                    : 'border-2 border-border-strong bg-surface',
+                )}
+              >
+                {ok && <Check className="size-4" strokeWidth={3} />}
+              </span>
+              <p className="flex flex-col">
+                <span className={cn('font-semibold', ok ? 'text-heading' : 'text-muted-foreground')}>
+                  {st.label}
+                </span>
+                <span className="text-base text-muted-foreground">
+                  <span className="sr-only">{ok ? 'Done: ' : 'Not done: '}</span>
+                  {ok ? st.done : st.todo}
+                </span>
+              </p>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+/** The Arabic form of a title, for the gold accent word beside the name. */
+const TITLE_ARABIC: Record<string, string> = {
+  hafiz: 'حافظ',
+  qari: 'قارئ',
+  alim: 'عالم',
+  maulana: 'مولانا',
+  mufti: 'مفتي',
+  imam: 'إمام',
+  teacher: 'مُعلِّم',
+};
+
+/**
+ * The accent word (ADR-013): the scholar's first-listed title in Amiri gold.
+ * Decorative — the English title pill and the name carry the meaning — so it is
+ * `aria-hidden`, and absent when no title maps.
+ */
+export function TitleArabic({ titles }: { titles: ScholarProfile['titles'] }) {
+  const word = titles.map((t) => TITLE_ARABIC[t]).find(Boolean);
+  if (!word) return null;
+  return (
+    <span
+      lang="ar"
+      dir="rtl"
+      aria-hidden="true"
+      className="hidden shrink-0 font-arabic text-7xl leading-tight text-[var(--color-gold-600)] lg:block xl:text-8xl"
+    >
+      {word}
+    </span>
   );
 }
