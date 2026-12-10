@@ -181,7 +181,7 @@ async function Trail({
             </Select>
           </div>
 
-          <Button type="submit" variant="outline" size="sm" className="h-10">
+          <Button type="submit" variant="neutral" size="sm" className="h-10">
             Filter
           </Button>
           {filtered && (
@@ -193,7 +193,7 @@ async function Trail({
         </form>
       </Toolbar>
 
-      <p className="max-w-3xl text-xs leading-relaxed text-muted-foreground">
+      <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
         Action matches the start of any part of the name, so{' '}
         <code className="font-mono">verification</code> covers approve, reject and expiry, and{' '}
         <code className="font-mono">report</code> finds both a report raised,{' '}
@@ -233,19 +233,19 @@ async function Trail({
             className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5"
           >
             {before ? (
-              <Button asChild variant="outline" size="sm">
+              <Button asChild variant="neutral" size="sm">
                 <DocumentLink href={auditUrl({ action, subject: subjectType, subjectId })}>
                   Back to newest
                 </DocumentLink>
               </Button>
             ) : (
-              <span className="text-xs text-muted-foreground">
+              <span className="text-sm text-muted-foreground">
                 Showing the newest {AUDIT_PAGE_SIZE} events that match.
               </span>
             )}
 
             {olderHref && (
-              <Button asChild variant="outline" size="sm">
+              <Button asChild variant="neutral" size="sm">
                 <DocumentLink href={olderHref}>Older</DocumentLink>
               </Button>
             )}
@@ -339,13 +339,14 @@ function EventCard({ event }: { event: AdminAuditEvent }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <Badge
+            size="lg"
             variant={CONSEQUENTIAL.has(event.family) ? 'primary' : 'neutral'}
             className="font-mono"
           >
             {event.action}
           </Badge>
           {event.subjectType && (
-            <span className="text-xs text-muted-foreground">
+            <span className="text-sm text-muted-foreground">
               {event.subjectType}
               {event.subjectId && (
                 <>
@@ -362,7 +363,7 @@ function EventCard({ event }: { event: AdminAuditEvent }) {
               zone is not the reader's, and "14:02" means nothing without one. */}
         <time
           dateTime={event.createdAt}
-          className="shrink-0 font-mono text-xs text-muted-foreground"
+          className="shrink-0 font-mono text-sm text-muted-foreground"
         >
           {formatUtc(event.createdAt)}
         </time>
@@ -385,7 +386,7 @@ function EventCard({ event }: { event: AdminAuditEvent }) {
             // `dt` before `dd` within each group, which HTML requires — the
             // reverse shipped once in the marketing trust strip.
             <div key={`${entry.side}:${entry.key}`} className="flex min-w-0 flex-col">
-              <dt className="text-xs text-muted-foreground">
+              <dt className="text-sm text-muted-foreground">
                 {entry.side === 'before' ? 'was · ' : ''}
                 {entry.key}
               </dt>
@@ -418,11 +419,11 @@ function EmptyTrail({ filtered }: { filtered: boolean }) {
       title={filtered ? 'Nothing matches those filters' : 'No decisions recorded yet'}
       actions={
         filtered ? (
-          <Button asChild variant="outline">
+          <Button asChild variant="neutral">
             <ClearFiltersLink>Clear filters</ClearFiltersLink>
           </Button>
         ) : (
-          <Button asChild variant="outline">
+          <Button asChild variant="neutral">
             <Link href="/admin/verification">Open the verification queue</Link>
           </Button>
         )

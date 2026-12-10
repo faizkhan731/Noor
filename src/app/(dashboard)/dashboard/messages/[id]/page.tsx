@@ -52,7 +52,7 @@ async function Thread({ params }: { params: Promise<{ id: string }> }) {
         description={header.subject}
       >
         {header.contextHref && (
-          <Button asChild variant="outline" size="sm">
+          <Button asChild variant="neutral" size="sm">
             <Link href={header.contextHref}>
               Open context
               <ExternalLink aria-hidden="true" />

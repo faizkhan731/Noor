@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
-import { SlidersHorizontal } from 'lucide-react';
 
 import { getBookmarkedIds } from '@/features/scholars/bookmarks';
 import { ScholarCard, ScholarCardSkeleton } from '@/features/scholars/components/scholar-card';
@@ -96,17 +95,16 @@ export async function SearchResults({ searchParams }: { searchParams: Promise<Ra
           the panel taller than a laptop screen, and a sidebar that scrolls away
           with the results is one the visitor has to go back up for. */}
       <aside className="hidden lg:block">
-        <div className="sticky top-24 flex max-h-[calc(100dvh-7rem)] flex-col rounded-xl border border-border bg-surface shadow-sm">
+        <div className="sticky top-24 flex max-h-[calc(100dvh-7rem)] flex-col rounded-[var(--radius-xl)] border border-border bg-surface">
           <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
-            <p className="flex items-center gap-2 font-display text-lg leading-none">
-              <SlidersHorizontal className="size-4 text-primary" aria-hidden="true" />
-              Refine
+            <p className="font-display text-xl leading-none text-heading">
+              Filters
             </p>
             {activeCount > 0 && (
               <Link
                 href={clearHref}
                 scroll={false}
-                className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+                className="inline-flex min-h-12 items-center text-base font-semibold text-primary underline underline-offset-4"
               >
                 Clear all<span className="sr-only"> filters</span>
               </Link>
@@ -130,10 +128,10 @@ export async function SearchResults({ searchParams }: { searchParams: Promise<Ra
                   click has no business being the document's top-level heading.
                   It also restores the outline — h1 → h2 → h3 cards, with no
                   skipped level for the card titles to trip over. */}
-              <h2 className="type-h2" aria-live="polite">
+              <h2 className="type-h2 text-heading" aria-live="polite">
                 {heading}
               </h2>
-              <p className="text-sm text-muted-foreground" data-tabular>
+              <p className="text-base text-muted-foreground" data-tabular>
                 {total === 0
                   ? 'Try widening a filter below.'
                   : pastTheEnd
@@ -146,7 +144,7 @@ export async function SearchResults({ searchParams }: { searchParams: Promise<Ra
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:gap-3">
               <MobileFilterSheet activeCount={activeCount} total={total} clearHref={clearHref}>
                 <FilterPanel filters={filters} catalogue={catalogue} idPrefix="m" />
               </MobileFilterSheet>
@@ -187,7 +185,7 @@ export async function SearchResults({ searchParams }: { searchParams: Promise<Ra
                 the twelfth card is not left trailing. Not <Stagger>: results
                 arrive by URL navigation and must never depend on client JS to
                 appear (docs/ui-premium-guide §4). */}
-            <ul className="grid gap-5 sm:grid-cols-2 sm:gap-6 2xl:grid-cols-3">
+            <ul className="flex flex-col gap-5">
               {items.map((scholar, i) => (
                 <li
                   key={scholar.id}
@@ -199,6 +197,7 @@ export async function SearchResults({ searchParams }: { searchParams: Promise<Ra
                     priority={i < 3}
                     saved={saved.has(scholar.id)}
                     signedIn={Boolean(session)}
+                    layout="row"
                   />
                 </li>
               ))}
@@ -221,7 +220,7 @@ function PastTheEnd({
   pageCount: number;
 }) {
   return (
-    <div className="flex flex-col items-center gap-5 rounded-2xl border border-border bg-surface px-6 py-12 text-center shadow-sm sm:px-10">
+    <div className="flex flex-col items-center gap-5 rounded-[var(--radius-xl)] border border-border bg-surface px-6 py-12 text-center sm:px-10">
       <div className="flex flex-col items-center gap-2">
         <h3 className="type-h3 text-balance">This page is past the end of the results</h3>
         <p className="max-w-prose text-pretty text-subtle-foreground">
@@ -256,7 +255,7 @@ export function SearchResultsSkeleton() {
   return (
     <div className="grid gap-8 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-10 xl:gap-12">
       <div className="hidden lg:block">
-        <div className="flex flex-col rounded-xl border border-border bg-surface shadow-sm">
+        <div className="flex flex-col rounded-[var(--radius-xl)] border border-border bg-surface">
           <div className="border-b border-border px-5 py-4">
             <Skeleton className="h-5 w-24" />
           </div>
@@ -280,10 +279,10 @@ export function SearchResultsSkeleton() {
           </div>
           <Skeleton className="h-10 w-44" />
         </div>
-        <ul className="grid gap-5 sm:grid-cols-2 sm:gap-6 2xl:grid-cols-3">
-          {Array.from({ length: 6 }, (_, i) => (
+        <ul className="flex flex-col gap-5">
+          {Array.from({ length: 4 }, (_, i) => (
             <li key={i}>
-              <ScholarCardSkeleton />
+              <ScholarCardSkeleton layout="row" />
             </li>
           ))}
         </ul>

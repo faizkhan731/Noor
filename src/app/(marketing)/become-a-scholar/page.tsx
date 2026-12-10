@@ -11,12 +11,11 @@ import {
   X,
 } from 'lucide-react';
 
+import { cn } from '@/lib/utils/cn';
 import { CtaBand } from '@/features/marketing/components/cta-band';
+import { ArabicAccent, Band, H2, WhiteCard } from '@/features/marketing/components/page-kit';
 import { PageHeader } from '@/shared/layout/page-header';
-import { Section } from '@/shared/layout/section';
-import { Stagger } from '@/shared/motion/stagger';
 import { Button } from '@/shared/ui/button';
-import { Card, CardContent, CardIcon } from '@/shared/ui/card';
 
 export const metadata: Metadata = {
   title: 'Become a scholar on Noor',
@@ -52,6 +51,21 @@ const BENEFITS = [
   },
 ];
 
+const STEPS = [
+  {
+    title: 'Create your profile',
+    body: 'Your name and photograph, the titles you hold, where you studied, the languages you teach in, your services and your rate. About fifteen minutes on your phone.',
+  },
+  {
+    title: 'Send your certificates',
+    body: 'A person at Noor reviews them against the issuing institution. You can publish before this is done; the profile is labelled until it is.',
+  },
+  {
+    title: 'Answer enquiries',
+    body: 'Families and masjids write to you inside Noor. Your phone and email stay private until you accept.',
+  },
+];
+
 const WILL_NOT_ASK = [
   'Your maslak or madhhab, unless you choose to state it. It is never used to rank you.',
   'Exclusivity. Work wherever else you like.',
@@ -72,12 +86,12 @@ export default function BecomeAScholarPage() {
         description="Around fifteen minutes on your phone. Free, including verification, with no cut taken from what you earn."
       >
         <div className="flex flex-col gap-3 sm:flex-row">
-          <Button asChild size="xl" shape="pill" variant="gold">
+          <Button asChild variant="gold" className="max-sm:w-full">
             <Link href="/signup?role=scholar">
               Create your free profile <ArrowRight data-icon="trailing" aria-hidden="true" />
             </Link>
           </Button>
-          <Button asChild size="xl" shape="pill" variant="outline">
+          <Button asChild variant="outline" className="max-sm:w-full">
             {/* Plain <a>, deliberately: a fragment through `next/link` poisons
                 the router's cached URL for /about on Next 16.2.12, and the next
                 link there appends its own hash (see `isHashHref`). */}
@@ -87,88 +101,103 @@ export default function BecomeAScholarPage() {
         </div>
       </PageHeader>
 
-      <Section overline="Why Noor" title="What you get" rule="ornament">
-        <Stagger
-          as="ul"
-          itemAs="li"
-          gap={0.07}
-          className="grid gap-5 md:grid-cols-2 lg:grid-cols-6 lg:[&>li]:col-span-2 md:[&>li:last-child]:col-span-2 lg:[&>li:nth-child(-n+2)]:col-span-3"
-          itemClassName="h-full"
-        >
-          {BENEFITS.map((b) => (
-            <Card key={b.title} variant="elevated" interactive className="h-full">
-              <CardContent className="flex h-full flex-col gap-5 p-7">
-                <CardIcon>
-                  <b.icon />
-                </CardIcon>
-                <div className="flex flex-col gap-2">
-                  <h3 className="type-h3">{b.title}</h3>
-                  <p className="text-sm leading-relaxed text-muted-foreground">{b.body}</p>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </Stagger>
-      </Section>
+      <Band id="how-it-works">
+        <div className="flex flex-col gap-10 sm:gap-12">
+          <div className="flex items-end justify-between gap-6">
+            <H2 className="max-w-[16ch]">Three steps to your first enquiry</H2>
+            <ArabicAccent className="hidden sm:block">علم</ArabicAccent>
+          </div>
+          <ol className="grid md:grid-cols-3">
+            {STEPS.map((step, i) => (
+              <li
+                key={step.title}
+                className={cn(
+                  'flex flex-col gap-3 py-2',
+                  i < STEPS.length - 1 &&
+                    'border-b border-border-strong pb-8 md:border-e md:border-b-0 md:pe-9 md:pb-2',
+                  i > 0 && 'max-md:pt-8 md:ps-9',
+                )}
+              >
+                <span aria-hidden="true" className="type-numeral text-6xl">
+                  {i + 1}
+                </span>
+                <h3 className="font-display text-[26px] leading-tight font-medium tracking-[-0.01em] text-heading">
+                  {step.title}
+                </h3>
+                <p className="text-subtle-foreground">{step.body}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </Band>
+
+      <Band tone="tint">
+        <div className="flex flex-col gap-10">
+          <H2>What you get</H2>
+          <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {BENEFITS.map((b) => (
+              <li key={b.title}>
+                <WhiteCard className="flex h-full flex-col gap-4">
+                  <span className="grid size-12 place-items-center rounded-full bg-primary-subtle text-primary">
+                    <b.icon className="size-6" aria-hidden="true" />
+                  </span>
+                  <h3 className="font-display text-[22px] leading-tight font-medium text-heading">
+                    {b.title}
+                  </h3>
+                  <p className="text-subtle-foreground">{b.body}</p>
+                </WhiteCard>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Band>
 
       {/* What we ask, and what we never will — side by side, so the second
           column is read as a promise rather than a footnote. */}
-      <Section tone="tint" overline="Plainly" title="What we ask, and what we never will">
-        <div className="grid gap-6 lg:grid-cols-2">
-          <Card variant="elevated" className="reveal-on-scroll">
-            <CardContent className="flex h-full flex-col gap-5 p-7 sm:p-8">
-              <div className="flex items-center gap-3">
-                <CardIcon className="size-10 rounded-full">
-                  <Check />
-                </CardIcon>
-                <h3 className="type-h3">What we will ask for</h3>
-              </div>
-              <p className="leading-relaxed text-subtle-foreground">
+      <Band>
+        <div className="flex flex-col gap-10">
+          <H2 className="max-w-[20ch]">What we ask, and what we never will</H2>
+          <div className="grid items-start gap-6 lg:grid-cols-2">
+            <WhiteCard className="flex flex-col gap-5">
+              <h3 className="flex items-center gap-3 font-display text-[22px] font-medium text-heading">
+                <Check className="size-6 text-primary" aria-hidden="true" />
+                What we will ask for
+              </h3>
+              <p className="text-subtle-foreground">
                 Nothing you would not tell a masjid committee in a first conversation: your name and
                 photograph, the titles you hold, where you studied and when, the languages you teach
                 in, the services you offer and what you charge, and where you can work. Then your
                 certificates, so we can verify them.
               </p>
-              <p className="leading-relaxed text-subtle-foreground">
+              <p className="text-subtle-foreground">
                 You can publish before verification is complete — we will not hold your livelihood
                 behind our review queue. Unverified profiles simply rank lower, are labelled
                 clearly, and cannot list services involving children until the check is done.
               </p>
-            </CardContent>
-          </Card>
+            </WhiteCard>
 
-          <Card variant="elevated" frame="gold" className="reveal-on-scroll">
-            <CardContent className="flex h-full flex-col gap-5 p-7 sm:p-8">
-              <div className="flex items-center gap-3">
-                <CardIcon className="size-10 rounded-full bg-[var(--accent-subtle)] text-[var(--accent-on-subtle)] ring-[var(--ornament-gold-line)]">
-                  <X />
-                </CardIcon>
-                <h3 className="type-h3">What we will not ask for</h3>
-              </div>
-              <ul className="flex flex-col gap-4">
+            <WhiteCard className="flex flex-col gap-5">
+              <h3 className="flex items-center gap-3 font-display text-[22px] font-medium text-heading">
+                <X className="size-6 text-accent-text" aria-hidden="true" />
+                What we will not ask for
+              </h3>
+              <ul className="flex flex-col divide-y divide-border">
                 {WILL_NOT_ASK.map((item) => (
-                  <li
-                    key={item}
-                    className="flex items-start gap-3 leading-relaxed text-subtle-foreground"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="mt-2.5 size-1.5 shrink-0 rotate-45 bg-[var(--accent)]"
-                    />
+                  <li key={item} className="py-4 text-subtle-foreground first:pt-0 last:pb-0">
                     {item}
                   </li>
                 ))}
               </ul>
-            </CardContent>
-          </Card>
+            </WhiteCard>
+          </div>
         </div>
-      </Section>
+      </Band>
 
       <CtaBand
         overline="Ready when you are"
         title={
           <>
-            Fifteen minutes, <span className="text-gradient-gold">on your phone.</span>
+            Fifteen minutes, <span className="text-accent-text">on your phone.</span>
           </>
         }
         description="Stop and resume whenever you like. Your profile can go live before verification finishes, labelled clearly, and moves up once the check is done."

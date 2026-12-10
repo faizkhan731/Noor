@@ -134,21 +134,21 @@ export function ReviewForm({
       }}
     >
       <div className="flex flex-col items-center gap-3 text-center">
-        <p className="text-sm text-muted-foreground">
+        <p className="text-base text-muted-foreground">
           How was {serviceName} with {scholarName}?
         </p>
         <Stars value={rating} onChange={setRating} label="Overall rating" size="lg" />
       </div>
 
       <div className="flex flex-col gap-4 rounded-lg border border-border p-5">
-        <p className="text-xs text-muted-foreground">
+        <p className="text-base text-muted-foreground">
           Optional detail. Skip anything you did not notice.
         </p>
         {DIMENSIONS.map((d) => (
           <div key={d.key} className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-sm font-medium">{d.label}</p>
-              <p className="text-xs text-muted-foreground">{d.hint}</p>
+              <p className="text-base font-medium">{d.label}</p>
+              <p className="text-base text-muted-foreground">{d.hint}</p>
             </div>
             <Stars
               value={dimensions[d.key]}
@@ -160,8 +160,11 @@ export function ReviewForm({
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="title">Headline</Label>
+        <Label className="text-lg" htmlFor="title">
+          Headline
+        </Label>
         <Input
+          className="h-14"
           id="title"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
@@ -171,7 +174,9 @@ export function ReviewForm({
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="body">Your review</Label>
+        <Label className="text-lg" htmlFor="body">
+          Your review
+        </Label>
         <Textarea
           id="body"
           value={body}
@@ -180,14 +185,14 @@ export function ReviewForm({
           maxLength={2000}
           placeholder="What went well, and what the next family should know."
         />
-        <p className="text-xs text-muted-foreground">
+        <p className="text-base text-muted-foreground">
           This is public and permanent, and {scholarName} may add one reply. Please write what you
           would be willing to say to them directly.
         </p>
       </div>
 
       {error && (
-        <p role="alert" className="text-sm text-[var(--danger-text)]">
+        <p role="alert" className="text-base text-[var(--danger-text)]">
           {error}
         </p>
       )}

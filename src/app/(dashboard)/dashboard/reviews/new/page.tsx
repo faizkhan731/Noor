@@ -79,7 +79,7 @@ async function Body({
           tone="success"
           title="You have already reviewed this booking"
           actions={
-            <Button asChild variant="outline">
+            <Button asChild variant="neutral">
               <Link href={`/scholars/${booking.counterpartySlug ?? ''}`}>See their profile</Link>
             </Button>
           }

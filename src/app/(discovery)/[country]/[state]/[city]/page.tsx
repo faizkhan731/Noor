@@ -11,12 +11,12 @@ import {
   getCityBySlug,
   getScholarsByCity,
 } from '@/features/search/queries';
+import { DirectoryHeader } from '@/features/search/components/directory-header';
 import { buildUrl, EMPTY_FILTERS } from '@/features/search/search-params';
 import { breadcrumbLd, jsonLdScript } from '@/lib/seo/json-ld';
 import { NotFoundState } from '@/shared/feedback/not-found-state';
 import { Arch } from '@/shared/islamic/arch';
 import { OrnamentDivider } from '@/shared/islamic/ornament-divider';
-import { PageHeader } from '@/shared/layout/page-header';
 import { Container } from '@/shared/layout/container';
 import { Section } from '@/shared/layout/section';
 import { chipVariants } from '@/shared/ui/badge';
@@ -97,7 +97,7 @@ export default async function CityPage(props: PageProps<'/[country]/[state]/[cit
         }}
       />
 
-      <PageHeader
+      <DirectoryHeader
         overline={city.stateName}
         title={`Islamic scholars in ${city.name}`}
         description={
@@ -106,15 +106,15 @@ export default async function CityPage(props: PageProps<'/[country]/[state]/[cit
             : `No scholars are listed in ${city.name} yet. Many teach online from nearby cities, and we would like to hear who you are looking for.`
         }
       >
-        <Button asChild size="lg" shape="pill">
+        <Button asChild>
           <Link href={buildUrl('/scholars', filters)}>
             <SlidersHorizontal aria-hidden="true" />
             Search and filter
           </Link>
         </Button>
-      </PageHeader>
+      </DirectoryHeader>
 
-      <Container className="py-12 sm:py-20">
+      <Container className="py-10 sm:py-14">
         {items.length > 0 ? (
           <>
             {/* The grid goes straight from the page h1 to each card's h3, which
@@ -124,20 +124,20 @@ export default async function CityPage(props: PageProps<'/[country]/[state]/[cit
             <h2 className="sr-only">Scholars in {city.name}</h2>
             {/* Same CSS cascade as /scholars: server-rendered, never held
                 invisible for hydration, capped at six steps. */}
-            <ul className="grid gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+            <ul className="mx-auto flex max-w-4xl flex-col gap-5">
               {items.map((s, i) => (
                 <li
                   key={s.id}
                   className="enter-fade-up"
                   style={{ '--enter-step': Math.min(i, 6) } as CSSProperties}
                 >
-                  <ScholarCard scholar={s} priority={i < 3} />
+                  <ScholarCard scholar={s} priority={i < 3} layout="row" />
                 </li>
               ))}
             </ul>
             {total > items.length && (
               <div className="mt-10 flex justify-center">
-                <Button asChild variant="outline" size="lg" shape="pill">
+                <Button asChild variant="outline">
                   <Link href={buildUrl('/scholars', filters)}>
                     See all {total} scholars in {city.name}
                     <ArrowRight data-icon="trailing" aria-hidden="true" />
@@ -147,7 +147,7 @@ export default async function CityPage(props: PageProps<'/[country]/[state]/[cit
             )}
           </>
         ) : (
-          <div className="flex flex-col items-center gap-6 rounded-2xl border border-border bg-surface px-6 py-14 text-center shadow-sm sm:px-10">
+          <div className="flex flex-col items-center gap-6 rounded-[var(--radius-xl)] border border-border bg-surface px-6 py-12 text-center sm:px-10">
             <Arch bordered className="grid h-28 w-22 place-items-center bg-tint text-primary">
               <MapPin className="mt-3 size-8" aria-hidden="true" />
             </Arch>
@@ -184,9 +184,9 @@ export default async function CityPage(props: PageProps<'/[country]/[state]/[cit
         titleSize="compact"
         align="start"
         rule
-        tone="tint"
+        tone="sunken"
       >
-        <h3 className="mb-4 type-h3">By title</h3>
+        <h3 className="mb-4 type-h3 text-heading">By title</h3>
         <ul className="flex flex-wrap gap-2.5">
           {SCHOLAR_TITLES.map((t) => (
             <li key={t.value}>
@@ -197,7 +197,7 @@ export default async function CityPage(props: PageProps<'/[country]/[state]/[cit
           ))}
         </ul>
 
-        <h3 className="mt-8 mb-4 type-h3">By what you need</h3>
+        <h3 className="mt-8 mb-4 type-h3 text-heading">By what you need</h3>
         <ServiceChips cityPath={cityPath} cityName={city.name} />
 
         <OrnamentDivider size="sm" className="my-10" />
@@ -248,7 +248,7 @@ async function NearbyCities({
 
   return (
     <>
-      <h3 className="mb-4 type-h3">Other cities</h3>
+      <h3 className="mb-4 type-h3 text-heading">Other cities</h3>
       <ul className="flex flex-wrap gap-2">
         {shown.map((c) => (
           <li key={c.id}>

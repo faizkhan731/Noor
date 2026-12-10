@@ -1,18 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
-import {
-  ArrowRight,
-  Bookmark,
-  ClipboardList,
-  MessagesSquare,
-  PenLine,
-  Plus,
-  Search,
-  Send,
-  ShieldCheck,
-} from 'lucide-react';
+import { ArrowRight, ShieldCheck } from 'lucide-react';
 
+import { BookingStatusBadge } from '@/features/booking/components/booking-card';
+import { getBookingsFor } from '@/features/booking/queries';
+import { getInbox } from '@/features/messaging/queries';
+import { getMyApplications, getMyRequests } from '@/features/requests/queries';
 import { CompletionMeter } from '@/features/onboarding/components/completion-meter';
 import { PublishToggle } from '@/features/onboarding/components/publish-toggle';
 import { firstIncompleteStep, getMyDraft } from '@/features/onboarding/queries';
@@ -29,16 +23,17 @@ import { SanadBadge } from '@/shared/islamic/sanad-badge';
 import { DashboardHeader } from '@/shared/layout/page-header';
 import { getNavCounts } from '@/shared/layout/dashboard-counts';
 import { Button } from '@/shared/ui/button';
-import { Card, CardContent, CardIcon } from '@/shared/ui/card';
-import { Stagger } from '@/shared/motion/stagger';
+import { Card, CardContent } from '@/shared/ui/card';
 import { Skeleton } from '@/shared/ui/skeleton';
 
 import {
   HeaderSkeleton,
+  NeedsYou,
+  Numeral,
   PanelHeading,
   StackItem,
-  StatTile,
   StatTileSkeleton,
+  initials,
 } from '../_components/work-surface';
 
 export const metadata: Metadata = {
@@ -74,26 +69,89 @@ async function DashboardContent() {
 async function ScholarHome({ userId }: { userId: string }) {
   // Four independent reads, one round trip. The board query is what makes this
   // page worth opening daily rather than once at sign-up.
-  const [draft, mine, counts, board] = await Promise.all([
+  const [draft, mine, counts, board, bookings, inbox, applications] = await Promise.all([
     getMyDraft(userId),
     getMyVerification(userId),
     getNavCounts(userId, 'scholar'),
     browseRequests({ page: 1 }),
+    getBookingsFor(userId, 'scholar'),
+    getInbox(userId),
+    getMyApplications(userId),
   ]);
+
+  // Only what is genuinely waiting on this teacher, from rows already read.
+  const pending = bookings.filter((b) => b.status === 'pending');
+  const unreadThreads = inbox.filter((c) => c.unread);
+  const shortlisted = applications.filter((a) => a.status === 'shortlisted');
+  const needs = [
+    ...pending.slice(0, 3).map((b) => ({
+      key: `b-${b.id}`,
+      title: `${b.counterpartyName} sent an enquiry`,
+      detail: b.message ? `\u201c${b.message}\u201d` : b.serviceName,
+      action: (
+        <Button asChild>
+          <Link href={`/dashboard/requests/${b.id}`}>Read and reply</Link>
+        </Button>
+      ),
+    })),
+    ...unreadThreads.slice(0, 3).map((c) => ({
+      key: `c-${c.id}`,
+      title: `${c.counterpartyName} wrote to you`,
+      detail: c.lastMessage ? `\u201c${c.lastMessage}\u201d` : c.subject,
+      action: (
+        <Button asChild variant="neutral">
+          <Link href={`/dashboard/messages/${c.id}`}>Open message</Link>
+        </Button>
+      ),
+    })),
+    ...shortlisted.slice(0, 2).map((a) => ({
+      key: `a-${a.id}`,
+      title: `${a.counterpartyName} shortlisted you`,
+      detail: a.requestTitle,
+      action: (
+        <Button asChild variant="neutral">
+          <Link
+            href={
+              a.conversationId
+                ? `/dashboard/messages/${a.conversationId}`
+                : '/dashboard/applications'
+            }
+          >
+            View
+          </Link>
+        </Button>
+      ),
+    })),
+    ...(draft.completionScore < 100
+      ? [
+          {
+            key: 'profile',
+            title:
+              draft.completionScore >= 60 ? 'Keep refining your profile' : 'Finish your profile',
+            detail: `${draft.completionScore}% complete. Everything saves as you go.`,
+            action: (
+              <Button asChild variant="neutral">
+                <Link href={`/onboarding/scholar/${firstIncompleteStep(draft)}`}>
+                  {draft.completionScore === 0 ? 'Start' : 'Continue'}
+                </Link>
+              </Button>
+            ),
+          },
+        ]
+      : []),
+  ];
 
   // The name without honorifics ("Hafiz Bilal Ahmed" → "Bilal Ahmed"), not the
   // last word, which is usually a surname.
   const firstName = stripHonorifics(draft.fullName);
-  const resumeStep = firstIncompleteStep(draft);
   const level = mine.level as VerificationLevel;
   const panel = buildVerificationPanel(mine);
 
   return (
     <>
       <DashboardHeader
-        overline="Teacher dashboard"
         title={`Assalamu alaikum${firstName ? `, ${firstName}` : ''}`}
-        description="Your profile, your replies and the work available today."
+        description="Here is what is waiting for you today."
       >
         <Button asChild>
           <Link href="/dashboard/opportunities">
@@ -104,33 +162,21 @@ async function ScholarHome({ userId }: { userId: string }) {
       </DashboardHeader>
 
       <div className="flex flex-col gap-10">
-        <Stagger className="grid gap-4 sm:grid-cols-3" itemClassName="h-full">
-          <StatTile
-            icon={<Send />}
-            value={counts.openApplications ?? 0}
-            label="Live applications"
-            sub="Replies still waiting on a family"
-            href="/dashboard/applications"
-          />
-          <StatTile
-            icon={<MessagesSquare />}
-            value={counts.unreadMessages ?? 0}
-            label="Unread messages"
-            sub="Across enquiries and requests"
-            href="/dashboard/messages"
-          />
-          <StatTile
-            icon={<ClipboardList />}
-            value={board.total}
-            label="Open requests"
-            sub="On the board right now"
-            href="/dashboard/opportunities"
-            tone="gold"
-          />
-        </Stagger>
+        <NeedsYou
+          items={needs}
+          allClear="Nothing is waiting on you. New enquiries and messages will appear here."
+        />
+
+        <Card variant="flat" className="shadow-xs">
+          <CardContent className="grid gap-6 p-6 sm:grid-cols-3">
+            <Numeral value={pending.length} label="Enquiries to answer" />
+            <Numeral value={counts.unreadMessages ?? 0} label="Unread messages" />
+            <Numeral value={board.total} label="Open requests on the board" />
+          </CardContent>
+        </Card>
 
         <section aria-labelledby="listing-heading" className="flex flex-col gap-4">
-          <PanelHeading id="listing-heading" title="Your listing" />
+          <PanelHeading id="listing-heading" title="Your public profile" />
           <div className="grid gap-5 lg:grid-cols-2">
             <CompletionMeter draft={draft} />
             <PublishToggle
@@ -143,7 +189,7 @@ async function ScholarHome({ userId }: { userId: string }) {
           {/* Verification status, stated as what has actually happened. */}
           <Card>
             <CardContent className="flex flex-wrap items-start justify-between gap-5 p-6">
-              <div className="flex min-w-0 flex-1 items-start gap-4">
+              <div className="flex min-w-0 flex-1 basis-72 items-start gap-4">
                 <span
                   className={cn(
                     'grid size-11 shrink-0 place-items-center rounded-xl',
@@ -153,12 +199,12 @@ async function ScholarHome({ userId }: { userId: string }) {
                   <ShieldCheck className="size-5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
-                  <p className="type-overline">Sanad verification</p>
+                  <p className="text-base font-semibold text-accent-text">Sanad verification</p>
                   <div className="mt-1 flex flex-wrap items-center gap-2">
-                    <h3 className="font-display text-lg leading-snug">{panel.headline}</h3>
+                    <h3 className="font-display text-xl leading-snug">{panel.headline}</h3>
                     <SanadBadge level={level} size="sm" />
                   </div>
-                  <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-muted-foreground">
+                  <p className="mt-1.5 max-w-prose text-base leading-relaxed text-muted-foreground">
                     {panel.detail}
                   </p>
                 </div>
@@ -171,34 +217,6 @@ async function ScholarHome({ userId }: { userId: string }) {
               />
             </CardContent>
           </Card>
-
-          {draft.completionScore < 100 && (
-            <Card variant="tint">
-              <CardContent className="flex flex-wrap items-center justify-between gap-4 p-6">
-                <div className="flex min-w-0 items-start gap-4">
-                  <CardIcon className="size-11">
-                    <PenLine />
-                  </CardIcon>
-                  <div>
-                    <h3 className="type-h3">
-                      {draft.completionScore >= 60
-                        ? 'Keep refining your profile'
-                        : 'Finish your profile'}
-                    </h3>
-                    <p className="mt-1 max-w-prose text-sm leading-relaxed text-muted-foreground">
-                      Everything saves as you go, so you can stop and come back on any device.
-                    </p>
-                  </div>
-                </div>
-                <Button asChild>
-                  <Link href={`/onboarding/scholar/${resumeStep}`}>
-                    {draft.completionScore === 0 ? 'Start' : 'Continue'}
-                    <ArrowRight data-icon="trailing" aria-hidden="true" />
-                  </Link>
-                </Button>
-              </CardContent>
-            </Card>
-          )}
         </section>
 
         {board.items.length > 0 && (
@@ -208,7 +226,7 @@ async function ScholarHome({ userId }: { userId: string }) {
               title="Latest requests"
               description="Families and masjids who posted most recently."
               action={
-                <Button asChild variant="ghost" size="sm">
+                <Button asChild variant="neutral" size="sm">
                   <Link href="/dashboard/opportunities">
                     See all
                     <ArrowRight data-icon="trailing" aria-hidden="true" />
@@ -233,95 +251,134 @@ async function ScholarHome({ userId }: { userId: string }) {
 /* ─── Seeker ──────────────────────────────────────────────────────────────── */
 
 async function SeekerHome({ userId }: { userId: string }) {
-  const counts = await getNavCounts(userId, 'seeker');
+  const [counts, bookings, inbox, requests] = await Promise.all([
+    getNavCounts(userId, 'seeker'),
+    getBookingsFor(userId, 'seeker'),
+    getInbox(userId),
+    getMyRequests(userId),
+  ]);
+
+  // Only what is genuinely waiting on this person, from rows already read.
+  const unreadThreads = inbox.filter((c) => c.unread);
+  const withApplicants = requests.filter((r) => r.status === 'open' && r.applicationCount > 0);
+  const needs = [
+    ...unreadThreads.slice(0, 3).map((c) => ({
+      key: `c-${c.id}`,
+      title: `${c.counterpartyName} replied`,
+      detail: c.lastMessage ? `\u201c${c.lastMessage}\u201d` : c.subject,
+      action: (
+        <Button asChild>
+          <Link href={`/dashboard/messages/${c.id}`}>Reply</Link>
+        </Button>
+      ),
+    })),
+    ...withApplicants.slice(0, 3).map((r) => ({
+      key: `r-${r.id}`,
+      title: `${r.applicationCount} ${r.applicationCount === 1 ? 'teacher has' : 'teachers have'} applied`,
+      detail: r.title,
+      action: (
+        <Button asChild variant="neutral">
+          <Link href={`/dashboard/my-requests/${r.id}`}>See who applied</Link>
+        </Button>
+      ),
+    })),
+  ];
+  const recent = bookings.slice(0, 4);
+  const inProgress = bookings.filter((b) =>
+    ['accepted', 'confirmed', 'in_progress'].includes(b.status),
+  ).length;
 
   return (
     <>
       <DashboardHeader
-        overline="Your account"
         title="Assalamu alaikum"
-        description="Find a teacher, or post what you need and let them come to you."
+        description="Find a teacher, or post what you need and let teachers come to you."
       >
         <Button asChild>
-          <Link href="/dashboard/my-requests/new">
-            <Plus aria-hidden="true" />
-            Post a request
-          </Link>
+          <Link href="/scholars">Find a teacher</Link>
         </Button>
       </DashboardHeader>
 
       <div className="flex flex-col gap-10">
-        <Stagger className="grid gap-4 sm:grid-cols-3" itemClassName="h-full">
-          <StatTile
-            icon={<ClipboardList />}
-            value={counts.openRequests ?? 0}
-            label="Open requests"
-            sub="Live on the board for teachers"
-            href="/dashboard/my-requests"
-          />
-          <StatTile
-            icon={<MessagesSquare />}
-            value={counts.unreadMessages ?? 0}
-            label="Unread messages"
-            sub="From teachers you are talking to"
-            href="/dashboard/messages"
-          />
-          <StatTile
-            icon={<Bookmark />}
-            value={0}
-            label="Saved profiles"
-            sub="Teachers you kept for later"
-            href="/dashboard/saved"
-            tone="gold"
-            /* Deliberately not counted: it would be a fourth query on the
-               hottest page for a number nobody acts on. The link still works. */
-            hideValue
-          />
-        </Stagger>
+        <NeedsYou
+          items={needs}
+          allClear="Nothing is waiting on you. When a teacher replies, it will appear here."
+        />
 
-        <section aria-labelledby="next-heading" className="flex flex-col gap-4">
-          <PanelHeading id="next-heading" title="Two ways to find a teacher" />
-          <div className="grid gap-5 sm:grid-cols-2">
-            <Card interactive="subtle" className="h-full">
-              <CardContent className="flex h-full flex-col gap-4 p-6">
-                <CardIcon>
-                  <Search />
-                </CardIcon>
-                <div className="flex flex-col gap-2">
-                  <h3 className="type-h3">Search the directory</h3>
-                  <p className="text-sm leading-relaxed text-muted-foreground">
-                    Filter by city, language, maslak, experience and whether they teach online. Save
-                    the ones you like and compare later.
-                  </p>
-                </div>
-                <Button asChild variant="outline" className="mt-auto self-start">
-                  <Link href="/scholars">
-                    Find a teacher
-                    <ArrowRight data-icon="trailing" aria-hidden="true" />
-                  </Link>
-                </Button>
-              </CardContent>
-            </Card>
-
-            <Card interactive="subtle" className="h-full">
-              <CardContent className="flex h-full flex-col gap-4 p-6">
-                <CardIcon className="bg-[var(--accent-subtle)] text-[var(--accent-on-subtle)] ring-[var(--color-gold-500)]/25">
-                  <ClipboardList />
-                </CardIcon>
-                <div className="flex flex-col gap-2">
-                  <h3 className="type-h3">Or let them find you</h3>
-                  <p className="text-sm leading-relaxed text-muted-foreground">
-                    Post what you need once. Matching teachers are notified and reply through Noor —
-                    they never see your number, email or address.
-                  </p>
-                </div>
-                <Button asChild className="mt-auto self-start">
-                  <Link href="/dashboard/my-requests/new">Post a request</Link>
-                </Button>
-              </CardContent>
-            </Card>
-          </div>
+        <section aria-labelledby="enq-heading">
+          <Card variant="flat" className="overflow-hidden shadow-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-6 pt-6 pb-4">
+              <h2 id="enq-heading" className="type-h2">
+                Your enquiries
+              </h2>
+              {bookings.length > 0 && (
+                <Link
+                  href="/dashboard/requests"
+                  className="inline-flex min-h-12 items-center font-semibold text-primary underline-offset-4 hover:underline"
+                >
+                  See all
+                </Link>
+              )}
+            </div>
+            {recent.length === 0 ? (
+              <p className="border-t border-border px-6 py-8 text-lg text-subtle-foreground">
+                You have not sent an enquiry yet. Find a teacher whose experience fits, and send
+                them a message.
+              </p>
+            ) : (
+              <ul className="divide-y divide-border border-t border-border">
+                {recent.map((b) => (
+                  <li
+                    key={b.id}
+                    className="relative flex flex-wrap items-center gap-x-5 gap-y-3 px-6 py-5 hover:bg-surface-sunken/70"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="grid size-12 shrink-0 place-items-center rounded-full bg-primary-subtle font-display text-base text-primary-subtle-foreground"
+                    >
+                      {initials(b.counterpartyName)}
+                    </span>
+                    <div className="min-w-0 flex-1 basis-56">
+                      <p className="font-semibold">
+                        <Link
+                          href={`/dashboard/requests/${b.id}`}
+                          className="after:absolute after:inset-0 after:content-['']"
+                        >
+                          {b.counterpartyName}
+                        </Link>
+                      </p>
+                      <p className="truncate text-base text-muted-foreground">{b.serviceName}</p>
+                    </div>
+                    <BookingStatusBadge status={b.status} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
         </section>
+
+        <Card variant="flat" className="shadow-xs">
+          <CardContent className="grid gap-6 p-6 sm:grid-cols-3">
+            <Numeral value={inProgress} label="Enquiries in progress" />
+            <Numeral value={counts.unreadMessages ?? 0} label="Unread messages" />
+            <Numeral value={counts.openRequests ?? 0} label="Open requests" />
+          </CardContent>
+        </Card>
+
+        <Card variant="flat" className="shadow-xs">
+          <CardContent className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 p-6">
+            <div className="min-w-0 flex-1 basis-72">
+              <h2 className="type-h3">Not sure who to ask?</h2>
+              <p className="text-lg text-subtle-foreground">
+                Post what you need once. Matching teachers reply through Noor, and never see your
+                number, email or address.
+              </p>
+            </div>
+            <Button asChild variant="neutral">
+              <Link href="/dashboard/my-requests/new">Post a request</Link>
+            </Button>
+          </CardContent>
+        </Card>
       </div>
     </>
   );
@@ -340,10 +397,10 @@ function DashboardSkeleton() {
           ))}
         </div>
         <div className="grid gap-5 lg:grid-cols-2">
-          <Skeleton className="h-44 rounded-xl" />
-          <Skeleton className="h-44 rounded-xl" />
+          <Skeleton className="h-52 rounded-xl" />
+          <Skeleton className="h-52 rounded-xl" />
         </div>
-        <Skeleton className="h-32 rounded-xl" />
+        <Skeleton className="h-40 rounded-xl" />
       </div>
     </div>
   );

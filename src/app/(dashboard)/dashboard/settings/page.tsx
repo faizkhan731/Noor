@@ -65,7 +65,7 @@ async function Settings() {
           <CardIcon className="size-10">
             <Mail />
           </CardIcon>
-          <p className="text-sm leading-relaxed text-muted-foreground">
+          <p className="text-base leading-relaxed text-muted-foreground">
             For a copy of your data, or a deletion carried out on your behalf, write to{' '}
             <a
               href="mailto:privacy@noor.example"

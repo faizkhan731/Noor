@@ -45,7 +45,7 @@ export default async function WizardStepPage(props: PageProps<'/onboarding/schol
           content" link at the top of every page pointed at nothing. The
           onboarding flow had never been audited; the public routes had been at
           zero for months. */}
-      <main id="main" className="bg-dawn">
+      <main id="main" className="bg-background">
         <Container className="py-8 sm:py-12">
           <Suspense fallback={<WizardSkeleton />}>
             <WizardBody step={step} />

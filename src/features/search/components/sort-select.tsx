@@ -16,9 +16,12 @@ export function SortSelect({ filters }: { filters: SearchFilters }) {
   const router = useResilientRouter();
 
   return (
-    <div className="flex items-center gap-2">
-      <label htmlFor="sort" className="shrink-0 text-sm text-muted-foreground">
-        Sort
+    <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-none">
+      <label
+        htmlFor="sort"
+        className="shrink-0 text-sm font-medium text-subtle-foreground max-sm:sr-only"
+      >
+        Sort by
       </label>
       <Select
         id="sort"
@@ -38,7 +41,7 @@ export function SortSelect({ filters }: { filters: SearchFilters }) {
             scroll: false,
           });
         }}
-        className="h-10 w-auto min-w-44 text-sm"
+        className="h-11 w-full min-w-0 text-base sm:w-auto sm:min-w-44"
       >
         {SORT_OPTIONS.map((o) => (
           <option key={o.value} value={o.value}>

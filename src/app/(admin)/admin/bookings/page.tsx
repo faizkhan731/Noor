@@ -223,10 +223,10 @@ function BookingRow({ booking }: { booking: AdminBooking }) {
           <Badge variant="outline" size="sm">
             {booking.mode}
           </Badge>
-          <span className="font-mono text-xs text-muted-foreground">{booking.reference}</span>
+          <span className="font-mono text-sm text-muted-foreground">{booking.reference}</span>
         </div>
 
-        <p className="mt-1 text-xs text-muted-foreground">
+        <p className="mt-1 text-sm text-muted-foreground">
           Raised {timeAgo(booking.createdAt)}
           {booking.respondedAt && ` · answered ${timeAgo(booking.respondedAt)}`}
           {booking.completedAt && ` · completed ${timeAgo(booking.completedAt)}`}
@@ -257,11 +257,11 @@ function Empty({ filtered }: { filtered: boolean }) {
       title={filtered ? 'No engagement is in that state' : 'No enquiries yet'}
       actions={
         filtered ? (
-          <Button asChild variant="outline">
+          <Button asChild variant="neutral">
             <DocumentLink href="/admin/bookings">See all engagements</DocumentLink>
           </Button>
         ) : (
-          <Button asChild variant="outline">
+          <Button asChild variant="neutral">
             <Link href="/admin/scholars?status=listed">Check who is listed</Link>
           </Button>
         )

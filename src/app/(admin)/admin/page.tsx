@@ -21,14 +21,14 @@ import { requireStaff } from '@/lib/auth/guards';
 import { cn } from '@/lib/utils/cn';
 import { DashboardHeader } from '@/shared/layout/page-header';
 import { Badge } from '@/shared/ui/badge';
-import { Stagger } from '@/shared/motion/stagger';
+import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardIcon } from '@/shared/ui/card';
 import { Skeleton } from '@/shared/ui/skeleton';
 
+import { Figure } from '../_components/admin-ui';
 import {
   HeaderSkeleton,
   PanelHeading,
-  StatTile,
   StatTileSkeleton,
 } from '../../(dashboard)/_components/work-surface';
 
@@ -98,7 +98,7 @@ async function AdminContent() {
             are work. */}
         <section aria-labelledby="work-heading" className="flex flex-col gap-4">
           <PanelHeading id="work-heading" title="Waiting on someone" />
-          <Stagger className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3" itemClassName="h-full">
+          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             <ActionCard
               href="/admin/verification"
               icon={<ClipboardCheck className="size-5" aria-hidden="true" />}
@@ -137,19 +137,19 @@ async function AdminContent() {
               alertTone="danger"
               blurb="Messages from the public contact form. Safeguarding topics are visible to admins only."
             />
-          </Stagger>
+          </div>
         </section>
 
         <section aria-labelledby="platform-heading" className="flex flex-col gap-4">
           <PanelHeading id="platform-heading" title="The platform" />
-          <Stagger className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" itemClassName="h-full">
-            <StatTile
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <Figure
               icon={<Users />}
               value={stats.totalScholars}
               label="Teachers"
               sub={`${stats.listedScholars} listed`}
             />
-            <StatTile
+            <Figure
               icon={<BadgeCheck />}
               value={stats.verifiedScholars}
               label="Sanad verified"
@@ -159,37 +159,37 @@ async function AdminContent() {
                   : 'None yet'
               }
             />
-            <StatTile
+            <Figure
               icon={<Users />}
               value={stats.totalSeekers}
               label="Seekers"
               sub="Accounts without a teacher profile"
             />
-            <StatTile
+            <Figure
               icon={<UserPlus />}
               value={stats.newThisWeek}
               label="New this week"
               sub="Registrations in the last 7 days"
             />
-            <StatTile
+            <Figure
               icon={<ClipboardList />}
               value={stats.openRequests}
               label="Open requests"
               sub="Live on the board"
             />
-            <StatTile
+            <Figure
               icon={<Handshake />}
               value={stats.liveBookings}
               label="Live engagements"
               sub="Pending, accepted or in progress"
             />
-            <StatTile
+            <Figure
               icon={<Handshake />}
               value={stats.completedBookings}
               label="Completed"
               sub="All time"
             />
-            <StatTile
+            <Figure
               icon={<TrendingUp />}
               value={0}
               label="Revenue"
@@ -199,10 +199,10 @@ async function AdminContent() {
               sub="Not yet charging"
               muted
             />
-          </Stagger>
+          </div>
         </section>
 
-        <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
+        <p className="max-w-prose text-base leading-relaxed text-muted-foreground">
           Safeguarding reports are visible to <code className="font-mono">admin</code> only, and the
           partition is enforced by RLS rather than by hiding a navigation link — a{' '}
           <code className="font-mono">moderator</code> reading this page sees a count that already
@@ -233,7 +233,7 @@ function ActionCard({
   blurb: string;
 }) {
   return (
-    <Card interactive className="relative h-full">
+    <Card className="h-full">
       <CardContent className="flex h-full flex-col gap-4 p-6">
         <div className="flex items-start justify-between gap-4">
           <CardIcon
@@ -246,37 +246,33 @@ function ActionCard({
           >
             {icon}
           </CardIcon>
-          <span className="flex items-baseline gap-1.5">
-            <span className="font-display text-4xl leading-none" data-tabular>
+          <span className="flex items-baseline gap-2">
+            <span className="type-numeral text-5xl" data-tabular>
               {count}
             </span>
-            <span className="text-sm text-muted-foreground">{unit}</span>
+            <span className="text-base text-muted-foreground">{unit}</span>
           </span>
         </div>
 
-        <div>
-          <h2 className="type-h3">
-            {/* Stretched link: the whole card is the target, and the heading
-                stays the accessible name of the one link. */}
-            <Link href={href} className="after:absolute after:inset-0 after:content-['']">
-              {title}
-            </Link>
-          </h2>
+        <div className="flex flex-col gap-2">
+          <h2 className="type-h3">{title}</h2>
           {alert && (
-            <p className="mt-1.5">
-              <Badge variant={alertTone === 'danger' ? 'danger' : 'neutral'} dot>
+            <p>
+              <Badge variant={alertTone === 'danger' ? 'danger' : 'neutral'} size="lg" dot>
                 {alert}
               </Badge>
             </p>
           )}
+          <p className="text-base leading-relaxed text-muted-foreground">{blurb}</p>
         </div>
 
-        <p className="text-sm leading-relaxed text-muted-foreground">{blurb}</p>
-
-        <p className="mt-auto flex items-center gap-1.5 text-sm font-medium text-primary">
-          Open
-          <ArrowRight className="size-4" aria-hidden="true" />
-        </p>
+        <Button asChild className="mt-auto self-start">
+          <Link href={href}>
+            {count > 0 ? 'Review' : 'Open'}
+            <span className="sr-only"> {title}</span>
+            <ArrowRight data-icon="trailing" aria-hidden="true" />
+          </Link>
+        </Button>
       </CardContent>
     </Card>
   );

@@ -4,18 +4,19 @@ import { ThemeProvider as NextThemesProvider } from 'next-themes';
 import type { ComponentProps } from 'react';
 
 /**
- * One theme, Layl, for every visitor on every page (ADR-009). The redesign mixed
- * ivory pages with deep-emerald ink bands, which read as two different products;
- * forcing Layl gives one continuous emerald surface. `forcedTheme` ignores any
- * `localStorage.theme` left over from the old toggle, so a returning visitor
- * cannot be stranded on the retired ivory palette.
+ * One theme, light ivory + emerald + gold, for every visitor on every page
+ * (ADR-012, which reverses ADR-009's Layl-only). `forcedTheme="light"` ignores
+ * any `localStorage.theme = 'dark'` a visitor picked up while Layl was live, so
+ * nobody is stranded on the retired palette. The `.dark` token block still
+ * exists in globals.css, unreferenced, so a dark theme can return without
+ * rebuilding the token file.
  */
 export function ThemeProvider({ children, ...props }: ComponentProps<typeof NextThemesProvider>) {
   return (
     <NextThemesProvider
       attribute="class"
-      defaultTheme="dark"
-      forcedTheme="dark"
+      defaultTheme="light"
+      forcedTheme="light"
       enableSystem={false}
       disableTransitionOnChange
       {...props}

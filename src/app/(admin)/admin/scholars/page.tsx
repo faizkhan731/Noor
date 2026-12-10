@@ -162,7 +162,7 @@ async function List({
               />
             </div>
           </div>
-          <Button type="submit" variant="outline" size="sm" className="h-10">
+          <Button type="submit" variant="neutral" size="sm" className="h-10">
             Filter
           </Button>
           {filtered && (
@@ -217,7 +217,7 @@ function ScholarRow({ scholar }: { scholar: AdminScholar }) {
           {scholar.ratingCount > 0 && (
             <span className="flex items-center gap-1.5">
               <StarRating value={scholar.ratingAvg} starClassName="size-3" />
-              <span className="text-xs text-muted-foreground">
+              <span className="text-sm text-muted-foreground">
                 {scholar.ratingAvg.toFixed(1)} ({scholar.ratingCount})
               </span>
             </span>
@@ -228,7 +228,7 @@ function ScholarRow({ scholar }: { scholar: AdminScholar }) {
           <p className="mt-1 truncate text-sm text-subtle-foreground">{scholar.headline}</p>
         )}
 
-        <p className="mt-1 text-xs text-muted-foreground">
+        <p className="mt-1 text-sm text-muted-foreground">
           <span className="font-mono">{scholar.slug}</span>
           {place && ` · ${place}`}
           {` · ${scholar.completionScore}% complete`}
@@ -264,7 +264,7 @@ function ScholarRow({ scholar }: { scholar: AdminScholar }) {
             </Link>
           </Button>
         )}
-        <Button asChild variant="outline" size="sm">
+        <Button asChild variant="neutral" size="sm">
           <Link href={`/admin/audit?subject=scholar&subjectId=${scholar.id}`} prefetch={false}>
             History
           </Link>
@@ -281,11 +281,11 @@ function Empty({ filtered }: { filtered: boolean }) {
       title={filtered ? 'No teacher matches those filters' : 'No teacher profiles yet'}
       actions={
         filtered ? (
-          <Button asChild variant="outline">
+          <Button asChild variant="neutral">
             <DocumentLink href="/admin/scholars">Clear filters</DocumentLink>
           </Button>
         ) : (
-          <Button asChild variant="outline">
+          <Button asChild variant="neutral">
             <Link href="/admin/users?role=scholar">See teacher accounts</Link>
           </Button>
         )

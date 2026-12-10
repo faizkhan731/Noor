@@ -2,7 +2,6 @@ import Link from 'next/link';
 import { ArrowRight, Home, Lock } from 'lucide-react';
 
 import { Arch } from '@/shared/islamic/arch';
-import { GeometricPattern } from '@/shared/islamic/geometric-pattern';
 import { Container } from '@/shared/layout/container';
 import { Eyebrow } from '@/shared/layout/section';
 import { SiteFooter } from '@/shared/layout/site-footer';
@@ -43,25 +42,22 @@ export default function Forbidden() {
   return (
     <>
       <SiteHeader />
-      <main id="main" className="bg-dawn relative flex flex-1 items-center overflow-hidden">
-        {/* Zone 2: a plane behind display text, so the quiet tier, vignetted to
-          nothing under the copy (ADR-007). */}
-        <GeometricPattern
-          motif="girih"
-          scale={120}
-          tone="ink-quiet"
-          strokeWidth={1.3}
-          fade="vignette"
-        />
+      <main id="main" className="relative flex flex-1 items-center overflow-hidden bg-background">
         <Container className="relative flex flex-col items-center gap-6 py-20 text-center sm:py-28">
           <Enter>
+            <span
+              aria-hidden="true"
+              lang="ar"
+              className="mb-4 block font-[family-name:var(--font-arabic)] text-5xl leading-none text-accent-text sm:text-6xl"
+            >
+              عَذْرًا
+            </span>
             {/* Ornament inside the arch sits behind an icon, never text. */}
             <Arch
               bordered
               className="grid h-44 w-32 place-items-center bg-primary-subtle text-primary-subtle-foreground shadow-md"
             >
-              <GeometricPattern motif="zellige" scale={44} tone="ink" />
-              <span className="relative grid size-14 place-items-center rounded-full bg-surface shadow-sm ring-1 ring-[var(--ornament-gold-line)]">
+                            <span className="relative grid size-14 place-items-center rounded-full bg-surface shadow-sm ring-1 ring-[var(--ornament-gold-line)]">
                 <Lock className="size-6 text-primary" aria-hidden="true" />
               </span>
             </Arch>
@@ -79,12 +75,12 @@ export default function Forbidden() {
             </p>
           </Enter>
           <Enter step={4} className="mt-2 flex flex-col gap-3 sm:flex-row">
-            <Button asChild size="lg" shape="pill">
+            <Button asChild size="lg">
               <Link href="/">
                 <Home aria-hidden="true" /> Go home
               </Link>
             </Button>
-            <Button asChild size="lg" shape="pill" variant="outline">
+            <Button asChild size="lg" variant="outline">
               <Link href="/contact">
                 Contact support
                 <ArrowRight data-icon="trailing" className="rtl:rotate-180" aria-hidden="true" />

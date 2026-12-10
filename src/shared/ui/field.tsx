@@ -3,9 +3,9 @@ import type { ComponentProps } from 'react';
 import { cn } from '@/lib/utils/cn';
 
 const base =
-  'w-full rounded-lg bg-surface text-foreground placeholder:text-muted-foreground border border-border-strong ' +
+  'w-full rounded-lg bg-surface text-foreground placeholder:text-muted-foreground border border-[var(--input-border)] ' +
   'px-4 h-12 text-base shadow-xs transition-[border-color,box-shadow,background-color] duration-200 ' +
-  'hover:border-primary/40 focus-visible:border-primary ' +
+  'hover:border-[var(--gold-hairline)] focus-visible:border-[var(--focus-ring)] ' +
   // --focus-ring, not a ramp step: it is theme-aware and is the value the
   // contrast gate measures. emerald-500 was 3.05:1 on the sunken panel.
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ' +
@@ -35,7 +35,7 @@ export function Select({ className, children, ...props }: ComponentProps<'select
       className={cn(
         base,
         'cursor-pointer appearance-none bg-[length:1.25rem] bg-[right_0.75rem_center] bg-no-repeat pe-10',
-        "bg-[url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")]",
+        "bg-[url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23506157' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")]",
         className,
       )}
       {...props}

@@ -36,7 +36,7 @@ export default function ApplicationsPage() {
         title="Applications"
         description="Every request you have replied to, and where each one stands."
       >
-        <Button asChild variant="outline">
+        <Button asChild variant="neutral">
           <Link href="/dashboard/opportunities">
             Find more work
             <ArrowRight data-icon="trailing" aria-hidden="true" />
@@ -94,7 +94,7 @@ async function List() {
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
                       <h2 className="font-display text-lg leading-snug">{a.requestTitle}</h2>
-                      <p className="mt-1 text-xs text-muted-foreground">
+                      <p className="mt-1 text-base text-muted-foreground">
                         Replied {timeAgo(a.createdAt)}
                         {a.quotedAmountMinor !== null && quote ? ` · you quoted ${quote}` : ''}
                       </p>
@@ -113,12 +113,12 @@ async function List() {
                     </div>
                   </div>
 
-                  <blockquote className="line-clamp-3 border-s-2 border-border-strong ps-4 text-sm leading-relaxed text-subtle-foreground">
+                  <blockquote className="line-clamp-3 border-s-2 border-border-strong ps-4 text-base leading-relaxed text-subtle-foreground">
                     {a.pitch}
                   </blockquote>
 
                   {a.pitchRedacted && (
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-base text-muted-foreground">
                       Contact details were removed from this reply. Your own are shared only if the
                       family sends you an enquiry and you accept it.
                     </p>
@@ -126,7 +126,7 @@ async function List() {
 
                   <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
                     {a.conversationId && (
-                      <Button asChild variant="outline" size="sm">
+                      <Button asChild variant="neutral" size="md">
                         <Link href={`/dashboard/messages/${a.conversationId}`}>
                           <MessageSquare aria-hidden="true" />
                           Message {a.counterpartyName}

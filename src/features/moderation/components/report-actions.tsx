@@ -95,7 +95,7 @@ export function ReportActions({
           {pending && <Loader2 className="animate-spin" aria-hidden="true" />}
           Action
         </Button>
-        <Button size="sm" variant="outline" disabled={pending} onClick={() => decide('dismissed')}>
+        <Button size="sm" variant="neutral" disabled={pending} onClick={() => decide('dismissed')}>
           Dismiss
         </Button>
         {!isSafeguarding && (

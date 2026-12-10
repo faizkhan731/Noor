@@ -66,14 +66,18 @@ async function Inbox() {
         title="Contact inbox"
         description="Messages sent through the public contact form. Reply from your own mail client — Noor does not send on your behalf."
       >
-        <Badge variant={safeguarding > 0 ? 'danger' : 'neutral'} size="lg" dot={safeguarding > 0}>
+        <Badge
+          variant={safeguarding > 0 ? 'danger' : 'neutral'}
+          size="lg"
+          dot={safeguarding > 0}
+        >
           {messages.length} open
           {safeguarding > 0 ? ` · ${safeguarding} safeguarding` : ''}
         </Badge>
       </DashboardHeader>
 
       {ctx.role === 'moderator' && (
-        <p className="mb-6 text-xs text-muted-foreground">
+        <p className="mb-6 text-sm text-muted-foreground">
           Safeguarding messages are handled by admins and are not shown here — the database refuses
           them, so this is not a display rule.
         </p>
@@ -99,18 +103,20 @@ async function Inbox() {
                       <div className="flex flex-wrap items-center gap-2">
                         <h2 className="font-medium">{m.name}</h2>
                         {m.topic === 'safeguarding' ? (
-                          <Badge variant="danger">
+                          <Badge size="lg" variant="danger">
                             <ShieldAlert className="size-3" aria-hidden="true" />
                             Safeguarding
                           </Badge>
                         ) : (
-                          <Badge variant="neutral">{TOPIC_LABEL[m.topic] ?? m.topic}</Badge>
+                          <Badge size="lg" variant="neutral">
+                            {TOPIC_LABEL[m.topic] ?? m.topic}
+                          </Badge>
                         )}
                       </div>
-                      <p className="mt-1 text-xs break-all text-muted-foreground">{m.email}</p>
+                      <p className="mt-1 text-sm break-all text-muted-foreground">{m.email}</p>
                     </div>
                     <div className="flex shrink-0 flex-col items-end gap-2">
-                      <span className="text-xs text-muted-foreground">
+                      <span className="text-sm text-muted-foreground">
                         {formatDayShort(m.createdAt)}
                       </span>
                       {/*
@@ -118,7 +124,7 @@ async function Inbox() {
                         outbound mailbox for staff replies, and inventing one would
                         mean a support conversation living in a table nobody reads.
                       */}
-                      <Button asChild variant="outline" size="sm">
+                      <Button asChild variant="neutral" size="sm">
                         <a
                           href={`mailto:${m.email}?subject=${encodeURIComponent(
                             `Re: your message to Noor (${TOPIC_LABEL[m.topic] ?? m.topic})`,

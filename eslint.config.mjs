@@ -242,11 +242,6 @@ const KNOWN_BOUNDARY_DEBT = [
     remedy: 'pass the testimonials in from the page',
   },
   {
-    file: 'src/features/marketing/components/trust-strip.tsx',
-    imports: ['@/features/scholars/queries'],
-    remedy: 'pass the counts in from the page',
-  },
-  {
     file: 'src/features/search/components/search-results.tsx',
     imports: ['@/features/scholars/bookmarks', '@/features/scholars/components/scholar-card'],
     remedy: 'promote ScholarCard and the bookmark helper to shared/',

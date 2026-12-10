@@ -188,17 +188,17 @@ function ReceivedCard({ review }: { review: ReceivedReview }) {
                 sr-only span. An `aria-label` on a `<div>` is silently discarded
                 and this exact bug shipped three times. */}
             <StarRating value={review.rating} starClassName="size-4" />
-            <span className="text-sm font-medium">{review.authorName}</span>
+            <span className="text-base font-medium">{review.authorName}</span>
             <Badge variant="neutral">Verified engagement</Badge>
           </div>
-          <span className="text-xs text-muted-foreground">{timeAgo(review.createdAt)}</span>
+          <span className="text-sm text-muted-foreground">{timeAgo(review.createdAt)}</span>
         </div>
 
         {(review.title || review.body) && (
           <div className="flex flex-col gap-1.5">
             {review.title && <p className="font-display text-lg leading-snug">{review.title}</p>}
             {review.body && (
-              <p className="text-sm leading-relaxed text-subtle-foreground">{review.body}</p>
+              <p className="text-base leading-relaxed text-subtle-foreground">{review.body}</p>
             )}
           </div>
         )}
@@ -208,7 +208,7 @@ function ReceivedCard({ review }: { review: ReceivedReview }) {
             {review.dimensions.map((d) => (
               // `dt` before `dd`, which HTML requires within each group.
               <div key={d.label} className="flex items-center gap-1.5">
-                <dt className="text-xs text-muted-foreground">{d.label}</dt>
+                <dt className="text-base text-muted-foreground">{d.label}</dt>
                 <dd>
                   <StarRating value={d.value} starClassName="size-3" />
                 </dd>
@@ -219,10 +219,10 @@ function ReceivedCard({ review }: { review: ReceivedReview }) {
 
         {review.scholarReply ? (
           <div className="rounded-lg border-s-2 border-primary bg-tint p-4">
-            <p className="text-xs font-semibold text-primary-subtle-foreground">
+            <p className="text-base font-semibold text-primary-subtle-foreground">
               Your reply{review.repliedAt ? ` · ${timeAgo(review.repliedAt)}` : ''}
             </p>
-            <p className="mt-1 text-sm text-subtle-foreground">{review.scholarReply}</p>
+            <p className="mt-1 text-base text-subtle-foreground">{review.scholarReply}</p>
           </div>
         ) : (
           <div className="flex flex-wrap items-start gap-3 border-t border-border pt-4">
@@ -232,7 +232,7 @@ function ReceivedCard({ review }: { review: ReceivedReview }) {
 
         {review.scholarSlug && (
           <div>
-            <Button asChild variant="ghost" size="sm" className="-ms-3">
+            <Button asChild variant="ghost" size="md" className="-ms-3">
               {/* A plain <a> for a hash URL: see isHashHref in config/nav.ts. */}
               <a href={`/scholars/${review.scholarSlug}#reviews`}>
                 See it on your profile
@@ -251,27 +251,27 @@ function InviteCard({ invite }: { invite: ReviewInvite }) {
     <Card interactive="subtle" className="h-full">
       <CardContent className="flex h-full flex-col gap-3 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-xs text-muted-foreground">{invite.reference}</span>
+          <span className="font-mono text-sm text-muted-foreground">{invite.reference}</span>
           {invite.completedAt && (
-            <span className="text-xs text-muted-foreground">
+            <span className="text-sm text-muted-foreground">
               completed {timeAgo(invite.completedAt)}
             </span>
           )}
         </div>
         <p className="font-display text-lg leading-snug">
           {invite.scholarName}
-          <span className="block font-sans text-sm text-muted-foreground">
+          <span className="block font-sans text-base text-muted-foreground">
             {invite.serviceName}
           </span>
         </p>
         <div className="mt-auto flex flex-wrap gap-2 pt-1">
-          <Button asChild size="sm">
+          <Button asChild size="md">
             <Link href={`/dashboard/reviews/new?booking=${invite.bookingId}`}>
               <PenLine aria-hidden="true" />
               Write a review
             </Link>
           </Button>
-          <Button asChild variant="ghost" size="sm">
+          <Button asChild variant="ghost" size="md">
             <Link href={`/dashboard/requests/${invite.bookingId}`}>See the engagement</Link>
           </Button>
         </div>
@@ -287,35 +287,35 @@ function WrittenCard({ review }: { review: WrittenReview }) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <StarRating value={review.rating} starClassName="size-4" />
-            <span className="text-sm">
+            <span className="text-base">
               on <span className="font-medium">{review.scholarName}</span>
             </span>
           </div>
-          <span className="text-xs text-muted-foreground">{timeAgo(review.createdAt)}</span>
+          <span className="text-sm text-muted-foreground">{timeAgo(review.createdAt)}</span>
         </div>
 
         {review.title && <p className="font-medium">{review.title}</p>}
         {review.body && (
-          <p className="text-sm leading-relaxed text-subtle-foreground">{review.body}</p>
+          <p className="text-base leading-relaxed text-subtle-foreground">{review.body}</p>
         )}
 
         {review.scholarReply && (
           <div className="rounded-lg border-s-2 border-primary bg-tint p-4">
-            <p className="text-xs font-semibold text-primary-subtle-foreground">
+            <p className="text-base font-semibold text-primary-subtle-foreground">
               Reply from {review.scholarName}
             </p>
-            <p className="mt-1 text-sm text-subtle-foreground">{review.scholarReply}</p>
+            <p className="mt-1 text-base text-subtle-foreground">{review.scholarReply}</p>
           </div>
         )}
 
-        <p className="text-xs text-muted-foreground">
+        <p className="text-base text-muted-foreground">
           Published on their profile and permanent. Neither of you can edit it — the database
           refuses, which is what a rating is worth.
         </p>
 
         {review.scholarSlug && (
           <div>
-            <Button asChild variant="ghost" size="sm" className="-ms-3">
+            <Button asChild variant="ghost" size="md" className="-ms-3">
               {/* A plain <a> for a hash URL: see isHashHref in config/nav.ts. */}
               <a href={`/scholars/${review.scholarSlug}#reviews`}>
                 See it on their profile
@@ -337,11 +337,11 @@ function NoReceived({ slug }: { slug: string | null }) {
       title="No reviews yet"
       actions={
         <>
-          <Button asChild variant="outline" size="sm">
+          <Button asChild variant="neutral" size="md">
             <Link href="/dashboard/requests">Your enquiries</Link>
           </Button>
           {slug && (
-            <Button asChild variant="ghost" size="sm">
+            <Button asChild variant="ghost" size="md">
               {/* A plain <a> for a hash URL: see isHashHref in config/nav.ts. */}
               <a href={`/scholars/${slug}#reviews`}>See your public profile</a>
             </Button>
@@ -370,7 +370,7 @@ function EmptyAll({ isTeacher }: { isTeacher: boolean }) {
             </Link>
           </Button>
           {!isTeacher && (
-            <Button asChild variant="outline">
+            <Button asChild variant="neutral">
               <Link href="/dashboard/requests">Your enquiries</Link>
             </Button>
           )}

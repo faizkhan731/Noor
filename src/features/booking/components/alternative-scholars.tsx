@@ -34,11 +34,11 @@ export function AlternativeScholars({
   if (scholars.length === 0) {
     return (
       <Card variant="flat" className="flex flex-wrap items-center justify-between gap-4 p-5">
-        <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
+        <p className="max-w-prose text-base leading-relaxed text-muted-foreground">
           We could not find another listed scholar for {serviceName} who matches this enquiry right
           now. The full search may still turn someone up — new scholars join every week.
         </p>
-        <Button asChild variant="outline" size="sm">
+        <Button asChild variant="neutral" size="sm">
           <Link href={browseHref}>
             <Search aria-hidden="true" />
             Search scholars
@@ -82,7 +82,7 @@ function AlternativeCard({ scholar }: { scholar: AlternativeScholar }) {
       className="flex h-full flex-col gap-3 p-5"
     >
       <div className="flex items-start gap-3">
-        <span className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary-subtle text-sm font-semibold text-primary-subtle-foreground ring-1 ring-border">
+        <span className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary-subtle text-base font-semibold text-primary-subtle-foreground ring-1 ring-border">
           {scholar.avatarUrl ? (
             <Image src={scholar.avatarUrl} alt="" fill sizes="48px" className="object-cover" />
           ) : (
@@ -100,7 +100,7 @@ function AlternativeCard({ scholar }: { scholar: AlternativeScholar }) {
             </Link>
           </h3>
           {modeLabel && (
-            <p className="flex items-center gap-1 text-xs text-muted-foreground">
+            <p className="flex items-center gap-1 text-base text-muted-foreground">
               <ModeIcon className="size-3.5 shrink-0" aria-hidden="true" />
               {modeLabel}
             </p>
@@ -115,7 +115,7 @@ function AlternativeCard({ scholar }: { scholar: AlternativeScholar }) {
           size="sm"
         />
         {scholar.ratingCount > 0 && (
-          <span className="flex items-center gap-1 text-xs text-muted-foreground">
+          <span className="flex items-center gap-1 text-sm text-muted-foreground">
             <StarRating value={scholar.ratingAvg} starClassName="size-3" />
             <span>
               {scholar.ratingAvg.toFixed(1)} ({scholar.ratingCount})
@@ -125,7 +125,7 @@ function AlternativeCard({ scholar }: { scholar: AlternativeScholar }) {
       </div>
 
       {scholar.headline && (
-        <p className="line-clamp-2 text-sm leading-relaxed text-subtle-foreground">
+        <p className="line-clamp-2 text-base leading-relaxed text-subtle-foreground">
           {scholar.headline}
         </p>
       )}

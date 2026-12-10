@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { AlertTriangle, ChevronDown } from 'lucide-react';
 
 import { Prose } from '@/shared/layout/page-header';
-import { Section } from '@/shared/layout/section';
+import { Band } from './page-kit';
 
 export type LegalHeading = { id: string; label: string };
 
@@ -40,7 +40,7 @@ export function LegalDocument({
         <li key={h.id}>
           <a
             href={`#${h.id}`}
-            className="-ms-px flex gap-3 border-s border-transparent py-1.5 ps-4 text-sm text-muted-foreground transition-colors hover:border-[var(--ornament-gold-line)] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+            className="-ms-px flex gap-3 border-s border-transparent py-2 ps-4 text-base text-muted-foreground transition-colors hover:border-[var(--ornament-gold-line)] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
           >
             <span aria-hidden="true" className="w-5 shrink-0 text-accent-text" data-tabular>
               {String(i + 1).padStart(2, '0')}
@@ -53,12 +53,12 @@ export function LegalDocument({
   );
 
   return (
-    <Section width="default" spacing="md">
+    <Band>
       <div className="grid gap-10 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-16">
         <aside className="lg:sticky lg:top-28 lg:self-start">
           {/* Phone: collapsible. */}
-          <details className="group rounded-xl border border-border bg-surface shadow-xs lg:hidden">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-5 py-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] [&::-webkit-details-marker]:hidden">
+          <details className="group rounded-[18px] border border-border bg-surface lg:hidden">
+            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 rounded-[18px] px-5 py-4 text-base font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] [&::-webkit-details-marker]:hidden">
               On this page
               <ChevronDown
                 className="size-4 text-muted-foreground transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
@@ -78,20 +78,20 @@ export function LegalDocument({
         </aside>
 
         <article className="max-w-3xl min-w-0">
-          <div className="mb-12 flex items-start gap-4 rounded-xl border border-border bg-surface-sunken p-5 text-sm leading-relaxed text-subtle-foreground sm:p-6">
+          <div className="mb-12 flex items-start gap-4 rounded-[18px] border border-border bg-tint p-5 leading-relaxed text-subtle-foreground sm:p-6">
             <span className="grid size-9 shrink-0 place-items-center rounded-full bg-surface ring-1 ring-border">
               <AlertTriangle className="size-4.5 text-accent-text" aria-hidden="true" />
             </span>
             <div className="pt-1.5">{notice}</div>
           </div>
 
-          <Prose className="mx-0 max-w-none! text-[1.0625rem] leading-[1.8] [&_h2]:mt-12 [&_h2]:scroll-mt-28 [&_h2]:border-t [&_h2]:border-border [&_h2]:pt-10 [&_h2]:first:mt-0 [&_h2]:first:border-t-0 [&_h2]:first:pt-0">
+          <Prose className="mx-0 max-w-none! text-lg leading-[1.7] [&_h2]:mt-12 [&_h2]:scroll-mt-28 [&_h2]:border-t [&_h2]:border-border-strong [&_h2]:pt-10 [&_h2]:font-display [&_h2]:font-medium [&_h2]:first:mt-0 [&_h2]:first:border-t-0 [&_h2]:first:pt-0">
             {children}
           </Prose>
 
           {footer}
         </article>
       </div>
-    </Section>
+    </Band>
   );
 }

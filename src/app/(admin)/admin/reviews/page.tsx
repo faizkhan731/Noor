@@ -62,7 +62,7 @@ async function List() {
         title="No reviews written yet"
         actions={
           <>
-            <Button asChild variant="outline">
+            <Button asChild variant="neutral">
               <Link href="/admin/bookings?status=completed">See completed engagements</Link>
             </Button>
             <Button asChild variant="ghost">
@@ -105,7 +105,7 @@ async function List() {
                   <Link
                     href={`/scholars/${r.scholarSlug}`}
                     prefetch={false}
-                    className="font-mono text-xs text-primary underline-offset-4 hover:underline"
+                    className="font-mono text-sm text-primary underline-offset-4 hover:underline"
                   >
                     {r.scholarSlug}
                   </Link>
@@ -116,7 +116,7 @@ async function List() {
                   </Badge>
                 )}
               </div>
-              <span className="text-xs text-muted-foreground">{timeAgo(r.createdAt)}</span>
+              <span className="text-sm text-muted-foreground">{timeAgo(r.createdAt)}</span>
             </div>
 
             {r.title && <p className="font-medium">{r.title}</p>}
@@ -124,7 +124,7 @@ async function List() {
               <p className="max-w-prose text-sm leading-relaxed text-subtle-foreground">{r.body}</p>
             )}
             {r.hiddenReason && (
-              <p className="text-xs text-muted-foreground">Hidden: {r.hiddenReason}</p>
+              <p className="text-sm text-muted-foreground">Hidden: {r.hiddenReason}</p>
             )}
 
             <div className="flex items-center gap-2">

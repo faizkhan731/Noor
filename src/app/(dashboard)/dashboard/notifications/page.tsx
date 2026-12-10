@@ -102,7 +102,7 @@ async function Feed() {
                 </span>
 
                 <div className="min-w-0 flex-1">
-                  <p className={cn('text-sm', isUnread ? 'font-semibold' : 'font-medium')}>
+                  <p className={cn('text-lg', isUnread ? 'font-semibold' : 'font-medium')}>
                     {n.url && isHashHref(n.url) ? (
                       // Plain <a> for a fragment URL — see `isHashHref`.
                       <a href={n.url} className="after:absolute after:inset-0 after:content-['']">
@@ -120,11 +120,11 @@ async function Feed() {
                     )}
                   </p>
                   {n.body && (
-                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{n.body}</p>
+                    <p className="mt-1 text-base leading-relaxed text-muted-foreground">{n.body}</p>
                   )}
                 </div>
 
-                <span className="shrink-0 pt-0.5 text-xs text-muted-foreground" data-tabular>
+                <span className="shrink-0 pt-0.5 text-sm text-muted-foreground" data-tabular>
                   {timeAgo(n.created_at)}
                   {/* The visual "unread" cue is colour, weight and the rail, none of
                       which a screen reader conveys. This does. */}

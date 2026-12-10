@@ -3,7 +3,6 @@ import Image from 'next/image';
 import { getInitials } from '@/lib/format/name';
 import { cn } from '@/lib/utils/cn';
 import { Arch } from '@/shared/islamic/arch';
-import { GeometricPattern } from '@/shared/islamic/geometric-pattern';
 
 /**
  * Arch-framed portrait, falling back to a monogram over geometry.
@@ -35,31 +34,42 @@ export function MonogramAvatar({
   // Honorifics are stripped first — otherwise every Hafiz monograms to "H…".
   const initials = getInitials(name);
 
+  // The v3 avatar (ADR-013): a solid emerald pointed arch with gold initials.
+  // A real photograph keeps the mounted three-arch frame so a face is not
+  // cropped by a thick border.
+  if (!src) {
+    return (
+      <Arch
+        className={cn(
+          'relative shrink-0 bg-[linear-gradient(170deg,var(--color-emerald-600),var(--color-emerald-700))]',
+          className,
+        )}
+      >
+        <span className="@container absolute inset-0 flex items-end justify-center pb-[14%]">
+          <span
+            aria-hidden="true"
+            className="font-display text-[clamp(1.25rem,32cqw,3.5rem)] leading-none font-medium text-[var(--color-gold-400)]"
+          >
+            {initials}
+          </span>
+        </span>
+      </Arch>
+    );
+  }
+
   return (
     <Arch className={cn('shrink-0 bg-[var(--ornament-gold-line)] p-[1.5px]', className)}>
       <Arch className="h-full w-full bg-surface p-[3px]">
         <Arch className="@container h-full w-full bg-primary-subtle">
-          {src ? (
-            <Image
-              src={src}
-              alt=""
-              fill
-              sizes={sizes}
-              quality={90}
-              priority={priority}
-              className="object-cover"
-            />
-          ) : (
-            <>
-              <GeometricPattern motif="rosette8" scale={44} tone="ink" />
-              <span
-                aria-hidden="true"
-                className="absolute inset-0 grid place-items-center pt-[14%] font-display text-[clamp(1rem,34cqw,3.25rem)] leading-none font-medium tracking-wide text-primary-subtle-foreground"
-              >
-                {initials}
-              </span>
-            </>
-          )}
+          <Image
+            src={src}
+            alt=""
+            fill
+            sizes={sizes}
+            quality={90}
+            priority={priority}
+            className="object-cover"
+          />
         </Arch>
       </Arch>
     </Arch>

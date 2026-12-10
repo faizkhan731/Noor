@@ -57,6 +57,16 @@ export function ErrorState({
     >
       {!compact && <GeometricPattern motif="rosette8" scale={104} opacity={0.05} fade="radial" />}
 
+      {!compact && (
+        <span
+          aria-hidden="true"
+          lang="ar"
+          className="relative -mb-2 font-[family-name:var(--font-arabic)] text-5xl leading-none text-accent-text sm:text-6xl"
+        >
+          عُذْرًا
+        </span>
+      )}
+
       <Arch
         bordered
         className={cn(

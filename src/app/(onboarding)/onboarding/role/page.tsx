@@ -5,6 +5,7 @@ import { RoleChooser } from '@/features/auth/components/role-chooser';
 import { ArrivalShell } from '@/features/onboarding/components/arrival-shell';
 import { requireUser } from '@/lib/auth/guards';
 import { optionalNext } from '@/lib/auth/redirect';
+import { Bismillah } from '@/shared/islamic/bismillah';
 import { Skeleton } from '@/shared/ui/skeleton';
 
 export const metadata: Metadata = {
@@ -48,6 +49,7 @@ async function RoleContent({
   return (
     <>
       <div className="mb-8 flex flex-col items-center gap-3 text-center">
+        <Bismillah size="sm" />
         <span className="type-overline">Welcome to Noor</span>
         <h1 className="type-h1 text-balance">
           {firstName ? `Assalamu alaikum, ${firstName}` : 'Assalamu alaikum'}

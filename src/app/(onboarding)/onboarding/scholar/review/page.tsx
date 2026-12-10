@@ -27,7 +27,7 @@ export default function ReviewPage() {
       <WizardHeader promise={false} />
 
       {/* Same landmark fix as the wizard steps — see the comment there. */}
-      <main id="main" className="bg-dawn">
+      <main id="main" className="bg-background">
         <Container className="py-10 sm:py-14">
           <Suspense fallback={<ReviewSkeleton />}>
             <ReviewBody />

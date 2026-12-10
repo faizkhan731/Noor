@@ -66,13 +66,27 @@ export function NotFoundState({
   action?: { href: string; label: string };
 }) {
   return (
-    <div className="bg-dawn relative flex flex-1 items-center overflow-hidden">
+    <div className="bg-background relative flex flex-1 items-center overflow-hidden">
       <GeometricPattern motif="rosette8" scale={104} opacity={0.05} fade="radial" />
       <Container className="relative flex flex-col items-center gap-7 py-24 text-center sm:py-32">
-        <Arch bordered className="grid h-40 w-32 place-items-center bg-primary-subtle text-primary">
-          <GeometricPattern motif="zellige" scale={44} opacity={0.14} />
-          <Compass className="relative size-10" aria-hidden="true" />
-        </Arch>
+        <div className="flex flex-col items-center gap-4">
+          {/* A gentle word, not a verse: "pardon". Display-size Arabic standing
+              alone above the arch — no body copy sits on it (Zone 2). */}
+          <span
+            aria-hidden="true"
+            lang="ar"
+            className="font-[family-name:var(--font-arabic)] text-5xl leading-none text-accent-text sm:text-6xl"
+          >
+            عَفْوًا
+          </span>
+          <Arch
+            bordered
+            className="grid h-36 w-28 place-items-center bg-primary-subtle text-primary"
+          >
+            <GeometricPattern motif="zellige" scale={44} opacity={0.14} />
+            <Compass className="relative size-9" aria-hidden="true" />
+          </Arch>
+        </div>
 
         <h1 className="max-w-[20ch] type-display-lg">{title}</h1>
         <p className="max-w-prose text-lg leading-relaxed text-pretty text-muted-foreground">

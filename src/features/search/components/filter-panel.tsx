@@ -45,7 +45,7 @@ const MADHHAB_OPTIONS = [
 function Group({
   title,
   children,
-  open = true,
+  open,
   count = 0,
 }: {
   title: string;
@@ -54,11 +54,14 @@ function Group({
   count?: number;
 }) {
   return (
-    <details open={open} className="group/g border-b border-border py-4 last:border-b-0">
+    <details
+      open={open ?? count > 0}
+      className="group/g border-b border-border py-1.5 last:border-b-0"
+    >
       <summary
         className={cn(
-          'flex cursor-pointer list-none items-center justify-between gap-3 rounded-md',
-          'text-sm font-semibold text-foreground [&::-webkit-details-marker]:hidden',
+          'flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-md',
+          'text-base font-semibold text-heading [&::-webkit-details-marker]:hidden',
         )}
       >
         <span className="flex items-center gap-2">
@@ -78,7 +81,7 @@ function Group({
           className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open/g:rotate-180 motion-reduce:transition-none"
         />
       </summary>
-      <div className="mt-3 flex flex-col gap-0.5">{children}</div>
+      <div className="mt-1 mb-2 flex flex-col gap-0.5">{children}</div>
     </details>
   );
 }
@@ -91,10 +94,10 @@ function Group({
  * it a pure-CSS state with no client code.
  */
 const ROW =
-  'group/row flex cursor-pointer items-start gap-3 rounded-lg px-2 py-2 text-sm transition-colors hover:bg-surface-sunken -mx-2';
+  'group/row flex min-h-12 cursor-pointer items-start gap-3 rounded-lg px-2 py-2.5 text-base transition-colors hover:bg-surface-sunken -mx-2';
 
 const BOX =
-  'peer size-full cursor-pointer appearance-none border border-border-strong bg-surface shadow-xs ' +
+  'peer size-full cursor-pointer appearance-none border border-input-border bg-surface shadow-xs ' +
   'transition-[background-color,border-color,border-width] duration-150 motion-reduce:transition-none ' +
   'group-hover/row:border-primary/60 checked:border-primary ' +
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]';
@@ -114,7 +117,7 @@ function CheckRow({
 }) {
   return (
     <label className={ROW}>
-      <span className="relative mt-px grid size-[1.125rem] shrink-0 place-items-center">
+      <span className="relative mt-px grid size-5 shrink-0 place-items-center">
         <input
           type="checkbox"
           name={name}
@@ -160,9 +163,9 @@ function RadioRow({
 }) {
   return (
     <label className={cn(ROW, 'items-center')}>
-      <span className="grid size-[1.125rem] shrink-0 place-items-center">
+      <span className="grid size-5 shrink-0 place-items-center">
         {/* The dot is the surface showing through a thick primary border — one
-            element, no overlay, and it inverts correctly in Layl and on ink. */}
+            element, no overlay, and it reads as a filled ring on the ivory ground. */}
         <input
           type="radio"
           name={name}
@@ -234,7 +237,11 @@ export function FilterPanel({
         <input type="hidden" name={KEYS.sort} value={filters.sort} />
       )}
 
-      <Group title="Show only" count={Number(filters.verified) + Number(filters.imamat)}>
+      <Group
+        title="Show only"
+        open
+        count={Number(filters.verified) + Number(filters.imamat)}
+      >
         <CheckRow
           name={KEYS.verified}
           value="1"
@@ -308,7 +315,7 @@ export function FilterPanel({
         />
       </Group>
 
-      <Group title="Format">
+      <Group title="Format" open count={filters.mode ? 1 : 0}>
         <RadioRow name={KEYS.mode} value="" label="Any" checked={!filters.mode} />
         <RadioRow
           name={KEYS.mode}
@@ -348,7 +355,7 @@ export function FilterPanel({
           id={`${idPrefix}-exp`}
           name={KEYS.experience}
           defaultValue={filters.experience ? String(filters.experience) : ''}
-          className="h-10 bg-surface text-sm"
+          className="h-12 bg-surface text-base"
         >
           {EXPERIENCE_OPTIONS.map((o) => (
             <option key={o.value} value={o.value}>
@@ -367,7 +374,7 @@ export function FilterPanel({
           id={`${idPrefix}-budget`}
           name={KEYS.budget}
           defaultValue={budgetValue(filters)}
-          className="h-10 bg-surface text-sm"
+          className="h-12 bg-surface text-base"
         >
           <option value="">Any budget</option>
           {BUDGET_OPTIONS.map((o) => (
@@ -386,7 +393,7 @@ export function FilterPanel({
           id={`${idPrefix}-rating`}
           name={KEYS.minRating}
           defaultValue={filters.minRating ? String(filters.minRating) : ''}
-          className="h-10 bg-surface text-sm"
+          className="h-12 bg-surface text-base"
         >
           {RATING_OPTIONS.map((o) => (
             <option key={o.value} value={o.value}>
@@ -414,7 +421,7 @@ export function FilterPanel({
           id={`${idPrefix}-madhhab`}
           name={KEYS.madhhab}
           defaultValue={filters.madhhab ?? ''}
-          className="h-10 bg-surface text-sm"
+          className="h-12 bg-surface text-base"
         >
           {MADHHAB_OPTIONS.map((o) => (
             <option key={o.value} value={o.value}>

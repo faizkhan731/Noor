@@ -41,7 +41,7 @@ const t = readTokens();
 
 /** Semantic values that are literal rather than a var() alias. */
 const LAYL_SURFACE = parseOklch('oklch(0.245 0.030 168)')!;
-const LAYL_FOREGROUND = parseOklch('oklch(0.955 0.010 120)')!;
+const LAYL_FOREGROUND = parseOklch('oklch(0.955 0.014 95)')!;
 const LAYL_MUTED = parseOklch('oklch(0.72 0.015 140)')!;
 const LAYL_ACCENT_SUBTLE = parseOklch('oklch(0.32 0.050 82)')!;
 const LAYL_SUNKEN = parseOklch('oklch(0.195 0.028 168)')!;
@@ -76,6 +76,117 @@ describe('design tokens are parseable', () => {
     for (const key of ['emerald-600', 'gold-500', 'gold-700', 'sand-50', 'sand-900']) {
       expect(t[key], `missing token --color-${key}`).toBeDefined();
     }
+  });
+});
+
+/**
+ * LIGHT IS THE PRIMARY GATED THEME (ADR-012). The semantic layer is read from the
+ * real `:root` block rather than retyped, so a token edit in globals.css is
+ * measured the moment it lands. Every text-bearing token is crossed with every
+ * ground it can sit on; Layl (`.dark`) below is retired but still held.
+ */
+function rootBlock(): string {
+  const start = CSS.indexOf(':root {');
+  return CSS.slice(CSS.indexOf('{', start), CSS.indexOf('\n}', start));
+}
+const ROOT = rootBlock();
+
+/** A `:root` semantic token as an Oklch, following one level of `var(--color-*)`. */
+function sem(name: string): Oklch {
+  const m = new RegExp(`--${name}:\\s*([^;]+);`).exec(ROOT);
+  if (!m) throw new Error(`:root declares no --${name}`);
+  const value = m[1]!.trim();
+  const alias = /^var\(--color-([a-z0-9-]+)\)$/.exec(value);
+  const parsed = alias ? t[alias[1]!] : parseOklch(value);
+  if (!parsed) throw new Error(`--${name} is not resolvable to an OKLCH colour: ${value}`);
+  return parsed;
+}
+
+describe('LIGHT (ivory · emerald · gold) — every text token on every ground', () => {
+  const grounds: Array<[string, Oklch]> = [
+    ['page (--background)', sem('background')],
+    ['card (--surface)', sem('surface')],
+    ['raised card (--surface-raised)', sem('surface-raised')],
+    ['lacquer crown (--lacquer-top)', sem('lacquer-top')],
+    ['parchment / page foot (--surface-sunken)', sem('surface-sunken')],
+    ['emerald wash (--tint)', sem('tint')],
+  ];
+  const texts: Array<[string, Oklch]> = [
+    ['foreground', sem('foreground')],
+    ['heading', sem('heading')],
+    ['subtle-foreground', sem('subtle-foreground')],
+    ['muted-foreground', sem('muted-foreground')],
+    ['accent-text (gold)', sem('accent-text')],
+    ['primary used as link text', sem('primary')],
+    ['primary-hover used as link text', sem('primary-hover')],
+    ['success-text', sem('success-text')],
+    ['danger-text', sem('danger-text')],
+    ['zellige-text', sem('zellige-text')],
+  ];
+  const matrix = grounds.flatMap(([g, bg]) =>
+    texts.map(([f, fg]) => [`${f} on ${g}`, fg, bg] as const),
+  );
+
+  it.each(matrix)('%s', (_label, fg, bg) => {
+    expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(AA_TEXT);
+  });
+
+  it.each([
+    ['primary button label on --primary', sem('primary-foreground'), sem('primary')],
+    ['primary button label on --primary-hover', sem('primary-foreground'), sem('primary-hover')],
+    // The button gradient starts lighter than --primary: it mixes 14% white in.
+    [
+      'primary button label on the lit top of the gradient',
+      sem('primary-foreground'),
+      { ...sem('primary'), l: sem('primary').l + (1 - sem('primary').l) * 0.14 },
+    ],
+    ['gold button ink on gold-500', t['emerald-950'], t['gold-500']],
+    ['gold button ink on the lit top (gold-300)', t['emerald-950'], t['gold-300']],
+    ['gold button ink on hover (gold-400)', t['emerald-950'], t['gold-400']],
+    ['destructive button label (white on --danger-text)', WHITE, sem('danger-text')],
+    [
+      'primary chip (primary-subtle-foreground on primary-subtle)',
+      sem('primary-subtle-foreground'),
+      sem('primary-subtle'),
+    ],
+    [
+      'gold chip (accent-on-subtle on accent-subtle)',
+      sem('accent-on-subtle'),
+      sem('accent-subtle'),
+    ],
+    ['Sanad document badge (gold-800 on gold-100)', t['gold-800'], t['gold-100']],
+    ['Sanad institution badge (gold-900 on gold-200)', t['gold-900'], t['gold-200']],
+    [
+      'zellige badge (zellige-700 on its glaze)',
+      t['zellige-700'],
+      parseOklch('oklch(0.95 0.03 205)')!,
+    ],
+    ['warning badge (gold-800 on the page)', t['gold-800'], sem('background')],
+    [
+      'active filter chip (primary-foreground on primary)',
+      sem('primary-foreground'),
+      sem('primary'),
+    ],
+  ] as const)('%s', (_label, fg, bg) => {
+    expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(AA_TEXT);
+  });
+
+  it('an input border is a 3:1 non-text indicator on every ground it sits on (WCAG 1.4.11)', () => {
+    for (const [, bg] of grounds.slice(0, 5)) {
+      expect(contrastRatio(sem('input-border'), bg)).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it('the page is ivory, not white, and the card is lighter than the page', () => {
+    // Guards the design intent: a "tidy-up" to #fff would flatten the layering.
+    expect(sem('background').l).toBeLessThan(0.99);
+    expect(sem('surface').l).toBeGreaterThan(sem('background').l);
+    expect(sem('surface-sunken').l).toBeLessThan(sem('background').l);
+  });
+
+  it('body ink is emerald-black, never neutral grey', () => {
+    expect(sem('foreground').c).toBeGreaterThan(0.02);
+    expect(sem('foreground').l).toBeLessThan(0.3);
   });
 });
 
@@ -127,7 +238,7 @@ describe('light theme meets WCAG AA', () => {
   });
 });
 
-describe('Layl (dark) theme meets WCAG AA', () => {
+describe('Layl (retired dark theme, ADR-012) still meets WCAG AA', () => {
   const cases: Array<[string, Oklch, Oklch, number]> = [
     ['body text on background', LAYL_FOREGROUND, t['emerald-950'], AA_TEXT],
     ['body text on raised surface', LAYL_FOREGROUND, LAYL_SURFACE, AA_TEXT],
@@ -189,7 +300,8 @@ describe('focus ring meets WCAG 2.4.11 on every surface it lands on', () => {
 
   const cases: Array<[string, Oklch, Oklch]> = [
     ['ivory page (sand-50)', LIGHT_RING, t['sand-50']],
-    ['white card', LIGHT_RING, WHITE],
+    ['ivory card (--surface)', LIGHT_RING, sem('surface')],
+    ['white', LIGHT_RING, WHITE],
     ['sunken panel (sand-100)', LIGHT_RING, t['sand-100']],
     ['Layl page (emerald-950)', LAYL_RING, t['emerald-950']],
     ['Layl raised surface', LAYL_RING, LAYL_SURFACE],
@@ -297,18 +409,20 @@ describe('focus ring meets WCAG 2.4.11 on every surface it lands on', () => {
  * itself has failed, which is the worst moment for it to be unreadable.
  */
 describe('the global error document is legible without the stylesheet', () => {
-  // Layl only (ADR-009): the page no longer carries an ivory variant.
-  const GE_DARK_BG = parseOklch('oklch(0.16 0.028 168)')!;
-  const GE_DARK_FG = parseOklch('oklch(0.955 0.01 120)')!;
-  const GE_DARK_MUTED = parseOklch('oklch(0.72 0.015 140)')!;
-  const GE_DARK_ACTION = parseOklch('oklch(0.82 0.13 160)')!;
-  const GE_DARK_RING = parseOklch('oklch(0.87 0.1 160)')!;
+  // Light ivory (ADR-012): the same literals the light theme's tokens resolve to.
+  const GE_BG = parseOklch('oklch(0.976 0.007 124)')!;
+  const GE_FG = parseOklch('oklch(0.24 0.034 165)')!;
+  const GE_MUTED = parseOklch('oklch(0.454 0.025 165)')!;
+  const GE_ACTION = parseOklch('oklch(0.469 0.097 164)')!;
+  const GE_RING = parseOklch('oklch(0.533 0.108 164)')!;
+  const GE_LINK_BORDER = parseOklch('oklch(0.63 0.025 158)')!;
 
   const cases: Array<[string, Oklch, Oklch, number]> = [
-    ['body text', GE_DARK_FG, GE_DARK_BG, AA_TEXT],
-    ['supporting text', GE_DARK_MUTED, GE_DARK_BG, AA_TEXT],
-    ['retry button label', GE_DARK_BG, GE_DARK_ACTION, AA_TEXT],
-    ['focus ring', GE_DARK_RING, GE_DARK_BG, 3],
+    ['body text', GE_FG, GE_BG, AA_TEXT],
+    ['supporting text', GE_MUTED, GE_BG, AA_TEXT],
+    ['retry button label', WHITE, GE_ACTION, AA_TEXT],
+    ['focus ring', GE_RING, GE_BG, 3],
+    ['secondary link border', GE_LINK_BORDER, GE_BG, 3],
   ];
 
   it.each(cases)('%s', (_label, fg, bg, min) => {
@@ -318,11 +432,12 @@ describe('the global error document is legible without the stylesheet', () => {
   it('the values measured here are the values the file ships', () => {
     const source = readFileSync(join(SRC, 'app/global-error.tsx'), 'utf8');
     for (const literal of [
-      'oklch(0.16 0.028 168)',
-      'oklch(0.955 0.01 120)',
-      'oklch(0.72 0.015 140)',
-      'oklch(0.82 0.13 160)',
-      'oklch(0.87 0.1 160)',
+      'oklch(0.976 0.007 124)',
+      'oklch(0.24 0.034 165)',
+      'oklch(0.454 0.025 165)',
+      'oklch(0.469 0.097 164)',
+      'oklch(0.533 0.108 164)',
+      'oklch(0.63 0.025 158)',
     ]) {
       expect(source, `global-error.tsx no longer contains ${literal} — remeasure`).toContain(
         literal,
@@ -383,7 +498,7 @@ describe('ink and tint surfaces meet WCAG AA in both themes', () => {
   const INK_DANGER = parseOklch('oklch(0.76 0.15 27)')!;
   const INK_PRIMARY_SUBTLE = parseOklch('oklch(0.32 0.055 167)')!;
   const INK_ACCENT_SUBTLE = parseOklch('oklch(0.32 0.05 82)')!;
-  const TINT_LIGHT = parseOklch('oklch(0.965 0.02 160)')!;
+  const TINT_LIGHT = parseOklch('oklch(0.946 0.017 163)')!;
   const TINT_LAYL = parseOklch('oklch(0.26 0.04 166)')!;
 
   const textOnInk: Array<[string, Oklch]> = [
@@ -471,7 +586,7 @@ describe('ink and tint surfaces meet WCAG AA in both themes', () => {
       '--ink-subtle-foreground: oklch(0.88 0.022 150)',
       '--ink-muted-foreground: oklch(0.8 0.03 155)',
       '--primary-subtle: oklch(0.32 0.055 167)',
-      '--tint: oklch(0.965 0.02 160)',
+      '--tint: oklch(0.946 0.017 163)',
       '--tint: oklch(0.26 0.04 166)',
     ]) {
       expect(CSS, `globals.css no longer contains "${literal}" — remeasure`).toContain(literal);

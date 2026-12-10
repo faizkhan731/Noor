@@ -117,8 +117,8 @@ export function AvatarUploader({
           </>
         )}
         {busy && (
-          <span className="absolute inset-0 grid place-items-center bg-overlay">
-            <Loader2 className="size-5 animate-spin text-white" aria-hidden="true" />
+          <span className="absolute inset-0 grid place-items-center bg-surface/80">
+            <Loader2 className="size-6 animate-spin text-primary" aria-hidden="true" />
           </span>
         )}
       </Arch>

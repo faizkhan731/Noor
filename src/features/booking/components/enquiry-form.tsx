@@ -212,14 +212,14 @@ export function EnquiryForm({
           <CheckCircle2 className="size-5" aria-hidden="true" />
         </span>
         <p className="font-display text-xl leading-snug">Your enquiry is on its way</p>
-        <p className="text-sm leading-relaxed text-muted-foreground">
+        <p className="text-base leading-relaxed text-muted-foreground">
           {scholarName} has been notified. You will see their reply in your enquiries — and neither
           of you sees the other’s contact details until they accept.
         </p>
-        <p className="rounded-md bg-surface-sunken px-2 py-1 font-mono text-xs text-subtle-foreground">
+        <p className="rounded-md bg-surface-sunken px-2 py-1 font-mono text-base text-subtle-foreground">
           Reference {sent}
         </p>
-        <Button asChild variant="outline" size="sm" className="mt-1">
+        <Button asChild variant="neutral" size="md" className="mt-1">
           <Link href="/dashboard/requests">View my enquiries</Link>
         </Button>
       </div>
@@ -228,7 +228,7 @@ export function EnquiryForm({
 
   if (!canBook) {
     return (
-      <p className="rounded-lg border border-border bg-surface-sunken p-4 text-sm leading-relaxed text-muted-foreground">
+      <p className="rounded-lg border border-border bg-surface-sunken p-4 text-base leading-relaxed text-muted-foreground">
         This scholar is not accepting enquiries at the moment.
       </p>
     );
@@ -243,12 +243,14 @@ export function EnquiryForm({
       }}
     >
       <div className="flex flex-col gap-2">
-        <Label htmlFor="service">What do you need?</Label>
+        <Label className="text-lg" htmlFor="service">
+          What do you need?
+        </Label>
         <Select
           id="service"
           value={serviceId}
           onChange={(e) => setServiceId(e.target.value)}
-          className="h-11 text-sm"
+          className="h-11 h-14 text-base"
         >
           {services.map((s) => (
             <option key={s.id} value={s.id}>
@@ -260,25 +262,29 @@ export function EnquiryForm({
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
-          <Label htmlFor="mode">Format</Label>
+          <Label className="text-lg" htmlFor="mode">
+            Format
+          </Label>
           <Select
             id="mode"
             value={mode}
             onChange={(e) => setMode(e.target.value)}
-            className="h-11 text-sm"
+            className="h-11 h-14 text-base"
           >
             <option value="online">Online</option>
             <option value="offline">In person</option>
           </Select>
         </div>
         <div className="flex flex-col gap-2">
-          <Label htmlFor="startsOn">Ideally starting</Label>
+          <Label className="text-lg" htmlFor="startsOn">
+            Ideally starting
+          </Label>
           <Input
             id="startsOn"
             type="date"
             value={startsOn}
             onChange={(e) => setStartsOn(e.target.value)}
-            className="h-11 text-sm"
+            className="h-11 h-14 text-base"
           />
         </div>
       </div>
@@ -294,7 +300,7 @@ export function EnquiryForm({
       */}
       {startsOn && (
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-sm font-medium">Repeats weekly on</legend>
+          <legend className="mb-2 text-base font-medium">Repeats weekly on</legend>
           <div className="flex flex-wrap gap-1.5">
             {WEEKDAYS.map((day) => {
               const on = repeats.includes(day.value);
@@ -302,7 +308,7 @@ export function EnquiryForm({
                 <label
                   key={day.value}
                   className={cn(
-                    'grid h-9 min-w-11 cursor-pointer place-items-center rounded-full border px-3 text-sm font-medium transition-colors',
+                    'grid h-9 min-w-11 cursor-pointer place-items-center rounded-full border px-3 text-base font-medium transition-colors',
                     'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--focus-ring)]',
                     on
                       ? 'border-primary bg-primary text-primary-foreground shadow-xs'
@@ -330,16 +336,18 @@ export function EnquiryForm({
 
           {repeats.length > 0 && (
             <div className="mt-2 flex flex-col gap-2">
-              <Label htmlFor="repeatsUntil">Until (optional)</Label>
+              <Label className="text-lg" htmlFor="repeatsUntil">
+                Until (optional)
+              </Label>
               <Input
                 id="repeatsUntil"
                 type="date"
                 min={startsOn}
                 value={repeatsUntil}
                 onChange={(e) => setRepeatsUntil(e.target.value)}
-                className="h-11 text-sm"
+                className="h-11 h-14 text-base"
               />
-              <p className="text-xs text-muted-foreground">
+              <p className="text-base text-muted-foreground">
                 Leave blank for an open-ended arrangement. Either way this is a proposal — the
                 scholar confirms the schedule when they accept.
               </p>
@@ -349,7 +357,9 @@ export function EnquiryForm({
       )}
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="message">Your message</Label>
+        <Label className="text-lg" htmlFor="message">
+          Your message
+        </Label>
         <Textarea
           id="message"
           value={message}
@@ -359,13 +369,13 @@ export function EnquiryForm({
           placeholder="Who the lessons are for, roughly when suits you, and anything the scholar should know."
           required
         />
-        <p className="text-xs text-muted-foreground">
+        <p className="text-base text-muted-foreground">
           Do not include your phone number — it is shared automatically once {scholarName} accepts.
         </p>
       </div>
 
       {error && (
-        <p role="alert" className="text-sm text-[var(--danger-text)]">
+        <p role="alert" className="text-base text-[var(--danger-text)]">
           {error}
         </p>
       )}
@@ -382,7 +392,7 @@ export function EnquiryForm({
       {/* Shown to everyone, because the form no longer knows who is signed in.
           Reassurance costs a signed-in reader one line; a signed-out one who
           did not know would abandon a half-written message. */}
-      <p className="text-center text-xs text-muted-foreground">
+      <p className="text-center text-base text-muted-foreground">
         If you are not signed in yet, your message is kept while you do.
       </p>
     </form>

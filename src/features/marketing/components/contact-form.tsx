@@ -164,6 +164,7 @@ export function ContactForm() {
             <div className="flex flex-col gap-2">
               <Label htmlFor="contact-name">Your name</Label>
               <Input
+                className="min-h-14 text-lg"
                 id="contact-name"
                 name="name"
                 autoComplete="name"
@@ -183,6 +184,7 @@ export function ContactForm() {
             <div className="flex flex-col gap-2">
               <Label htmlFor="contact-email">Email</Label>
               <Input
+                className="min-h-14 text-lg"
                 id="contact-email"
                 name="email"
                 type="email"
@@ -205,6 +207,7 @@ export function ContactForm() {
           <div className="flex flex-col gap-2">
             <Label htmlFor="contact-topic">What is this about?</Label>
             <Select
+              className="min-h-14 text-lg"
               id="contact-topic"
               name="topic"
               value={topic}
@@ -231,6 +234,7 @@ export function ContactForm() {
           <div className="flex flex-col gap-2">
             <Label htmlFor="contact-message">Message</Label>
             <Textarea
+              className="text-lg"
               id="contact-message"
               name="message"
               rows={6}

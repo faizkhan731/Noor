@@ -50,13 +50,13 @@ export function EmailPreference({ initial }: { initial: boolean }) {
           <BellRing className="size-5" />
         </span>
         <div className="min-w-0">
-          <p className="type-overline">Notifications</p>
+          <p className="text-base font-semibold text-accent-text">Notifications</p>
           <h2 className="mt-1 type-h3">Email</h2>
         </div>
       </div>
 
       <label className="mt-5 flex cursor-pointer items-start justify-between gap-6 rounded-lg border border-border p-4 transition-colors hover:bg-surface-sunken/70">
-        <span className="text-sm leading-relaxed text-subtle-foreground">
+        <span className="text-base leading-relaxed text-subtle-foreground">
           <span className="block font-medium text-foreground">
             Email me about enquiries, messages and reviews
           </span>
@@ -84,14 +84,14 @@ export function EmailPreference({ initial }: { initial: boolean }) {
       </label>
 
       {pending && (
-        <p className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
+        <p className="mt-3 flex items-center gap-2 text-base text-muted-foreground">
           <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
           Saving…
         </p>
       )}
 
       {error && (
-        <p role="alert" className="mt-3 text-sm text-[var(--danger-text)]">
+        <p role="alert" className="mt-3 text-base text-[var(--danger-text)]">
           {error}
         </p>
       )}

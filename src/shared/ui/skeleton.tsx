@@ -21,7 +21,6 @@ export function Skeleton({ className, ...props }: ComponentProps<'div'>) {
         // A band of light rather than a band of shade: on the warm sunken
         // surface a white sweep reads as sheen, a dark one as a smudge.
         'after:bg-gradient-to-r after:from-transparent after:via-white/70 after:to-transparent',
-        'dark:after:via-white/[0.06]',
         'motion-reduce:after:hidden',
         className,
       )}

@@ -64,7 +64,7 @@ async function List() {
             <Button asChild>
               <Link href="/dashboard/my-requests/new">Post a request</Link>
             </Button>
-            <Button asChild variant="outline">
+            <Button asChild variant="neutral">
               <Link href="/scholars">Search teachers instead</Link>
             </Button>
           </>
@@ -122,7 +122,7 @@ async function List() {
                   </ul>
                 )}
 
-                <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-muted-foreground">
                   <span>Posted {timeAgo(r.createdAt)}</span>
                   <span aria-hidden="true">·</span>
                   <span className="font-mono">{r.reference}</span>
@@ -132,8 +132,8 @@ async function List() {
               <span
                 className={
                   r.applicationCount > 0
-                    ? 'inline-flex shrink-0 items-center gap-1.5 self-start rounded-full bg-primary-subtle px-3 py-1 text-sm font-medium text-primary-subtle-foreground sm:self-center'
-                    : 'inline-flex shrink-0 items-center gap-1.5 self-start text-sm text-muted-foreground sm:self-center'
+                    ? 'inline-flex shrink-0 items-center gap-1.5 self-start rounded-full bg-primary-subtle px-3 py-1 text-base font-medium text-primary-subtle-foreground sm:self-center'
+                    : 'inline-flex shrink-0 items-center gap-1.5 self-start text-base text-muted-foreground sm:self-center'
                 }
               >
                 <Users className="size-4" aria-hidden="true" />

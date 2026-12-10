@@ -33,8 +33,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: '/',
     scope: '/',
     display: 'browser',
-    background_color: BROWSER_THEME_COLOR.dark,
-    theme_color: BROWSER_THEME_COLOR.dark,
+    background_color: BROWSER_THEME_COLOR.light,
+    theme_color: BROWSER_THEME_COLOR.light,
     categories: ['education', 'lifestyle'],
     icons: [
       // The one icon that exists as a real asset. Listing a 192px and a 512px PNG

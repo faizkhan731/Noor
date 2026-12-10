@@ -68,13 +68,13 @@ export function RoleChooser({
                 className={cn(
                   // The whole card is the hit target; the radio inside is real
                   // but visually hidden, so the focus ring is drawn here.
-                  'relative flex lift press cursor-pointer flex-col gap-4 rounded-xl border p-6',
+                  'relative flex lift press min-h-11 cursor-pointer flex-col gap-4 rounded-xl border p-6 sm:p-7',
                   'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--focus-ring)]',
                   // Selection changes the silhouette (ring) and adds a filled
                   // tick, so it never rests on colour alone (WCAG 1.4.1).
                   selected
-                    ? 'border-primary bg-tint shadow-md ring-1 ring-primary'
-                    : 'border-border bg-surface shadow-xs hover:border-border-strong',
+                    ? 'border-primary bg-primary-subtle shadow-md ring-2 ring-primary'
+                    : 'border-input-border bg-surface shadow-xs hover:edge-gold',
                 )}
               >
                 <input
@@ -92,20 +92,20 @@ export function RoleChooser({
                   <span
                     aria-hidden="true"
                     className={cn(
-                      'grid size-6 shrink-0 place-items-center rounded-full border transition-colors',
+                      'grid size-7 shrink-0 place-items-center rounded-full border transition-colors',
                       selected
                         ? 'border-primary bg-primary text-primary-foreground'
-                        : 'border-border-strong bg-surface',
+                        : 'border-input-border bg-surface',
                     )}
                   >
                     {selected && <Check className="size-3.5" strokeWidth={3} />}
                   </span>
                 </span>
                 <span className="flex flex-col gap-1.5">
-                  <span className="font-display text-xl leading-tight tracking-[-0.01em] text-foreground">
+                  <span className="font-display text-2xl leading-tight tracking-[-0.01em] text-heading">
                     {c.title}
                   </span>
-                  <span className="text-sm leading-relaxed text-subtle-foreground">{c.body}</span>
+                  <span className="text-base leading-relaxed text-subtle-foreground">{c.body}</span>
                 </span>
                 <span className="mt-auto pt-1">
                   <Badge variant={selected ? 'primary' : 'neutral'} size="sm">
@@ -154,7 +154,7 @@ export function RoleChooser({
         )}
       </Button>
 
-      <p className="text-center text-xs text-muted-foreground">
+      <p className="text-center text-sm text-muted-foreground">
         You can do both later — this only decides where we take you next.
       </p>
     </div>

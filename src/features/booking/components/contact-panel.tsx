@@ -31,7 +31,7 @@ export function ContactPanel({
     return (
       <div className="flex items-start gap-3 rounded-lg border border-border bg-surface-sunken p-4">
         <Lock className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <div className="text-sm leading-relaxed">
+        <div className="text-base leading-relaxed">
           <p className="font-medium text-foreground">{copy.title}</p>
           <p className="mt-1 text-muted-foreground">{copy.body}</p>
         </div>
@@ -43,7 +43,7 @@ export function ContactPanel({
     <div className="flex flex-col gap-3 rounded-lg border border-primary/20 bg-primary-subtle/40 p-4">
       <div className="flex items-start gap-3">
         <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-        <p className="text-sm leading-relaxed">
+        <p className="text-base leading-relaxed">
           <span className="font-medium text-foreground">Contact details unlocked</span>
           <span className="block text-muted-foreground">
             Shared because this enquiry was accepted. Please use them only for this engagement.
@@ -51,7 +51,7 @@ export function ContactPanel({
         </p>
       </div>
 
-      <dl className="flex flex-col gap-2 text-sm">
+      <dl className="flex flex-col gap-2 text-base">
         <div className="flex items-center gap-2">
           <dt className="sr-only">Name</dt>
           <dd className="font-medium text-foreground">{contact.fullName}</dd>
@@ -85,7 +85,7 @@ export function ContactPanel({
           </div>
         )}
         {!contact.phone && (
-          <p className="text-xs text-muted-foreground">
+          <p className="text-base text-muted-foreground">
             They have not added a phone number — email is the way to reach them.
           </p>
         )}

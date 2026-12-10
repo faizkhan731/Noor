@@ -1,18 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
-import {
-  ArrowRight,
-  BadgeCheck,
-  Briefcase,
-  ChevronRight,
-  Clock,
-  FileText,
-  Lock,
-  MapPin,
-  MessageSquare,
-  Star,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, FileText, Lock, MessageSquare, Star } from 'lucide-react';
 
 import { EnquiryForm } from '@/features/booking/components/enquiry-form';
 import { ReportControl } from '@/features/moderation/components/report-control';
@@ -26,8 +15,11 @@ import {
   ReviewsSection,
   SchoolOfThought,
   ServicesSection,
+  TitleArabic,
   TitlePills,
+  VerificationLedger,
 } from '@/features/scholars/components/profile-sections';
+import { VerifiedLine } from '@/features/scholars/components/verified-line';
 import { ScholarCard } from '@/features/scholars/components/scholar-card';
 import {
   getScholarBySlug,
@@ -41,12 +33,8 @@ import { formatFromRate } from '@/lib/format/money';
 import { stripHonorifics } from '@/lib/format/name';
 import { breadcrumbLd, jsonLdScript } from '@/lib/seo/json-ld';
 import { NotFoundState } from '@/shared/feedback/not-found-state';
-import { GeometricPattern } from '@/shared/islamic/geometric-pattern';
-import { MihrabFrame } from '@/shared/islamic/mihrab-frame';
-import { SanadBadge } from '@/shared/islamic/sanad-badge';
 import { Container } from '@/shared/layout/container';
 import { Section } from '@/shared/layout/section';
-import { Enter } from '@/shared/motion/enter';
 import { Stagger } from '@/shared/motion/stagger';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent } from '@/shared/ui/card';
@@ -189,170 +177,127 @@ export default async function ScholarProfilePage(props: PageProps<'/scholars/[sl
         }}
       />
 
-      {/* ── Hero ─────────────────────────────────────────────────────────── */}
+      {/* ── Header block ─────────────────────────────────────────────────── */}
       {/*
-        Ink, centred, and framed like a niche — the profile's portrait stands
-        where a mihrab would. Same grammar as PageHeader (ink, vignetted geometry,
-        niches in the `xl:` margins, the entrance sequence), so a profile reads as
-        part of the site rather than a template.
-
-        The muqarnas that used to close this band is gone (ADR-008: one
-        full-bleed band per page at most, and a profile has no register change to
-        spend it on). The ink's gold hairline is the separator.
+        ADR-013: a plain header on the page ground — back link, the arch avatar,
+        the name, one line about them, and the verified line as text. The Arabic
+        title is the only ornament. The single primary action is "Send an
+        enquiry"; save and résumé are neutral beside it.
       */}
-      <header className="grain relative overflow-hidden border-b border-[var(--ornament-gold-line)] surface-ink">
-        {/* Zone 2: the quiet tier, vignetted to nothing under the name. */}
-        <GeometricPattern
-          motif="zellige"
-          scale={120}
-          tone="ink-quiet"
-          strokeWidth={1.3}
-          fade="vignette"
-        />
-        <MihrabFrame
-          variant="mihrab"
-          className="start-[5%] bottom-0 hidden h-[72%] max-h-80 w-auto xl:block xl:aspect-[5/7]"
-        />
-        <MihrabFrame
-          variant="mihrab"
-          className="end-[5%] bottom-0 hidden h-[72%] max-h-80 w-auto xl:block xl:aspect-[5/7]"
-        />
-
-        <Container className="relative flex flex-col items-center gap-5 pt-8 pb-14 text-center sm:pb-20">
+      <header>
+        <Container className="flex flex-col gap-6 pt-4 pb-10 sm:pb-14">
           <nav aria-label="Breadcrumb" className="self-stretch text-start">
-            <ol className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
-              <li>
-                <Link href="/scholars" className="link-underline hover:text-foreground">
-                  Scholars
-                </Link>
-              </li>
-              {scholar.cityName && (
-                <>
-                  <li aria-hidden="true">
-                    <ChevronRight className="size-3.5 rtl:-scale-x-100" />
-                  </li>
-                  <li>{scholar.cityName}</li>
-                </>
-              )}
-              <li aria-hidden="true">
-                <ChevronRight className="size-3.5 rtl:-scale-x-100" />
-              </li>
-              <li aria-current="page" className="max-w-[24ch] truncate text-subtle-foreground">
-                {scholar.fullName}
-              </li>
-            </ol>
+            <Link
+              href="/scholars"
+              className="inline-flex min-h-12 items-center gap-1.5 text-base font-semibold text-primary hover:underline"
+            >
+              <ArrowLeft className="size-4 rtl:-scale-x-100" aria-hidden="true" />
+              {scholar.cityName ? `Back to teachers in ${scholar.cityName}` : 'Back to teachers'}
+            </Link>
           </nav>
 
-          <Enter step={0} className="mt-2">
+          <div className="flex flex-col items-center gap-8 text-center sm:flex-row sm:items-center sm:gap-10 sm:text-start">
             <MonogramAvatar
               name={scholar.fullName}
               src={scholar.avatarUrl}
               priority
               sizes="176px"
-              className="h-48 w-[9.25rem] sm:h-56 sm:w-[10.75rem]"
+              className="h-[12rem] w-[10rem] lg:h-[12.9rem] lg:w-[10.6rem]"
             />
-          </Enter>
 
-          <Enter step={1} className="flex flex-col items-center gap-3">
-            <SanadBadge
-              level={scholar.verificationLevel}
-              verifiedAt={scholar.verifiedAt}
-              size="lg"
-            />
-          </Enter>
-
-          <Enter lcp step={2} as="h1" className="max-w-[22ch] type-display-lg text-balance">
-            {scholar.fullName}
-          </Enter>
-
-          <Enter step={3} className="flex flex-col items-center gap-4">
-            <TitlePills titles={scholar.titles} />
-            {scholar.headline && (
-              <p className="type-lede max-w-2xl text-pretty text-subtle-foreground">
-                {scholar.headline}
+            <div className="flex min-w-0 flex-1 flex-col items-center gap-3 sm:items-start">
+              <h1 className="type-display-lg max-w-[22ch] text-balance text-heading">
+                {scholar.fullName}
+              </h1>
+              <TitlePills titles={scholar.titles} />
+              {scholar.headline && (
+                <p className="max-w-2xl text-xl text-pretty text-subtle-foreground">
+                  {scholar.headline}
+                </p>
+              )}
+              <p className="text-base text-subtle-foreground">
+                {[
+                  location,
+                  scholar.teachesOnline && scholar.teachesOffline
+                    ? 'Teaches online and in person'
+                    : scholar.teachesOnline
+                      ? 'Teaches online'
+                      : 'Teaches in person',
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
               </p>
-            )}
-          </Enter>
+              <VerifiedLine
+                size="lg"
+                level={scholar.verificationLevel}
+                verifiedAt={scholar.verifiedAt}
+                className="justify-center text-center sm:justify-start sm:text-start"
+              />
+              <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-base text-muted-foreground sm:justify-start">
+                {scholar.yearsExperience != null && (
+                  <span data-tabular>{scholar.yearsExperience} years’ experience</span>
+                )}
+                {/* Rendered only when stated. `null` means the scholar declined,
+                    and a declined answer must show as nothing. */}
+                {scholar.maritalStatus && (
+                  <span>{MARITAL_STATUS_LABEL[scholar.maritalStatus]}</span>
+                )}
+                {scholar.ratingCount > 0 ? (
+                  <span className="flex items-center gap-1.5">
+                    <Star
+                      className="size-4 fill-[var(--color-gold-500)] text-[var(--color-gold-600)]"
+                      aria-hidden="true"
+                    />
+                    <span className="font-semibold text-foreground" data-tabular>
+                      {scholar.ratingAvg.toFixed(1)}
+                    </span>
+                    <span data-tabular>
+                      ({scholar.ratingCount} {scholar.ratingCount === 1 ? 'review' : 'reviews'})
+                    </span>
+                  </span>
+                ) : (
+                  <span>No reviews yet</span>
+                )}
+                {scholar.responseRate != null && (
+                  <span>Replies to {Math.round(scholar.responseRate * 100)}% of enquiries</span>
+                )}
+              </div>
 
-          <Enter
-            step={4}
-            className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-subtle-foreground"
-          >
-            {location && (
-              <span className="flex items-center gap-1.5">
-                <MapPin className="size-4 text-[var(--accent-text)]" aria-hidden="true" />
-                {location}
-              </span>
-            )}
-            {scholar.yearsExperience != null && (
-              <span className="flex items-center gap-1.5" data-tabular>
-                <Briefcase className="size-4 text-[var(--accent-text)]" aria-hidden="true" />
-                {scholar.yearsExperience} years’ experience
-              </span>
-            )}
-            {/* Rendered only when stated. `null` means the scholar declined,
-                and a declined answer must show as nothing — not as
-                "Single", and not as an empty slot inviting the reader to
-                wonder. */}
-            {scholar.maritalStatus && <span>{MARITAL_STATUS_LABEL[scholar.maritalStatus]}</span>}
-            {scholar.ratingCount > 0 ? (
-              <span className="flex items-center gap-1.5">
-                <Star
-                  className="size-4 fill-[var(--color-gold-400)] text-[var(--color-gold-400)]"
-                  aria-hidden="true"
-                />
-                <span className="font-semibold text-foreground" data-tabular>
-                  {scholar.ratingAvg.toFixed(1)}
-                </span>
-                <span data-tabular>
-                  ({scholar.ratingCount} {scholar.ratingCount === 1 ? 'review' : 'reviews'})
-                </span>
-              </span>
-            ) : (
-              <span>No reviews yet</span>
-            )}
-            {scholar.responseRate != null && (
-              <span className="flex items-center gap-1.5">
-                <Clock className="size-4 text-[var(--accent-text)]" aria-hidden="true" />
-                Replies to {Math.round(scholar.responseRate * 100)}% of enquiries
-              </span>
-            )}
-          </Enter>
+              <div className="mt-2 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
+                <Button asChild>
+                  <a href="#enquire">
+                    <MessageSquare aria-hidden="true" />
+                    Send an enquiry
+                  </a>
+                </Button>
+                {/* The one per-visitor thing in the header, so the one boundary in it.
+                    The fallback holds the button's exact box so the row does not reflow. */}
+                <Suspense fallback={<ProfileSaveFallback />}>
+                  <ProfileSave scholarId={scholar.id} scholarName={scholar.fullName} />
+                </Suspense>
+                <Button asChild variant="neutral">
+                  <Link href={`/scholars/${scholar.slug}/resume`}>
+                    <FileText aria-hidden="true" />
+                    Printable résumé
+                  </Link>
+                </Button>
+              </div>
+            </div>
 
-          <Enter
-            step={5}
-            className="mt-3 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center"
-          >
-            <Button asChild size="lg" shape="pill" variant="gold">
-              <a href="#enquire">
-                <MessageSquare aria-hidden="true" />
-                Send an enquiry
-              </a>
-            </Button>
-            {/* The one per-visitor thing in the hero, so the one boundary in it.
-                Everything around it stays in the cached shell; the fallback holds
-                the button's exact box so the row does not reflow (UF-1). */}
-            <Suspense fallback={<ProfileSaveFallback />}>
-              <ProfileSave scholarId={scholar.id} scholarName={scholar.fullName} />
-            </Suspense>
-            <Button asChild size="lg" shape="pill" variant="outline">
-              <Link href={`/scholars/${scholar.slug}/resume`}>
-                <FileText aria-hidden="true" />
-                Printable résumé
-              </Link>
-            </Button>
-          </Enter>
+            <TitleArabic titles={scholar.titles} />
+          </div>
         </Container>
       </header>
 
       {/* ── Body ─────────────────────────────────────────────────────────── */}
-      <Container className="py-12 sm:py-16">
+      <Container className="pt-4 pb-28 sm:pt-6 lg:pb-16">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_24rem] xl:gap-16">
-          <div className="flex min-w-0 flex-col gap-14 sm:gap-16">
-            <AtAGlance scholar={scholar} />
-            <AboutSection scholar={scholar} />
-            <CredentialsSection scholar={scholar} />
+          <div className="flex min-w-0 flex-col gap-12 sm:gap-14">
+            <VerificationLedger scholar={scholar} />
             <ServicesSection scholar={scholar} />
+            <AboutSection scholar={scholar} />
+            <AtAGlance scholar={scholar} />
+            <CredentialsSection scholar={scholar} />
             <AvailabilitySection scholar={scholar} />
             {/* One report affordance per review (PRD TS-5). Injected as a slot
                 rather than imported inside `features/scholars`, which may not
@@ -403,23 +348,20 @@ export default async function ScholarProfilePage(props: PageProps<'/scholars/[sl
             whole (the facts moved to <AtAGlance> for that reason).
           */}
           <aside id="enquire" className="scroll-mt-24" aria-labelledby="enquire-title">
-            <Card variant="raised" className="edge-gold lg:sticky lg:top-24">
-              <div className="rounded-t-xl border-b border-border bg-tint px-6 pt-5 pb-5">
-                <h2 id="enquire-title" className="type-overline">
+            <Card
+              variant="flat"
+              className="rounded-[var(--radius-xl)] shadow-[0_24px_50px_-32px_rgb(11_77_58/0.55)] lg:sticky lg:top-24"
+            >
+              <div className="border-b border-border px-6 pt-6 pb-5">
+                <h2 id="enquire-title" className="sr-only">
                   Enquire with {shortName}
                 </h2>
-                {fromRate ? (
-                  <p className="mt-2 font-display text-3xl leading-tight">{fromRate}</p>
-                ) : (
-                  <p className="mt-2 font-display text-2xl leading-tight">Rates on request</p>
-                )}
-                <p className="mt-3 flex items-start gap-2 text-xs leading-relaxed font-medium text-foreground">
-                  <BadgeCheck className="mt-px size-3.5 shrink-0 text-primary" aria-hidden="true" />
-                  Free to ask. Sending an enquiry costs you nothing.
+                <p className="font-display text-3xl leading-tight text-heading">
+                  {fromRate ?? 'On request'}
                 </p>
-                <p className="mt-1.5 flex items-start gap-2 text-xs leading-relaxed text-subtle-foreground">
-                  <Lock className="mt-px size-3.5 shrink-0" aria-hidden="true" />
-                  Neither of you sees the other’s phone or email until {shortName} accepts.
+                <p className="mt-3 flex items-start gap-2 text-base text-subtle-foreground">
+                  <Lock className="mt-1 size-4 shrink-0 text-primary" aria-hidden="true" />
+                  Free to ask. Your phone and email stay private until {shortName} accepts.
                 </p>
               </div>
               <CardContent className="flex flex-col gap-4 p-6">
@@ -439,7 +381,7 @@ export default async function ScholarProfilePage(props: PageProps<'/scholars/[sl
                     reads the same public projection this page does (TS-1). */}
                 <Link
                   href={`/scholars/${scholar.slug}/resume`}
-                  className="flex items-center justify-center gap-1.5 border-t border-border pt-4 text-sm font-medium text-primary underline-offset-4 hover:underline"
+                  className="flex min-h-12 items-center justify-center gap-1.5 border-t border-border pt-4 text-base font-semibold text-primary underline-offset-4 hover:underline"
                 >
                   <FileText className="size-4" aria-hidden="true" />
                   Printable résumé
@@ -449,6 +391,26 @@ export default async function ScholarProfilePage(props: PageProps<'/scholars/[sl
           </aside>
         </div>
       </Container>
+
+      {/* ── Mobile action bar ───────────────────────────────────────────── */}
+      {/* Below `lg:` the enquiry card is far down the page, so the one action
+          that matters is pinned. Desktop has the sticky card instead. */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3">
+          <p className="flex min-w-0 flex-col">
+            <span className="text-sm text-muted-foreground">Fees</span>
+            <span className="truncate font-display text-lg leading-tight">
+              {fromRate ?? 'On request'}
+            </span>
+          </p>
+          <Button asChild className="shrink-0">
+            <a href="#enquire">
+              <MessageSquare aria-hidden="true" />
+              Enquire
+            </a>
+          </Button>
+        </div>
+      </div>
 
       {/* ── Similar ──────────────────────────────────────────────────────── */}
       {similar.length > 0 && (

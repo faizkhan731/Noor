@@ -51,8 +51,8 @@ export function RequestStatusActions({ request }: { request: OwnRequest }) {
 
       {removed && request.status !== 'withdrawn' && request.status !== 'fulfilled' && (
         <Button
-          variant="outline"
-          size="sm"
+          variant="neutral"
+          size="md"
           disabled={pending}
           onClick={() => set('fulfilled', 'Marked as filled. Congratulations.')}
         >
@@ -63,8 +63,8 @@ export function RequestStatusActions({ request }: { request: OwnRequest }) {
       {!removed && request.status === 'open' && (
         <>
           <Button
-            variant="outline"
-            size="sm"
+            variant="neutral"
+            size="md"
             disabled={pending}
             onClick={() => set('paused', 'Paused — teachers can no longer reply.')}
           >
@@ -72,8 +72,8 @@ export function RequestStatusActions({ request }: { request: OwnRequest }) {
             Pause
           </Button>
           <Button
-            variant="outline"
-            size="sm"
+            variant="neutral"
+            size="md"
             disabled={pending}
             onClick={() => set('fulfilled', 'Marked as filled. Congratulations.')}
           >
@@ -84,7 +84,7 @@ export function RequestStatusActions({ request }: { request: OwnRequest }) {
 
       {!removed && (request.status === 'paused' || request.status === 'expired') && (
         <Button
-          size="sm"
+          size="md"
           disabled={pending}
           onClick={() => set('open', 'Live again — matching teachers have been notified.')}
         >
@@ -96,7 +96,7 @@ export function RequestStatusActions({ request }: { request: OwnRequest }) {
       {request.status !== 'withdrawn' && request.status !== 'fulfilled' && (
         <Button
           variant="ghost"
-          size="sm"
+          size="md"
           disabled={pending}
           onClick={() => set('withdrawn', 'Request closed.')}
         >

@@ -76,7 +76,7 @@ export function RequestCard({ request, href }: { request: RequestCardData; href:
           )}
         </ul>
 
-        <dl className="flex flex-col gap-2 text-sm text-subtle-foreground">
+        <dl className="flex flex-col gap-2 text-base text-subtle-foreground">
           <Fact icon={<Users className="size-4" aria-hidden="true" />} label="For">
             {AUDIENCE_LABEL[request.audience] ?? request.audience}
             {request.learnerCount
@@ -112,12 +112,12 @@ export function RequestCard({ request, href }: { request: RequestCardData; href:
         </dl>
 
         {request.notes && (
-          <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+          <p className="line-clamp-2 text-base leading-relaxed text-muted-foreground">
             {request.notes}
           </p>
         )}
 
-        <div className="mt-auto flex items-center justify-between gap-3 pt-1 text-xs text-muted-foreground">
+        <div className="mt-auto flex items-center justify-between gap-3 pt-1 text-sm text-muted-foreground">
           <span>{timeAgo(request.createdAt)}</span>
           <span>
             {request.applicationCount === 0

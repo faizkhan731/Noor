@@ -53,7 +53,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         }
       />
 
-      <div className="mx-auto flex w-full max-w-[90rem] flex-1 flex-col px-4 sm:px-6 lg:flex-row lg:gap-10 lg:px-8">
+      <div className="mx-auto flex w-full max-w-[90rem] flex-1 flex-col px-4 sm:px-6 lg:flex-row lg:gap-10 lg:ps-0 lg:pe-8">
         <Suspense fallback={<SidebarFallback />}>
           <Sidebar />
         </Suspense>
@@ -87,13 +87,13 @@ function SidebarFallback() {
   return (
     <div
       aria-hidden="true"
-      className="sticky top-18 hidden h-[calc(100dvh-4.5rem)] w-60 shrink-0 border-e border-border py-8 pe-5 lg:block"
+      className="sticky top-18 hidden h-[calc(100dvh-4.5rem)] w-72 shrink-0 border-e border-border bg-surface px-4 py-8 lg:block"
     >
       {/* Same geometry as the real rail: the role line, then the items. */}
-      <Skeleton className="mx-3 mb-6 h-4 w-24" />
+      <Skeleton className="mx-4 mb-5 h-5 w-24" />
       <div className="flex flex-col gap-2">
         {Array.from({ length: 8 }, (_, i) => (
-          <Skeleton key={i} className="h-10 rounded-lg" />
+          <Skeleton key={i} className="h-12 rounded-xl" />
         ))}
       </div>
     </div>

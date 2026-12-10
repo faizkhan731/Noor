@@ -2,7 +2,14 @@ import { cn } from '@/lib/utils/cn';
 import { petal, regularPolygon, rotations, starPoints } from './geometry';
 
 export type PatternMotif =
-  'rosette8' | 'girih' | 'zellige' | 'stars' | 'rosette12' | 'islimi' | 'strapwork';
+  | 'rosette8'
+  | 'girih'
+  | 'zellige'
+  | 'stars'
+  | 'rosette12'
+  | 'islimi'
+  | 'strapwork'
+  | 'star-lattice';
 
 /**
  * Where the ornament's colour and alpha come from.
@@ -226,6 +233,25 @@ export function GeometricPattern({
                   <circle cx={s} cy={0} r={h * 0.1} strokeOpacity="0.5" />
                   <circle cx={0} cy={s} r={h * 0.1} strokeOpacity="0.5" />
                   <circle cx={s} cy={s} r={h * 0.1} strokeOpacity="0.5" />
+                </>
+              )}
+
+              {motif === 'star-lattice' && (
+                <>
+                  {/* A true eight-point-star tessellation: a khatim at the
+                      centre whose points reach the edge midpoints, quarter
+                      khatim at the corners, and the connecting kite/square
+                      grid between them. Reads as girih; tiles seamlessly. */}
+                  <polygon points={starPoints(h, h, h * 0.92, h * 0.5)} />
+                  <polygon points={regularPolygon(h, h, h * 0.4, 8, Math.PI / 8)} />
+                  <polygon points={starPoints(0, 0, h * 0.92, h * 0.5)} />
+                  <polygon points={starPoints(s, 0, h * 0.92, h * 0.5)} />
+                  <polygon points={starPoints(0, s, h * 0.92, h * 0.5)} />
+                  <polygon points={starPoints(s, s, h * 0.92, h * 0.5)} />
+                  <path
+                    d={`M${h},${h * 0.08} L${h},${-h * 0.08} M${h},${s - h * 0.08} L${h},${s + h * 0.08}`}
+                    strokeOpacity="0.5"
+                  />
                 </>
               )}
 

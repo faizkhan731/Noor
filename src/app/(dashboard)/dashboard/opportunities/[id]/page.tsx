@@ -144,7 +144,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
 
             {request.notes && (
               <div className="flex flex-col gap-2 border-t border-border pt-5">
-                <h2 className="type-overline">In their words</h2>
+                <h2 className="text-base font-semibold text-accent-text">In their words</h2>
                 <p className="leading-relaxed whitespace-pre-line text-subtle-foreground">
                   {request.notes}
                 </p>
@@ -157,7 +157,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
                 could not be reported. Outside the facts above, at the foot of
                 the card, so it is findable without competing with "Reply". */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-              <p className="text-xs text-muted-foreground">
+              <p className="text-base text-muted-foreground">
                 Something wrong with this request? Our moderators will look at it.
               </p>
               <ReportControl
@@ -181,10 +181,10 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
               <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--color-success)]/15">
                 <Check className="size-5 text-[var(--success-text)]" aria-hidden="true" />
               </span>
-              <p className="flex-1 text-sm">
+              <p className="flex-1 text-base">
                 Your reply is with them. You will be notified if they shortlist you.
               </p>
-              <Button asChild variant="outline" size="sm">
+              <Button asChild variant="neutral" size="md">
                 <Link href="/dashboard/applications">My applications</Link>
               </Button>
             </div>
@@ -217,8 +217,8 @@ function Fact({
         {icon}
       </span>
       <div className="min-w-0">
-        <p className="text-xs text-muted-foreground">{label}</p>
-        <p className="mt-0.5 text-sm font-medium">{children}</p>
+        <p className="text-base text-muted-foreground">{label}</p>
+        <p className="mt-0.5 text-base font-medium">{children}</p>
       </div>
     </div>
   );

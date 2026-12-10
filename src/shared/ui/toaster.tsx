@@ -1,6 +1,5 @@
 'use client';
 
-import { useTheme } from 'next-themes';
 import { Toaster as Sonner } from 'sonner';
 
 /**
@@ -21,11 +20,9 @@ import { Toaster as Sonner } from 'sonner';
  *     did not choose is how a "your reply was sent" gets missed.
  */
 export function Toaster() {
-  const { resolvedTheme } = useTheme();
-
   return (
     <Sonner
-      theme={resolvedTheme === 'dark' ? 'dark' : 'light'}
+      theme="light"
       position="bottom-center"
       closeButton
       duration={6000}

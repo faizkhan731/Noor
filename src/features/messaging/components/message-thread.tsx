@@ -28,7 +28,18 @@ export type Message = {
  * no host to be wrong about.
  */
 function time(iso: string) {
-  return new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  const d = new Date(iso);
+  const clock = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  const now = new Date();
+  if (d.toDateString() === now.toDateString()) return clock;
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  // A bare clock time on a day-old message reads as "today" — say which day.
+  const day =
+    d.toDateString() === yesterday.toDateString()
+      ? 'Yesterday'
+      : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  return `${day}, ${clock}`;
 }
 
 /**
@@ -209,16 +220,16 @@ export function MessageThread({
       <div className="rounded-xl border border-border bg-surface shadow-sm">
         <div
           className={cn(
-            'flex items-start gap-3 rounded-t-xl border-b px-4 py-3 text-sm leading-relaxed sm:px-5',
+            'flex items-start gap-3 rounded-t-xl border-b px-5 py-4 text-base leading-relaxed sm:px-5',
             contactUnlocked
               ? 'border-primary/15 bg-primary-subtle'
               : 'border-border bg-surface-sunken',
           )}
         >
           {contactUnlocked ? (
-            <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+            <ShieldCheck className="mt-1 size-5 shrink-0 text-primary" aria-hidden="true" />
           ) : (
-            <EyeOff className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <EyeOff className="mt-1 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
           )}
           <p
             className={contactUnlocked ? 'text-primary-subtle-foreground' : 'text-muted-foreground'}
@@ -248,7 +259,7 @@ export function MessageThread({
           tabIndex={0}
         >
           {optimistic.length === 0 && (
-            <li className="m-auto flex max-w-xs flex-col items-center gap-2 py-8 text-center text-sm text-muted-foreground">
+            <li className="m-auto flex max-w-xs flex-col items-center gap-2 py-8 text-center text-base text-muted-foreground">
               <Send className="size-5 text-primary" aria-hidden="true" />
               No messages yet. Ask anything you need to know before deciding.
             </li>
@@ -263,7 +274,7 @@ export function MessageThread({
               >
                 <div
                   className={cn(
-                    'max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed shadow-xs sm:max-w-[75%]',
+                    'max-w-[85%] rounded-2xl px-5 py-3.5 text-lg leading-relaxed shadow-xs sm:max-w-[75%]',
                     mine
                       ? 'rounded-ee-md bg-primary text-primary-foreground'
                       : 'rounded-es-md bg-surface-sunken text-foreground ring-1 ring-border ring-inset',
@@ -274,7 +285,7 @@ export function MessageThread({
                 {/* Outside the bubble, in the muted token: the old in-bubble stamp
                     dimmed white-on-emerald with an alpha colour, which is opacity
                     by another name and dropped it below AA. */}
-                <p className="px-1 text-[0.6875rem] text-muted-foreground" data-tabular>
+                <p className="px-1 text-sm text-muted-foreground" data-tabular>
                   {sending ? 'Sending…' : time(m.createdAt)}
                   {m.redacted && ' · contact details hidden'}
                 </p>
@@ -305,12 +316,12 @@ export function MessageThread({
             maxLength={4000}
             placeholder={`Message ${counterpartyName}`}
             aria-label="Your message"
-            className="min-h-0 flex-1 resize-none text-sm"
+            className="min-h-14 flex-1 resize-none text-lg"
           />
           <Button
             type="submit"
             size="icon"
-            className="size-11 rounded-full"
+            className="size-14 rounded-full"
             disabled={pending || !draft.trim()}
             aria-label="Send"
           >
@@ -320,18 +331,18 @@ export function MessageThread({
       </div>
 
       {notice && (
-        <p className="rounded-lg border border-[var(--color-warning)]/30 bg-[var(--color-warning)]/12 p-3 text-sm">
+        <p className="rounded-lg border border-[var(--color-warning)]/30 bg-[var(--color-warning)]/12 p-3 text-base">
           {notice}
         </p>
       )}
       {error && (
-        <p role="alert" className="text-sm text-[var(--danger-text)]">
+        <p role="alert" className="text-base text-[var(--danger-text)]">
           {error}
         </p>
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           Enter to send · Shift + Enter for a new line
         </p>
         {/*

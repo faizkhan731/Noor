@@ -1,18 +1,28 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { CheckCircle2, ChevronRight, Clock, FileText, Landmark } from 'lucide-react';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  ChevronRight,
+  Clock,
+  FileText,
+  HelpCircle,
+  Landmark,
+} from 'lucide-react';
 
 import {
   getExpiringVerifications,
   getVerificationQueue,
   slaBand,
 } from '@/features/verification/queries';
+import { VERIFICATION_LEVELS, type VerificationLevel } from '@/config/site';
 import { requireStaff } from '@/lib/auth/guards';
+import { cn } from '@/lib/utils/cn';
 import { DashboardHeader } from '@/shared/layout/page-header';
-import { Badge } from '@/shared/ui/badge';
-import { Button } from '@/shared/ui/button';
+import { Button, buttonVariants } from '@/shared/ui/button';
 
+import { StatusPill } from '../../_components/admin-ui';
 import {
   EmptyState,
   HeaderSkeleton,
@@ -32,10 +42,10 @@ export const metadata: Metadata = {
  * the warning *fill* colour and is not held to AA as ink on a light surface; the
  * warning Badge pairs it with its measured text token instead.
  */
-const SLA_BADGE = {
+const SLA_TONE = {
   ok: 'neutral',
-  warn: 'warning',
-  late: 'danger',
+  warn: 'wait',
+  late: 'bad',
 } as const;
 
 export default function VerificationQueuePage() {
@@ -60,25 +70,31 @@ async function Queue() {
         overline="Trust & safety"
         title="Verification queue"
         description="Certificates submitted by scholars, checked by hand against the issuing institution. Oldest first; the target is a decision within 48 hours."
-      >
-        <Badge variant="neutral" size="lg">
-          {items.length} waiting
-        </Badge>
-        {breaching > 0 && (
-          <Badge variant="danger" size="lg" dot>
-            {breaching} past the 48-hour target
-          </Badge>
-        )}
-      </DashboardHeader>
+      />
 
       <div className="flex flex-col gap-10">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="flex items-baseline gap-3 rounded-xl border border-border bg-surface p-5 shadow-xs">
+            <span className="type-numeral text-5xl" data-tabular>
+              {items.length}
+            </span>
+            <span className="text-lg text-subtle-foreground">waiting for a decision</span>
+          </div>
+          <div className="flex items-baseline gap-3 rounded-xl border border-border bg-surface p-5 shadow-xs">
+            <span className="type-numeral text-5xl" data-tabular>
+              {breaching}
+            </span>
+            <span className="text-lg text-subtle-foreground">past the 48-hour target</span>
+          </div>
+        </div>
+
         {items.length === 0 ? (
           <EmptyState
             icon={<CheckCircle2 />}
             tone="success"
             title="The queue is clear"
             actions={
-              <Button asChild variant="outline">
+              <Button asChild variant="neutral">
                 <Link href="/admin/audit?action=verification">See past decisions</Link>
               </Button>
             }
@@ -89,14 +105,21 @@ async function Queue() {
           <RowList>
             {items.map((item, i) => {
               const band = slaBand(item.hoursWaiting);
+              const level =
+                VERIFICATION_LEVELS[item.requestedLevel as VerificationLevel]?.label ??
+                item.requestedLevel;
+              const waited =
+                item.hoursWaiting < 24
+                  ? `${Math.round(item.hoursWaiting)} hours`
+                  : `${Math.floor(item.hoursWaiting / 24)} days`;
               return (
                 <Row
                   key={item.requestId}
                   index={i}
-                  className="flex flex-wrap items-center gap-x-4 gap-y-3"
+                  className="flex flex-wrap items-center gap-x-5 gap-y-3 py-5"
                 >
-                  <div className="min-w-0 flex-1">
-                    <h2 className="font-display text-lg leading-snug">
+                  <div className="min-w-0 flex-1 basis-64">
+                    <h2 className="font-display text-2xl leading-snug">
                       <Link
                         href={`/admin/verification/${item.requestId}`}
                         className="after:absolute after:inset-0 after:content-['']"
@@ -104,36 +127,50 @@ async function Queue() {
                         {item.fullName}
                       </Link>
                     </h2>
-                    <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-                      <span className="flex items-center gap-1">
-                        <FileText className="size-3.5" aria-hidden="true" />
-                        {item.documentCount} document{item.documentCount === 1 ? '' : 's'}
+                    <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-base text-muted-foreground">
+                      <span className="flex items-center gap-1.5">
+                        <FileText className="size-4" aria-hidden="true" />
+                        {item.documentCount} document{item.documentCount === 1 ? '' : 's'} for{' '}
+                        {level}
                       </span>
-                      <span>Account {item.accountAgeDays}d old</span>
+                      <span>Account {item.accountAgeDays} days old</span>
                       {item.knownInstitution && (
-                        <span className="flex items-center gap-1 text-[var(--success-text)]">
-                          <Landmark className="size-3.5" aria-hidden="true" />
+                        <span className="flex items-center gap-1.5 text-[var(--success-text)]">
+                          <Landmark className="size-4" aria-hidden="true" />
                           Known institution
                         </span>
                       )}
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-2">
-                    {item.status === 'info_requested' && (
-                      <Badge variant="warning">Awaiting their reply</Badge>
+                  <div className="flex flex-wrap items-center gap-3">
+                    {item.status === 'info_requested' ? (
+                      <StatusPill tone="wait" icon={<HelpCircle aria-hidden="true" />}>
+                        Needs info from them
+                      </StatusPill>
+                    ) : (
+                      <StatusPill
+                        tone={SLA_TONE[band]}
+                        icon={
+                          band === 'ok' ? (
+                            <Clock aria-hidden="true" />
+                          ) : (
+                            <AlertTriangle aria-hidden="true" />
+                          )
+                        }
+                      >
+                        {band === 'ok' ? 'Waiting' : 'Overdue'} {waited}
+                      </StatusPill>
                     )}
-                    <Badge variant={SLA_BADGE[band]}>
-                      <Clock aria-hidden="true" />
-                      {item.hoursWaiting < 24
-                        ? `${Math.round(item.hoursWaiting)}h`
-                        : `${Math.floor(item.hoursWaiting / 24)}d`}
-                      <span className="sr-only"> waiting</span>
-                    </Badge>
-                    <ChevronRight
-                      className="size-4 text-muted-foreground rtl:rotate-180"
+                    {/* Visual only: the heading link above is stretched over the row,
+                        so this is one target, not two. */}
+                    <span
                       aria-hidden="true"
-                    />
+                      className={cn(buttonVariants({ size: 'sm' }), 'rtl:flex-row-reverse')}
+                    >
+                      Review
+                      <ChevronRight className="rtl:rotate-180" />
+                    </span>
                   </div>
                 </Row>
               );
@@ -192,16 +229,20 @@ async function ExpiringSoon() {
               >
                 {item.fullName}
               </Link>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-base text-muted-foreground">
                 {item.expiredCount > 0
                   ? `${item.expiredCount} of ${item.datedDocumentCount} expired`
                   : `earliest of ${item.datedDocumentCount} expires ${item.earliestExpiry}`}
               </p>
             </div>
             {item.daysRemaining < 0 ? (
-              <Badge variant="danger">Lapsed {Math.abs(item.daysRemaining)}d ago</Badge>
+              <StatusPill tone="bad" icon={<AlertTriangle aria-hidden="true" />}>
+                Lapsed {Math.abs(item.daysRemaining)} days ago
+              </StatusPill>
             ) : (
-              <Badge variant="warning">{item.daysRemaining}d left</Badge>
+              <StatusPill tone="wait" icon={<Clock aria-hidden="true" />}>
+                {item.daysRemaining} days left
+              </StatusPill>
             )}
           </Row>
         ))}

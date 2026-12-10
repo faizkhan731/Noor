@@ -36,17 +36,17 @@ export function Pagination({
   const link = (n: number) => buildUrl('/scholars', { ...filters, page: n });
 
   const base =
-    'inline-flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-full border px-3 text-sm font-medium transition-colors';
+    'inline-flex min-h-14 min-w-14 items-center justify-center gap-1.5 rounded-lg border-2 px-4 text-lg font-semibold transition-colors';
   const idle =
-    'border-border bg-surface text-subtle-foreground shadow-xs hover:border-primary/40 hover:text-foreground';
+    'border-transparent bg-transparent text-foreground hover:border-border-strong';
   // Not `opacity-50`: a faded colour is not the colour the contrast gate
   // measured. The disabled end-stop is quiet by choosing quieter tokens.
-  const off = 'border-border bg-surface-sunken text-muted-foreground';
+  const off = 'border-transparent text-muted-foreground';
 
   return (
     <nav
       aria-label="Pagination"
-      className="mt-12 flex flex-wrap items-center justify-center gap-1.5 border-t border-border pt-8"
+      className="mt-10 flex flex-wrap items-center justify-center gap-2.5 pt-4"
     >
       {page > 1 ? (
         <Link href={link(page - 1)} rel="prev" className={cn(base, idle, 'sm:pe-4')}>
@@ -74,7 +74,7 @@ export function Pagination({
             data-tabular
             className={cn(
               base,
-              p === page ? 'border-primary bg-primary text-primary-foreground shadow-sm' : idle,
+              p === page ? 'border-primary text-primary' : idle,
             )}
           >
             {p}

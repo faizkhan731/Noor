@@ -115,7 +115,7 @@ async function List({
               />
             </div>
           </div>
-          <Button type="submit" variant="outline" size="sm" className="h-10">
+          <Button type="submit" variant="neutral" size="sm" className="h-10">
             Search
           </Button>
           {search && (
@@ -126,7 +126,7 @@ async function List({
         </form>
 
         <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-          <Badge variant={live > 0 ? 'success' : 'warning'} dot>
+          <Badge size="lg" variant={live > 0 ? 'success' : 'warning'} dot>
             {live} live
           </Badge>
           <span>{cities.length - live} off the site</span>
@@ -136,7 +136,7 @@ async function List({
       </Toolbar>
 
       {ctx.role === 'moderator' && (
-        <p className="max-w-prose text-xs text-muted-foreground">
+        <p className="max-w-prose text-sm text-muted-foreground">
           Editing cities is admin-only. The database enforces it — the write policies on{' '}
           <code className="font-mono">cities</code> are{' '}
           <code className="font-mono">is_admin()</code>, so the controls are hidden here{' '}
@@ -160,7 +160,7 @@ async function List({
         </ul>
       )}
 
-      <p className="max-w-prose text-xs text-muted-foreground">
+      <p className="max-w-prose text-sm text-muted-foreground">
         A city is never deleted. Scholar, request and booking records all point at it, so removing
         the row would silently un-locate everyone in it; taking a city off the site removes its
         pages and its sitemap entry while every reference survives, and it is reversible. Changes
@@ -208,16 +208,20 @@ function ReadOnlyCity({
           {/* h2 for the same reason as `CityRow` — h1 → h3 skips a level. */}
           <h2 className="text-base font-medium">{city.name}</h2>
           <span className="text-sm text-muted-foreground">{city.stateName}</span>
-          <span className="font-mono text-xs text-muted-foreground">/{city.slug}</span>
+          <span className="font-mono text-sm text-muted-foreground">/{city.slug}</span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant={city.isActive ? 'success' : 'neutral'}>
+          <Badge size="lg" variant={city.isActive ? 'success' : 'neutral'}>
             {city.isActive ? 'live' : 'off the site'}
           </Badge>
-          <Badge variant={city.scholarCount > 0 ? 'primary' : 'outline'}>
+          <Badge size="lg" variant={city.scholarCount > 0 ? 'primary' : 'outline'}>
             {city.scholarCount} {city.scholarCount === 1 ? 'scholar' : 'scholars'}
           </Badge>
-          {city.lat === null && <Badge variant="warning">no coordinates</Badge>}
+          {city.lat === null && (
+            <Badge size="lg" variant="warning">
+              no coordinates
+            </Badge>
+          )}
           {city.path && (
             <a
               href={city.path}
@@ -252,11 +256,11 @@ function Empty({
         <>
           {canEdit && <NewCity states={states} />}
           {search ? (
-            <Button asChild variant="outline">
+            <Button asChild variant="neutral">
               <ClearSearchLink>Show every city</ClearSearchLink>
             </Button>
           ) : (
-            <Button asChild variant="outline">
+            <Button asChild variant="neutral">
               <Link href="/admin/scholars" prefetch={false}>
                 See where the teachers are
               </Link>

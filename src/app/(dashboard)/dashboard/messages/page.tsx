@@ -70,7 +70,7 @@ async function Inbox() {
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm text-muted-foreground" role="status">
+      <p className="text-lg text-subtle-foreground" role="status">
         {items.length} {items.length === 1 ? 'conversation' : 'conversations'}
         {unread > 0 && <span className="font-medium text-foreground"> · {unread} unread</span>}
       </p>
@@ -81,7 +81,7 @@ async function Inbox() {
             <span
               aria-hidden="true"
               className={cn(
-                'relative grid size-11 shrink-0 place-items-center rounded-full font-display text-base',
+                'relative grid size-12 shrink-0 place-items-center rounded-full font-display text-base',
                 c.unread
                   ? 'bg-primary text-primary-foreground'
                   : 'bg-primary-subtle text-primary-subtle-foreground',
@@ -96,7 +96,9 @@ async function Inbox() {
             <div className="min-w-0 flex-1">
               <div className="flex items-baseline justify-between gap-3">
                 <div className="flex min-w-0 flex-wrap items-center gap-2">
-                  <h2 className={cn('truncate', c.unread ? 'font-semibold' : 'font-medium')}>
+                  <h2
+                    className={cn('truncate text-lg', c.unread ? 'font-semibold' : 'font-medium')}
+                  >
                     <Link
                       href={`/dashboard/messages/${c.id}`}
                       className="after:absolute after:inset-0 after:content-['']"
@@ -117,17 +119,17 @@ async function Inbox() {
                   )}
                 </div>
                 {c.lastMessageAt && (
-                  <span className="shrink-0 text-xs text-muted-foreground" data-tabular>
+                  <span className="shrink-0 text-sm text-muted-foreground" data-tabular>
                     {timeAgo(c.lastMessageAt)}
                   </span>
                 )}
               </div>
 
-              <p className="mt-0.5 truncate text-xs text-muted-foreground">{c.subject}</p>
+              <p className="mt-0.5 truncate text-base text-muted-foreground">{c.subject}</p>
 
               <p
                 className={cn(
-                  'mt-2 line-clamp-2 text-sm leading-relaxed',
+                  'mt-2 line-clamp-2 text-base leading-relaxed',
                   c.unread ? 'text-foreground' : 'text-muted-foreground',
                 )}
               >
@@ -151,7 +153,7 @@ function InboxSkeleton() {
             key={i}
             className="flex items-start gap-4 border-b border-border px-4 py-4 last:border-b-0 sm:px-5"
           >
-            <Skeleton className="size-11 rounded-full" />
+            <Skeleton className="size-12 rounded-full" />
             <div className="flex flex-1 flex-col gap-2">
               <div className="flex justify-between gap-3">
                 <Skeleton className="h-4 w-40" />

@@ -2,9 +2,8 @@ import type { Metadata } from 'next';
 import { LifeBuoy, Mail, Phone, ShieldAlert } from 'lucide-react';
 
 import { ContactForm } from '@/features/marketing/components/contact-form';
+import { Band, WhiteCard } from '@/features/marketing/components/page-kit';
 import { PageHeader } from '@/shared/layout/page-header';
-import { Section } from '@/shared/layout/section';
-import { Card, CardContent, CardIcon } from '@/shared/ui/card';
 
 export const metadata: Metadata = {
   title: 'Contact',
@@ -39,12 +38,12 @@ export default function ContactPage() {
         description="We read everything sent here. If your message concerns a child’s safety, say so in the subject and it goes to the front of the queue."
       />
 
-      <Section width="default">
+      <Band>
         <div className="grid gap-10 lg:grid-cols-[1fr_1.35fr] lg:gap-14">
           <div className="flex flex-col gap-8">
             <div className="flex flex-col gap-3">
               <p className="type-overline">How we can help</p>
-              <p className="type-lede text-subtle-foreground">
+              <p className="text-lg leading-[1.6] text-subtle-foreground">
                 Choose the topic on the form and it is routed to the right person.
               </p>
             </div>
@@ -52,27 +51,25 @@ export default function ContactPage() {
             <ul className="flex flex-col gap-4">
               {CHANNELS.map((c) => (
                 <li key={c.title}>
-                  <Card variant="elevated" frame="hover">
-                    <CardContent className="flex items-start gap-4 p-5 sm:p-6">
-                      <CardIcon>
-                        <c.icon />
-                      </CardIcon>
-                      <div>
-                        <h2 className="font-display text-xl leading-snug">{c.title}</h2>
-                        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                          {c.body}
-                        </p>
-                      </div>
-                    </CardContent>
-                  </Card>
+                  <WhiteCard className="flex items-start gap-4 p-5 sm:p-6">
+                    <span className="grid size-12 shrink-0 place-items-center rounded-full bg-primary-subtle text-primary">
+                      <c.icon className="size-6" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <h2 className="font-display text-[22px] leading-snug font-medium text-heading">
+                        {c.title}
+                      </h2>
+                      <p className="mt-1 text-subtle-foreground">{c.body}</p>
+                    </div>
+                  </WhiteCard>
                 </li>
               ))}
             </ul>
 
-            <div className="flex flex-col gap-4 rounded-xl border border-[var(--color-danger)]/30 bg-surface p-5 text-sm leading-relaxed sm:p-6">
+            <div className="flex flex-col gap-4 rounded-[18px] border border-[var(--color-danger)]/30 bg-surface p-5 leading-relaxed sm:p-6">
               <p className="flex items-start gap-2.5 text-subtle-foreground">
                 <Phone
-                  className="mt-0.5 size-4 shrink-0 text-[var(--danger-text)]"
+                  className="mt-1 size-5 shrink-0 text-[var(--danger-text)]"
                   aria-hidden="true"
                 />
                 <span>
@@ -98,7 +95,7 @@ export default function ContactPage() {
             <ContactForm />
           </div>
         </div>
-      </Section>
+      </Band>
     </>
   );
 }

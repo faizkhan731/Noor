@@ -67,7 +67,7 @@ export function BoardFilters() {
       aria-busy={pending}
     >
       <form
-        className="flex gap-2"
+        className="flex flex-col gap-3"
         onSubmit={(e) => {
           e.preventDefault();
           const value = new FormData(e.currentTarget).get('q');
@@ -76,7 +76,7 @@ export function BoardFilters() {
       >
         <div className="relative flex-1">
           <Search
-            className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+            className="pointer-events-none absolute start-3.5 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
           />
           <Input
@@ -84,16 +84,18 @@ export function BoardFilters() {
             defaultValue={params.q ?? ''}
             placeholder="Search requests"
             aria-label="Search requests"
-            className="h-10 ps-10 text-sm"
+            className="h-14 ps-11 text-base"
           />
         </div>
-        <Button type="submit" variant="outline" size="sm" className="h-10">
+        <Button type="submit" variant="neutral" size="sm">
           Search
         </Button>
       </form>
 
       <fieldset className="flex flex-col gap-2.5">
-        <legend className="mb-1 type-overline text-muted-foreground">What they need</legend>
+        <legend className="mb-1 text-base font-semibold text-muted-foreground">
+          What they need
+        </legend>
         <div className="flex flex-wrap gap-2">
           {NEED_TYPES.map((n) => (
             <ChipToggle
@@ -109,7 +111,7 @@ export function BoardFilters() {
       </fieldset>
 
       <fieldset className="flex flex-col gap-2.5">
-        <legend className="mb-1 type-overline text-muted-foreground">When</legend>
+        <legend className="mb-1 text-base font-semibold text-muted-foreground">When</legend>
         <div className="flex flex-wrap gap-2">
           {TIMES_OF_DAY.map((t) => (
             <ChipToggle
@@ -126,11 +128,13 @@ export function BoardFilters() {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
         <div className="flex flex-col gap-2">
-          <Label htmlFor="board-mode">How</Label>
+          <Label className="text-lg" htmlFor="board-mode">
+            How
+          </Label>
           <Select
             id="board-mode"
             value={params.mode ?? ''}
-            className="h-10 text-sm"
+            className="h-14 text-base"
             onChange={(e) => go({ mode: (e.target.value || undefined) as BoardParams['mode'] })}
           >
             <option value="">Online or in person</option>
@@ -140,11 +144,13 @@ export function BoardFilters() {
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label htmlFor="board-audience">Who for</Label>
+          <Label className="text-lg" htmlFor="board-audience">
+            Who for
+          </Label>
           <Select
             id="board-audience"
             value={params.audience ?? ''}
-            className="h-10 text-sm"
+            className="h-14 text-base"
             onChange={(e) =>
               go({ audience: (e.target.value || undefined) as BoardParams['audience'] })
             }

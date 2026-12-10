@@ -116,7 +116,7 @@ export function Turnstile({
         if (cancelled || !window.turnstile) return;
         widgetId.current = window.turnstile.render(el, {
           sitekey: siteKey,
-          theme: 'dark',
+          theme: 'light',
           callback: (token) => onTokenRef.current(token),
           // A token is single-use and expires. Clearing it on both events means
           // the form disables its submit rather than sending something stale

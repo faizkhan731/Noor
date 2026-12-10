@@ -67,7 +67,7 @@ bug in one or the other. `docs/adr/` records decisions that supersede the origin
   before (ADR-002). Copy `node_modules/axe-core/axe.min.js` to `public/__axe.js` — already in the
   eslint ignore list — restart the server so the asset is picked up, inject `/__axe.js`, run the
   `wcag2a,wcag2aa,wcag21a,wcag21aa,best-practice` tag sets, then delete the file. Public routes are
-  at zero violations in **both** themes; keep them there.
+  at zero violations on the light theme (the only one presented, ADR-012); keep them there.
 - **Never audit a page whose stylesheet did not load.** axe reports browser defaults as real
   failures — an unstyled run produced _214 phantom contrast violations_. Assert
   `getComputedStyle(document.documentElement).getPropertyValue('--muted-foreground') !== ''`
@@ -82,8 +82,8 @@ bug in one or the other. `docs/adr/` records decisions that supersede the origin
   leaves of it. Dim by choosing a colour, not by fading one.
 - **One axe run per page load.** axe caches its style snapshot, so a second `axe.run()` after
   toggling `.dark` reports the _previous_ theme's colours against the new theme's backgrounds —
-  31 phantom contrast failures, measured. To audit Layl, set `localStorage.theme = 'dark'`,
-  reload, then run axe once.
+  31 phantom contrast failures, measured. The site is light-only (ADR-012), so a single
+  reload and one axe run per page is the whole procedure.
 - **`--muted-foreground` is held to 4.5:1, not 3:1.** It labels form hints and metadata at
   `text-xs`, which is normal-size text. It was sand-500 (3.4:1) with a large-text allowance
   baked into `tests/unit/contrast.test.ts`; both were wrong. Text on `--accent-subtle` uses
@@ -127,7 +127,7 @@ bug in one or the other. `docs/adr/` records decisions that supersede the origin
   `type-arabic`. Never a bare size utility for display text — it loses the serif.
 - Arches are **SVG masks** (`arch-pointed` / `arch-ogee` / `arch-horseshoe`), not `border-radius`.
   A mask clips `border` and `box-shadow`; design around that.
-- Gold is punctuation. `gold-700` is the lightest gold usable as text on light; `gold-300` on dark.
+- Gold is punctuation. `gold-700` is the lightest gold usable as text on ivory; `gold-300` on deep-emerald ink.
   Gold **buttons use dark ink** — white on gold fails AA.
 - **Never `aria-label` a `<div>` or `<span>`.** Neither has a role that supports an accessible
   name, so the label is silently discarded — and if the visible content is `aria-hidden`, the
@@ -136,7 +136,7 @@ bug in one or the other. `docs/adr/` records decisions that supersede the origin
 - Focus rings read `var(--focus-ring)`, which is theme-aware and measured against every surface
   it lands on in `tests/unit/contrast.test.ts`. WCAG 2.4.11 wants 3:1 for the indicator itself.
 - All motion goes through `src/shared/motion/` so `prefers-reduced-motion` is honoured by construction.
-- `/kitchen-sink` renders every primitive in both themes. Update it when you add one.
+- `/kitchen-sink` renders every primitive on the light theme (ADR-012). Update it when you add one.
 
 ## Database
 

@@ -1,6 +1,6 @@
 # ADR-009 — One theme: Layl for every page
 
-**Status:** accepted (2026-10-16) · **Amends:** `docs/06-design-system.md` §1.4 · **Builds on:** ADR-008
+**Status:** superseded by ADR-012 (2026-12-11) — was accepted 2026-10-16 · **Amends:** `docs/06-design-system.md` §1.4 · **Builds on:** ADR-008
 
 ## Context
 

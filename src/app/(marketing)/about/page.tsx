@@ -14,12 +14,11 @@ import {
 
 import { VERIFICATION_LEVELS, type VerificationLevel } from '@/config/site';
 import { CtaBand } from '@/features/marketing/components/cta-band';
+import { ArabicAccent, Band, H2, Lede, WhiteCard } from '@/features/marketing/components/page-kit';
+import { ArchPhoto } from '@/shared/islamic/arch-photo';
 import { SanadBadge } from '@/shared/islamic/sanad-badge';
-import { PageHeader, Prose } from '@/shared/layout/page-header';
-import { Section, SectionHeading } from '@/shared/layout/section';
-import { Stagger } from '@/shared/motion/stagger';
+import { PageHeader } from '@/shared/layout/page-header';
 import { Button } from '@/shared/ui/button';
-import { Card, CardContent, CardIcon } from '@/shared/ui/card';
 
 export const metadata: Metadata = {
   title: 'About',
@@ -59,6 +58,22 @@ const LIMITS = [
   },
 ];
 
+/** Three principles, numbered in Fraunces gold — the spine of the page. */
+const PRINCIPLES = [
+  {
+    title: 'Checked, not vouched for',
+    body: 'We look at certificates and identity documents, and say exactly what we looked at. A badge is a record, never an endorsement.',
+  },
+  {
+    title: 'Filters, never ranking',
+    body: 'Maslak and madhhab let you find what your community follows. They are excluded from how results are ordered, and a test fails our build if that changes.',
+  },
+  {
+    title: 'Private until accepted',
+    body: 'Nobody sees a phone number or email until a scholar accepts an enquiry. You decide who gets through.',
+  },
+];
+
 export default function AboutPage() {
   const tiers = Object.keys(VERIFICATION_LEVELS) as VerificationLevel[];
 
@@ -70,67 +85,75 @@ export default function AboutPage() {
         description="Directories already exist. What has never existed is a way to check whether the person on the other end of the phone is who they say they are."
       />
 
-      {/* Why — a two-column opening: the heading holds the left, the argument
-          the right, so the page reads as an essay rather than a form. */}
-      <Section spacing="md">
-        <div className="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
-          <SectionHeading
-            overline="Why Noor exists"
-            title="Built to answer one quiet question"
-            titleSize="compact"
-            align="start"
-            className="lg:sticky lg:top-28 lg:self-start"
-          />
-          <Prose className="mx-0 text-lg">
-            <p>
+      {/* The story, with one Madinah arch beside it. */}
+      <Band>
+        <div className="grid items-center gap-10 lg:grid-cols-[1.35fr_1fr] lg:gap-20">
+          <div className="flex flex-col gap-6">
+            <ArabicAccent>لماذا نور</ArabicAccent>
+            <H2>Built to answer one quiet question</H2>
+            <Lede>
               Finding a qualified Hafiz, Imam, Mufti or Qur’an teacher is still done through
               WhatsApp forwards, masjid noticeboards and word of mouth. That works until it doesn’t:
               a masjid committee scrambling three weeks before Ramadan, a parent who cannot find a
               female teacher for her daughter, a qualified scholar in a small town who is invisible
               to the cities that would pay him properly.
-            </p>
-            <p>
+            </Lede>
+            <Lede className="text-foreground">
               Every part of Noor is built to answer one question a visitor is quietly asking:{' '}
               <strong>can I trust this person with my masjid, my child, my nikah?</strong>
-            </p>
-          </Prose>
-        </div>
-      </Section>
-
-      {/* Sanad — the verification ladder, on the tint. */}
-      <Section
-        id="sanad"
-        tone="tint"
-        overline="Sanad"
-        title="How Sanad verification works"
-        rule="ornament"
-        className="scroll-mt-20"
-      >
-        <Prose className="mb-14 text-center">
-          <p>
-            <strong>Sanad</strong> (سند) is the chain of transmission that authenticates a
-            narration, and the word used for a certificate. We took the name seriously. A badge on
-            Noor is not a logo we hand out — it is a record of what a person actually checked, and
-            when.
-          </p>
-        </Prose>
-
-        <ol className="relative mx-auto flex max-w-3xl flex-col gap-4">
-          {/* The ladder's rail: a gold hairline joining the rungs. Zone 1. */}
-          <span
-            aria-hidden="true"
-            data-decorative
-            className="pointer-events-none absolute start-[3rem] top-8 bottom-8 hidden w-px bg-[var(--ornament-gold-line)] sm:block"
+            </Lede>
+          </div>
+          <ArchPhoto
+            src="/images/madinah-nabawi.jpg"
+            alt="Masjid an-Nabawi in Madinah"
+            className="mx-auto max-w-[22rem]"
+            sizes="(min-width: 1024px) 352px, 90vw"
           />
-          {tiers.map((tier, i) => {
-            const Icon = TIER_ICONS[tier];
-            return (
-              <li key={tier} className="relative reveal-on-scroll">
-                <Card variant="elevated" interactive="subtle">
-                  <CardContent className="flex items-start gap-5 p-5 sm:p-6">
-                    <CardIcon className="size-12 rounded-full bg-surface ring-[var(--ornament-gold-line)]">
-                      <Icon className="text-primary" />
-                    </CardIcon>
+        </div>
+      </Band>
+
+      <Band tone="tint">
+        <div className="flex flex-col gap-10">
+          <H2 className="max-w-[18ch]">Three principles we will not trade</H2>
+          <ol className="grid gap-5 md:grid-cols-3">
+            {PRINCIPLES.map((p, i) => (
+              <li key={p.title}>
+                <WhiteCard className="flex h-full flex-col gap-3">
+                  <span aria-hidden="true" className="type-numeral text-6xl">
+                    {i + 1}
+                  </span>
+                  <h3 className="font-display text-[26px] leading-tight font-medium tracking-[-0.01em] text-heading">
+                    {p.title}
+                  </h3>
+                  <p className="text-subtle-foreground">{p.body}</p>
+                </WhiteCard>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </Band>
+
+      {/* Sanad — the verification ladder. */}
+      <Band id="sanad">
+        <div className="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
+          <div className="flex flex-col gap-5 lg:sticky lg:top-28 lg:self-start">
+            <H2>How Sanad verification works</H2>
+            <Lede>
+              <strong>Sanad</strong> (<span lang="ar">سند</span>) is the chain of transmission that
+              authenticates a narration, and the word used for a certificate. We took the name
+              seriously. A badge on Noor is not a logo we hand out — it is a record of what a person
+              actually checked, and when.
+            </Lede>
+          </div>
+          <ol className="flex flex-col gap-4">
+            {tiers.map((tier, i) => {
+              const Icon = TIER_ICONS[tier];
+              return (
+                <li key={tier}>
+                  <WhiteCard className="flex items-start gap-5 p-5 sm:p-6">
+                    <span className="grid size-12 shrink-0 place-items-center rounded-full bg-primary-subtle text-primary">
+                      <Icon className="size-6" aria-hidden="true" />
+                    </span>
                     <div className="flex min-w-0 flex-1 flex-col gap-2">
                       <div className="flex flex-wrap items-center gap-3">
                         <span className="type-overline" data-tabular>
@@ -138,59 +161,49 @@ export default function AboutPage() {
                         </span>
                         <SanadBadge level={tier} size="sm" />
                       </div>
-                      <p className="text-sm leading-relaxed text-subtle-foreground">
-                        {VERIFICATION_LEVELS[tier].explains}
-                      </p>
+                      <p className="text-subtle-foreground">{VERIFICATION_LEVELS[tier].explains}</p>
                     </div>
-                  </CardContent>
-                </Card>
+                  </WhiteCard>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      </Band>
+
+      {/* The limits — each a separate commitment. */}
+      <Band tone="sunken">
+        <div className="flex flex-col gap-10">
+          <div className="flex flex-col gap-4">
+            <H2 className="max-w-[20ch]">What we deliberately do not do</H2>
+            <Lede>Being clear about our limits is part of being trustworthy. Noor does not:</Lede>
+          </div>
+          <ul className="grid gap-5 md:grid-cols-2">
+            {LIMITS.map((l) => (
+              <li key={l.title}>
+                <WhiteCard className="flex h-full items-start gap-5">
+                  <span className="grid size-12 shrink-0 place-items-center rounded-full bg-primary-subtle text-primary">
+                    <l.icon className="size-6" aria-hidden="true" />
+                  </span>
+                  <div className="flex flex-col gap-2">
+                    <h3 className="font-display text-[22px] leading-tight font-medium text-heading">
+                      {l.title}
+                    </h3>
+                    <p className="text-subtle-foreground">{l.body}</p>
+                  </div>
+                </WhiteCard>
               </li>
-            );
-          })}
-        </ol>
-      </Section>
+            ))}
+          </ul>
+        </div>
+      </Band>
 
-      {/* The limits — as cards, because each is a separate commitment. */}
-      <Section
-        overline="Our limits"
-        title="What we deliberately do not do"
-        description="Being clear about our limits is part of being trustworthy. Noor does not:"
-        rule
-      >
-        <Stagger
-          as="ul"
-          itemAs="li"
-          gap={0.08}
-          className="grid gap-5 md:grid-cols-2"
-          itemClassName="h-full"
-        >
-          {LIMITS.map((l) => (
-            <Card key={l.title} variant="elevated" className="h-full">
-              <CardContent className="flex h-full items-start gap-5 p-6 sm:p-7">
-                <CardIcon>
-                  <l.icon />
-                </CardIcon>
-                <div className="flex flex-col gap-2">
-                  <h3 className="type-h3">{l.title}</h3>
-                  <p className="text-sm leading-relaxed text-muted-foreground">{l.body}</p>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </Stagger>
-      </Section>
-
-      {/* Safeguarding — on the sunken ground, with a door to the full policy. */}
-      <Section tone="sunken" spacing="md">
+      {/* Safeguarding, with a door to the full policy. */}
+      <Band>
         <div className="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
           <div className="flex flex-col items-start gap-6">
-            <SectionHeading
-              overline="Safeguarding"
-              title="A serious responsibility, treated as one"
-              titleSize="compact"
-              align="start"
-            />
-            <Button asChild variant="outline" shape="pill">
+            <H2>A serious responsibility, treated as one</H2>
+            <Button asChild variant="outline">
               <Link href="/safeguarding">
                 <ShieldCheck aria-hidden="true" />
                 Read the safeguarding policy
@@ -198,12 +211,12 @@ export default function AboutPage() {
               </Link>
             </Button>
           </div>
-          <Prose className="mx-0">
+          <div className="flex flex-col gap-5 text-lg leading-[1.6] text-subtle-foreground">
             <p>
               A great deal of the work arranged here involves teaching children in their own homes.
               We treat that as the serious responsibility it is:
             </p>
-            <ul>
+            <ul className="flex list-disc flex-col gap-2 ps-6">
               <li>
                 Any service involving minors requires document verification before it can be listed
                 at all.
@@ -226,9 +239,9 @@ export default function AboutPage() {
               never pretend otherwise. It removes the obvious failures, and it makes the rest
               visible.
             </p>
-          </Prose>
+          </div>
         </div>
-      </Section>
+      </Band>
 
       <CtaBand />
     </>

@@ -19,7 +19,7 @@ test.describe('UF-1 · discover → enquire', () => {
 
     // The hero search is the documented entry point, and it is a client
     // component outside any boundary — driving it proves it hydrated.
-    const city = page.getByLabel(/city/i).first();
+    const city = page.getByLabel(/where|city/i).first();
     await expect(city).toBeVisible();
     await city.fill('Delhi');
     await page
@@ -32,7 +32,7 @@ test.describe('UF-1 · discover → enquire', () => {
     const heading = page.getByRole('heading', { level: 2, name: /\d+ scholars?/ });
     await expect(heading).toBeVisible();
 
-    const cards = page.locator('ul.grid > li').filter({ has: page.locator('h3') });
+    const cards = page.locator('ul.flex-col > li').filter({ has: page.locator('h3') });
     await expect(cards.first()).toBeVisible();
   });
 
