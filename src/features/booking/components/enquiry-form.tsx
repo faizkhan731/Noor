@@ -212,10 +212,20 @@ export function EnquiryForm({
           <CheckCircle2 className="size-5" aria-hidden="true" />
         </span>
         <p className="font-display text-xl leading-snug">Your enquiry is on its way</p>
-        <p className="text-base leading-relaxed text-muted-foreground">
-          {scholarName} has been notified. You will see their reply in your enquiries — and neither
-          of you sees the other’s contact details until they accept.
-        </p>
+        <div className="flex flex-col gap-2">
+          <p className="text-lg font-semibold">What happens next</p>
+          <ol className="flex list-decimal flex-col gap-2 ps-6 text-lg leading-relaxed text-muted-foreground marker:font-semibold marker:text-foreground">
+            <li>{scholarName} has been told about your enquiry.</li>
+            <li>
+              They accept or decline. They have 14 days to reply, and we tell you as soon as they
+              do.
+            </li>
+            <li>
+              Once they accept, you can message them and join video lessons, and your contact
+              details are shared. Until then, neither of you sees the other’s phone or email.
+            </li>
+          </ol>
+        </div>
         <p className="rounded-md bg-surface-sunken px-2 py-1 font-mono text-base text-subtle-foreground">
           Reference {sent}
         </p>

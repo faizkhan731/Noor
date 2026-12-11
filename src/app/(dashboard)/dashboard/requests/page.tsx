@@ -5,6 +5,8 @@ import { Inbox } from 'lucide-react';
 
 import { BookingCard } from '@/features/booking/components/booking-card';
 import { countByStatus, getBookingsFor } from '@/features/booking/queries';
+import { getLessonUrls } from '@/features/booking/video';
+import { getConversationIdsByBooking } from '@/features/messaging/queries';
 import { requireUser } from '@/lib/auth/guards';
 import { DashboardHeader } from '@/shared/layout/page-header';
 import { Button } from '@/shared/ui/button';
@@ -42,6 +44,13 @@ async function RequestsBody() {
   const isScholar = ctx.role !== 'seeker';
   const bookings = await getBookingsFor(ctx.user.id, isScholar ? 'scholar' : 'seeker');
   const counts = countByStatus(bookings);
+  const lessonIds = bookings
+    .filter((b) => ['accepted', 'confirmed', 'in_progress'].includes(b.status))
+    .map((b) => b.id);
+  const [videoUrls, conversations] = await Promise.all([
+    getLessonUrls(lessonIds),
+    getConversationIdsByBooking(lessonIds),
+  ]);
 
   const groups = [
     {
@@ -100,6 +109,16 @@ async function RequestsBody() {
                         booking={b}
                         viewerIsScholar={isScholar}
                         href={`/dashboard/requests/${b.id}`}
+                        lesson={
+                          videoUrls.has(b.id) || conversations.has(b.id)
+                            ? {
+                                videoUrl: videoUrls.get(b.id) ?? null,
+                                messageHref: conversations.has(b.id)
+                                  ? `/dashboard/messages/${conversations.get(b.id)}`
+                                  : null,
+                              }
+                            : undefined
+                        }
                       />
                     </StackItem>
                   ))}

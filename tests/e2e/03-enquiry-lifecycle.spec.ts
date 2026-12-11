@@ -115,7 +115,7 @@ test.describe('UF-3 · enquiry lifecycle', () => {
       // assertion is capable of failing.
       expect(beforeBody, 'a phone number leaked before acceptance').not.toContain('98200 11223');
 
-      await scholar.getByRole('button', { name: /^accept$/i }).click();
+      await scholar.getByRole('button', { name: /^accept and reply$/i }).click();
 
       // After acceptance the same page reveals them, with the reason stated.
       await expect(scholar.getByText(/shared because this enquiry was accepted/i)).toBeVisible({
@@ -144,7 +144,7 @@ test.describe('UF-3 · enquiry lifecycle', () => {
 
       // Both terminal choices must be offered. A screen that only shows Accept
       // is a screen that manufactures acceptances.
-      await expect(scholar.getByRole('button', { name: /^accept$/i })).toBeVisible();
+      await expect(scholar.getByRole('button', { name: /^accept and reply$/i })).toBeVisible();
       await expect(scholar.getByRole('button', { name: /^decline$/i })).toBeVisible();
 
       await scholar.getByRole('button', { name: /^decline$/i }).click();

@@ -30,7 +30,7 @@ export function RamadanCountdown() {
 
   if (status.kind === 'during') {
     return (
-      <p className="flex items-center gap-2 text-sm font-medium text-accent-text" data-ramadan>
+      <p className="flex items-center gap-2 text-base font-medium text-accent-text" data-ramadan>
         <Moon className="size-4" aria-hidden="true" />
         Ramadan Mubarak — day {status.day}
       </p>
@@ -38,7 +38,7 @@ export function RamadanCountdown() {
   }
 
   return (
-    <p className="flex items-center gap-2 text-sm text-muted-foreground" data-ramadan>
+    <p className="flex items-center gap-2 text-base text-muted-foreground" data-ramadan>
       <Moon className="size-4" aria-hidden="true" />
       <span>
         Ramadan begins in{' '}

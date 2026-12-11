@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 
 import { getFeaturedScholars } from '@/features/scholars/queries';
@@ -7,35 +8,6 @@ import { SanadBadge } from '@/shared/islamic/sanad-badge';
 import { Container } from '@/shared/layout/container';
 import { Button } from '@/shared/ui/button';
 import { Skeleton } from '@/shared/ui/skeleton';
-
-/** Honorifics are not part of someone's initials. */
-const HONORIFICS = new Set([
-  'hafiz',
-  'hafizah',
-  'qari',
-  'qaria',
-  'ustadh',
-  'ustadha',
-  'maulana',
-  'mufti',
-  'imam',
-  'shaykh',
-  'sheikh',
-  'dr',
-  'mr',
-  'mrs',
-  'ms',
-  'mawlana',
-]);
-
-function initials(name: string) {
-  const words = name.split(/\s+/).filter(Boolean);
-  const core = words.filter((w) => !HONORIFICS.has(w.replace(/\./g, '').toLowerCase()));
-  return (core.length >= 2 ? core : words)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase() ?? '')
-    .join('');
-}
 
 const HEADING =
   'font-display text-[30px] leading-[1.1] font-medium tracking-[-0.015em] text-balance text-heading sm:text-[44px]';
@@ -54,9 +26,24 @@ function TeacherCard({ scholar }: { scholar: ScholarSummary }) {
       <div className="flex items-center gap-[18px]">
         <span
           aria-hidden="true"
-          className="grid h-[102px] w-[84px] shrink-0 place-items-end justify-center bg-primary arch-pointed pb-3.5 font-display text-3xl text-[var(--color-gold-400)]"
+          className="relative h-[102px] w-[84px] shrink-0 overflow-hidden bg-primary arch-pointed"
         >
-          {initials(scholar.fullName)}
+          {scholar.avatarUrl ? (
+            <Image src={scholar.avatarUrl} alt="" fill sizes="84px" className="object-cover" />
+          ) : (
+            <svg
+              viewBox="0 0 100 120"
+              preserveAspectRatio="xMidYMax slice"
+              className="absolute inset-0 h-full w-full"
+            >
+              <circle cx="50" cy="52" r="19" fill="var(--color-gold-400)" />
+              <path
+                d="M12 120c0-27 17-42 38-42s38 15 38 42z"
+                fill="var(--color-gold-400)"
+                fillOpacity="0.85"
+              />
+            </svg>
+          )}
         </span>
         <div className="min-w-0">
           <h3 className="font-display text-2xl leading-tight font-medium text-heading">
