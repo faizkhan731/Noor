@@ -114,7 +114,7 @@ export function BookingActions({
         <div className="flex flex-wrap gap-3">
           <Button disabled={pending} onClick={() => void run(() => acceptBooking({ bookingId }))}>
             {busy ?? <Check aria-hidden="true" />}
-            Accept
+            Accept and reply
           </Button>
           <Button variant="neutral" disabled={pending} onClick={() => setPanel('decline')}>
             <X aria-hidden="true" />

@@ -4,6 +4,8 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { ExternalLink } from 'lucide-react';
 
+import { JoinLesson } from '@/features/booking/components/join-lesson';
+import { getLessonAccess } from '@/features/booking/video';
 import { MessageThread } from '@/features/messaging/components/message-thread';
 import { getConversation, getConversationHeader } from '@/features/messaging/queries';
 import { ReportControl } from '@/features/moderation/components/report-control';
@@ -44,6 +46,11 @@ async function Thread({ params }: { params: Promise<{ id: string }> }) {
   // and a 404 rather than a 403, which does not confirm the id is real.
   if (!conversation || !header) notFound();
 
+  // Only a booking conversation has a lesson, and only an accepted one gets a URL.
+  const lesson = conversation.bookingId
+    ? await getLessonAccess(conversation.bookingId, ctx.user.id)
+    : null;
+
   return (
     <>
       <DashboardHeader
@@ -60,6 +67,10 @@ async function Thread({ params }: { params: Promise<{ id: string }> }) {
           </Button>
         )}
       </DashboardHeader>
+
+      {lesson && (
+        <JoinLesson url={lesson.url} viewerIsScholar={lesson.viewerIsScholar} className="mb-6" />
+      )}
 
       <MessageThread
         conversationId={conversation.id}

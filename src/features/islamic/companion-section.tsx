@@ -3,7 +3,7 @@ import { getPrayerCities } from './prayer/queries';
 import { ArabicQuote } from '@/shared/islamic/arabic-quote';
 import { CrescentMark } from '@/shared/islamic/crescent-mark';
 import { Section } from '@/shared/layout/section';
-import { Card, CardContent, CardIcon } from '@/shared/ui/card';
+import { Card, CardContent } from '@/shared/ui/card';
 import { DEFAULT_HIJRI_ADJUSTMENT, formatHijri, hijriNote } from './hijri';
 import { HijriToday } from './hijri-today';
 import { indiaDateKey } from './india-date';
@@ -21,7 +21,7 @@ import { getVerseOfDay } from './verse/queries';
 export function CompanionSection() {
   return (
     <Section
-      tone="sunken"
+      tone="tint"
       overline="Every day"
       title="A companion, not only a directory"
       description="Prayer times for your city, today’s Hijri date, and an āyah to carry with you — a reason to come back on a day you are not hiring anyone."
@@ -58,17 +58,17 @@ async function CompanionCards({ cityLimit }: { cityLimit: number }) {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr]">
-      <Card variant="elevated" className="reveal-on-scroll">
+      <Card className="reveal-on-scroll">
         <CardContent className="flex h-full flex-col gap-6 p-7 sm:p-8">
           <div className="flex items-start gap-4">
-            <CardIcon className="size-12 rounded-full ring-[var(--ornament-gold-line)]">
-              <CrescentMark className="text-primary" />
-            </CardIcon>
+            <span className="grid size-14 shrink-0 place-items-center rounded-full bg-primary-subtle">
+              <CrescentMark className="size-7 text-primary" />
+            </span>
             <div>
               <p className="type-overline">Today</p>
               <HijriToday
                 initial={initialHijri}
-                className="mt-1 font-display text-2xl leading-tight text-foreground"
+                className="mt-1 font-display text-3xl leading-tight text-foreground"
               />
             </div>
           </div>
@@ -76,7 +76,7 @@ async function CompanionCards({ cityLimit }: { cityLimit: number }) {
           {/* The prayer card is the taller of the two and the grid stretches
                 both. Let the āyah take the slack and sit centred in it, rather
                 than leaving a pool of empty card below it. */}
-          <div className="flex flex-1 flex-col justify-center rounded-xl bg-tint px-5 py-8">
+          <div className="flex flex-1 flex-col justify-center rounded-xl surface-ink px-6 py-10">
             <ArabicQuote
               arabic={verse.arabic}
               translation={verse.translation}
@@ -88,7 +88,7 @@ async function CompanionCards({ cityLimit }: { cityLimit: number }) {
         </CardContent>
       </Card>
 
-      <Card variant="elevated" className="reveal-on-scroll">
+      <Card className="reveal-on-scroll">
         <CardContent className="p-7 sm:p-8">
           <PrayerWidget cities={prayerCities} />
         </CardContent>

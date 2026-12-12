@@ -17,7 +17,9 @@ import {
 import { BookingActions } from '@/features/booking/components/booking-actions';
 import { BookingStatusBadge } from '@/features/booking/components/booking-card';
 import { ContactPanel } from '@/features/booking/components/contact-panel';
+import { NextSteps } from '@/features/booking/components/next-steps';
 import { getBookingDetail, getCounterparty } from '@/features/booking/queries';
+import { getLessonUrl } from '@/features/booking/video';
 import { MessageThread } from '@/features/messaging/components/message-thread';
 import { getConversationForBooking } from '@/features/messaging/queries';
 import { ReportControl } from '@/features/moderation/components/report-control';
@@ -97,9 +99,10 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
 
   // Only fetched once unlocked — the RPC returns nothing before acceptance, so
   // there is no branch here that could leak by mistake.
-  const [contact, conversation] = await Promise.all([
+  const [contact, conversation, videoUrl] = await Promise.all([
     booking.contactUnlocked ? getCounterparty(booking.id) : Promise.resolve(null),
     getConversationForBooking(booking.id),
+    getLessonUrl(booking.id),
   ]);
 
   const budget = formatSalaryRange(
@@ -232,6 +235,15 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
         <Card variant="elevated">
           <CardContent className="p-6 sm:p-7">
             <h2 className="mb-4 type-h3">What happens next</h2>
+            <div className="mb-4">
+              <NextSteps
+                status={booking.status}
+                viewerIsScholar={viewerIsScholar}
+                counterpartyName={booking.counterpartyName}
+                messageHref={conversation ? `/dashboard/messages/${conversation.id}` : null}
+                videoUrl={videoUrl}
+              />
+            </div>
             <BookingActions
               bookingId={booking.id}
               status={booking.status}

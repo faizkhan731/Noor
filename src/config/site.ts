@@ -11,6 +11,13 @@ export const siteConfig = {
   /** The verification system has its own name — sanad: the chain of transmission
    *  that authenticates a narration, and by extension a credential. */
   verificationBrand: 'Sanad',
+  /**
+   * Where video lessons happen (ADR-014). A room is `<roomBaseUrl>/<room name>`,
+   * opened in a new tab. Swapping provider is a change to this one value — as long
+   * as the new one accepts an arbitrary room name in the path. meet.jit.si may ask
+   * the first person in to sign in as host, and its terms are not ours to set.
+   */
+  videoLessons: { roomBaseUrl: 'https://meet.jit.si' },
 } as const;
 
 /**

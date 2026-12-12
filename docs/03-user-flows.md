@@ -88,12 +88,23 @@ Notification (in-app + email)  →  /dashboard/requests
    └─ Accept → status=accepted
          → contact details revealed to BOTH parties
          → conversation unlocked
+         → "Message the student" and "Start video lesson" appear on the enquiry card, the
+           enquiry page and the message thread (ADR-014); the seeker gets "Message your teacher"
+           and "Join video lesson"
          ↓ agree terms  → Confirm  (status=confirmed, agreed amount + schedule recorded)
          ↓ engagement occurs off-platform
          ↓ either party marks Complete  (status=completed)
               → review invitation to seeker (T+1h, reminder T+72h)
               → scholar completion counter++
 ```
+
+**The whole path in plain words.** Seeker sends an enquiry and is shown three steps: the teacher is
+told; they accept or decline (14 days to reply); once accepted you can message them and join video
+lessons, and contact details are shared. The teacher finds it under Enquiries, the bell and
+"Needs you today", and chooses *Accept and reply* or *Decline*. After accepting, both people use the
+message thread to agree a time, then open the video lesson, a Jitsi room in a new tab whose
+unguessable name is derived on the server per booking and shown only to the two participants of an
+accepted/confirmed/in-progress booking.
 
 Cancellation is available from `accepted` and `confirmed` with a reason; from `confirmed` it is recorded
 against the canceller's reliability stats. `no_show` is a terminal state distinct from `cancelled` because

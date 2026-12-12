@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   BarChart3,
@@ -16,7 +15,6 @@ import {
   Handshake,
   Home,
   Inbox,
-  LayoutGrid,
   type LucideIcon,
   Mail,
   MapPin,
@@ -30,12 +28,10 @@ import {
   Star,
   User,
   Users,
-  X,
 } from 'lucide-react';
 
 import { cn } from '@/lib/utils/cn';
 import { siteConfig } from '@/config/site';
-import { CrescentMark } from '@/shared/islamic/crescent-mark';
 import type { DashboardIcon, DashboardNavSection } from './dashboard-nav';
 
 const ICONS: Record<DashboardIcon, LucideIcon> = {
@@ -99,37 +95,6 @@ export function DashboardSidebar({
 }) {
   const pathname = usePathname();
 
-  /*
-    The sheet closes on navigation, and that is *derived* rather than
-    synchronised.
-
-    Storing the route the sheet was opened on and comparing it to the current
-    one means a navigation closes it with no effect and no extra render — where
-    `useEffect(() => setOpen(false), [pathname])` would paint the sheet over the
-    new page for a frame first, then close it. React's own guidance (and the
-    `react-hooks/set-state-in-effect` rule that flagged the earlier version)
-    points the same way: this is state that can be computed, not state that
-    needs syncing.
-  */
-  const [openedOn, setOpenedOn] = useState<string | null>(null);
-  const open = openedOn !== null && openedOn === pathname;
-  const setOpen = (next: boolean) => setOpenedOn(next ? pathname : null);
-
-  // Escape closes, and the page behind the sheet stops scrolling. `setOpenedOn`
-  // is the dependency rather than the `setOpen` wrapper: a setter from useState
-  // is stable, whereas the wrapper is a new function every render and would
-  // re-subscribe the listener on each one.
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpenedOn(null);
-    document.addEventListener('keydown', onKey);
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
-    };
-  }, [open]);
-
   const activeHref = sections
     .flatMap((section) => section.items.map((item) => item.href))
     .filter((href) => matchesRoute(pathname, href))
@@ -137,10 +102,6 @@ export function DashboardSidebar({
       (best, href) => (!best || href.length > best.length ? href : best),
       null,
     );
-
-  const activeLabel =
-    sections.flatMap((section) => section.items).find((item) => item.href === activeHref)?.label ??
-    null;
 
   const nav = (
     <nav aria-label="Dashboard" className="flex flex-col gap-6">
@@ -227,57 +188,46 @@ export function DashboardSidebar({
 
   return (
     <>
-      {/* Mobile bar. Sticky under the site header, which is `top-0 h-18`. One
-          strip rather than two stacked bars: the button opens the rail, and the
-          line beside it names the page you are on, so the user is oriented
-          without opening anything. */}
-      <div className="sticky top-18 z-30 -mx-4 flex items-center gap-3 border-b border-border bg-surface/95 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6 lg:hidden">
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-expanded={open}
-          aria-controls="dashboard-nav"
-          className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-border-strong bg-surface px-4 text-base font-semibold transition-colors hover:bg-surface-sunken"
-        >
-          <LayoutGrid className="size-5" aria-hidden="true" />
-          Menu
-        </button>
-        <span className="min-w-0 flex-1 truncate text-base text-muted-foreground">
-          {roleLabel}
-          {activeLabel && <span className="font-semibold text-foreground"> · {activeLabel}</span>}
-        </span>
-      </div>
-
-      {open && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <button
-            type="button"
-            aria-label="Close menu"
-            className="absolute inset-0 bg-overlay"
-            onClick={() => setOpen(false)}
-          />
-          <div
-            id="dashboard-nav"
-            className="absolute inset-y-0 start-0 flex w-72 max-w-[85vw] animate-[noor-sheet-in_var(--duration-base)_var(--ease-out-expressive)_both] flex-col gap-6 overflow-y-auto border-e border-border bg-surface p-5 shadow-2xl"
-          >
-            <div className="flex items-center justify-between">
-              <Link href="/" className="flex items-center gap-2 text-primary">
-                <CrescentMark className="size-6" />
-                <span className="font-display text-lg tracking-tight">{siteConfig.name}</span>
-              </Link>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                className="grid size-12 place-items-center rounded-xl hover:bg-surface-sunken"
-              >
-                <X className="size-5" aria-hidden="true" />
-                <span className="sr-only">Close menu</span>
-              </button>
-            </div>
-            {nav}
-          </div>
-        </div>
-      )}
+      {/* Mobile strip. Below `lg:` the rail becomes a row of links that scrolls
+          sideways, so the page has ONE menu button (the site header's, which also
+          holds sign out) instead of two that do different things. 48px targets;
+          the current page is marked by a fill and a bottom bar, not hue alone. */}
+      <nav
+        aria-label="Dashboard"
+        className="sticky top-18 z-30 -mx-4 overflow-hidden border-b border-border bg-surface px-4 sm:-mx-6 sm:px-6 lg:hidden"
+      >
+        <ul className="flex min-w-0 gap-1 overflow-x-auto py-2">
+          {sections
+            .flatMap((section) => section.items)
+            .map((item) => {
+              const active = item.href === activeHref;
+              const count = item.badge ? (counts[item.badge] ?? 0) : 0;
+              return (
+                <li key={item.href} className="shrink-0">
+                  <Link
+                    href={item.href}
+                    prefetch={false}
+                    aria-current={active ? 'page' : undefined}
+                    className={cn(
+                      'inline-flex min-h-12 items-center gap-2 rounded-xl px-4 text-base font-medium whitespace-nowrap',
+                      active
+                        ? 'bg-tint font-semibold text-primary-subtle-foreground shadow-[inset_0_-3px_0_var(--primary)]'
+                        : 'text-subtle-foreground hover:bg-surface-sunken',
+                    )}
+                  >
+                    {item.label}
+                    {count > 0 && (
+                      <span className="rounded-full bg-accent-subtle px-2 text-sm font-bold text-accent-on-subtle tabular-nums">
+                        {count > 99 ? '99+' : count}
+                        <span className="sr-only"> {BADGE_NOUN[item.badge!]}</span>
+                      </span>
+                    )}
+                  </Link>
+                </li>
+              );
+            })}
+        </ul>
+      </nav>
 
       {/* Desktop rail. `top-18` clears the sticky site header; the height
           calculation is what lets the rail scroll independently of the page. */}

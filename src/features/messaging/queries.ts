@@ -69,6 +69,21 @@ export async function getConversationForBooking(
   };
 }
 
+/** Conversation ids for a set of bookings, via the caller's own client (RLS: participants only). */
+export async function getConversationIdsByBooking(
+  bookingIds: string[],
+): Promise<Map<string, string>> {
+  const map = new Map<string, string>();
+  if (bookingIds.length === 0) return map;
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from('conversations')
+    .select('id, booking_id')
+    .in('booking_id', bookingIds);
+  for (const row of data ?? []) if (row.booking_id) map.set(row.booking_id, row.id);
+  return map;
+}
+
 /** The same, addressed by conversation id — the inbox's detail view. */
 export async function getConversation(id: string): Promise<ConversationView | null> {
   const supabase = await createClient();

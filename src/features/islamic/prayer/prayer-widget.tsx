@@ -99,7 +99,7 @@ export function PrayerWidget({ cities }: { cities: PrayerCity[] }) {
           type="button"
           onClick={() => setShowSettings((v) => !v)}
           aria-expanded={showSettings}
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+          className="inline-flex items-center gap-1.5 text-base text-muted-foreground hover:text-foreground"
         >
           <Settings2 className="size-4" aria-hidden="true" />
           {showSettings ? 'Done' : 'Adjust'}
@@ -111,13 +111,13 @@ export function PrayerWidget({ cities }: { cities: PrayerCity[] }) {
           id="prayer-settings"
           className="flex flex-col gap-3 rounded-lg border border-border p-4"
         >
-          <label className="flex flex-col gap-1.5 text-sm">
+          <label className="flex flex-col gap-1.5 text-base">
             <span className="font-medium">City</span>
             <Select
               name="prayer-city"
               value={String(city.id)}
               onChange={(e) => update({ cityId: Number(e.target.value) })}
-              className="h-10 text-sm"
+              className="h-12 text-base"
             >
               {cities.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -127,13 +127,13 @@ export function PrayerWidget({ cities }: { cities: PrayerCity[] }) {
             </Select>
           </label>
 
-          <label className="flex flex-col gap-1.5 text-sm">
+          <label className="flex flex-col gap-1.5 text-base">
             <span className="font-medium">Calculation method</span>
             <Select
               name="prayer-method"
               value={settings.method}
               onChange={(e) => update({ method: e.target.value as MethodValue })}
-              className="h-10 text-sm"
+              className="h-12 text-base"
             >
               {CALCULATION_METHODS.map((m) => (
                 <option key={m.value} value={m.value}>
@@ -144,7 +144,7 @@ export function PrayerWidget({ cities }: { cities: PrayerCity[] }) {
             </Select>
           </label>
 
-          <fieldset className="flex flex-col gap-1.5 text-sm">
+          <fieldset className="flex flex-col gap-1.5 text-base">
             <legend className="font-medium">Asr</legend>
             {MADHABS.map((m) => (
               <label key={m.value} className="flex cursor-pointer items-start gap-2.5">
@@ -158,13 +158,13 @@ export function PrayerWidget({ cities }: { cities: PrayerCity[] }) {
                 />
                 <span>
                   <span className="block">{m.label}</span>
-                  <span className="block text-xs text-muted-foreground">{m.note}</span>
+                  <span className="block text-sm text-muted-foreground">{m.note}</span>
                 </span>
               </label>
             ))}
           </fieldset>
 
-          <label className="flex flex-col gap-1.5 text-sm">
+          <label className="flex flex-col gap-1.5 text-base">
             <span className="font-medium">Hijri date</span>
             <Select
               name="hijri-adjustment"
@@ -173,7 +173,7 @@ export function PrayerWidget({ cities }: { cities: PrayerCity[] }) {
                 update({ hijriAdjustment: Number(e.target.value) as HijriAdjustment })
               }
               aria-describedby="hijri-adjustment-hint"
-              className="h-10 text-sm"
+              className="h-12 text-base"
             >
               {HIJRI_ADJUSTMENTS.map((a) => (
                 <option key={a} value={a}>
@@ -181,7 +181,7 @@ export function PrayerWidget({ cities }: { cities: PrayerCity[] }) {
                 </option>
               ))}
             </Select>
-            <span id="hijri-adjustment-hint" className="text-xs text-muted-foreground">
+            <span id="hijri-adjustment-hint" className="text-sm text-muted-foreground">
               Moves the Hijri date and the Ramadan countdown to match your local moon sighting.
             </span>
           </label>
@@ -219,7 +219,7 @@ export function PrayerWidget({ cities }: { cities: PrayerCity[] }) {
           ) : (
             day.next && (
               <div className={NEXT_BOX} data-next-prayer>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   Next{day.next.tomorrow ? ' · tomorrow' : ''}
                 </p>
                 <p className="mt-0.5 font-display text-2xl text-primary-subtle-foreground">
@@ -228,7 +228,7 @@ export function PrayerWidget({ cities }: { cities: PrayerCity[] }) {
                     {formatTime(day.next.time)}
                   </span>
                 </p>
-                <p className="mt-0.5 text-sm text-muted-foreground">
+                <p className="mt-0.5 text-base text-muted-foreground">
                   {until(day.next.time, now)}
                   {day.next.tomorrow && day.nextSource !== day.source
                     ? ' · calculated on this device'
@@ -252,16 +252,16 @@ export function PrayerWidget({ cities }: { cities: PrayerCity[] }) {
                     isNext && 'font-medium text-foreground',
                   )}
                 >
-                  <span className="flex items-center gap-2 text-sm">
+                  <span className="flex items-center gap-2 text-base">
                     {key === 'sunrise' && (
                       <Sunrise className="size-3.5 text-muted-foreground" aria-hidden="true" />
                     )}
                     {PRAYER_LABELS[key]}
                     {key === 'sunrise' && (
-                      <span className="text-xs text-muted-foreground">(not a prayer)</span>
+                      <span className="text-sm text-muted-foreground">(not a prayer)</span>
                     )}
                   </span>
-                  <span className="text-sm" data-tabular>
+                  <span className="text-base" data-tabular>
                     {formatTime(day.times[key])}
                   </span>
                 </li>
@@ -281,14 +281,14 @@ export function PrayerWidget({ cities }: { cities: PrayerCity[] }) {
         numbers came from — the API, or this device when the API did not answer.
       */}
       <div className="flex flex-col gap-1">
-        <p className="text-xs leading-relaxed text-muted-foreground" data-prayer-source>
+        <p className="text-sm leading-relaxed text-muted-foreground" data-prayer-source>
           {day.status === 'loading'
             ? 'Fetching times…'
             : day.source === 'aladhan'
               ? 'Times from AlAdhan'
               : 'Calculated on this device'}
         </p>
-        <p className="text-xs leading-relaxed text-muted-foreground">
+        <p className="text-sm leading-relaxed text-muted-foreground">
           These are calculated times for {city.name}, shown in India Standard Time. Your local
           masjid may differ by a few minutes — follow their jamā‘ah, not this widget.
         </p>

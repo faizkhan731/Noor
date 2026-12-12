@@ -1,16 +1,14 @@
 import Image from 'next/image';
 
-import { getInitials } from '@/lib/format/name';
 import { cn } from '@/lib/utils/cn';
 import { Arch } from '@/shared/islamic/arch';
 
 /**
- * Arch-framed portrait, falling back to a monogram over geometry.
+ * Arch-framed portrait, falling back to a silhouette in the house geometry.
  *
- * The fallback is a deliberate product decision, not a placeholder: many
- * scholars will not upload a photograph, and a generic grey person-icon reads
- * as an incomplete or untrustworthy profile. A monogram in the house geometry
- * reads as intentional.
+ * Many scholars will not upload a photograph, so the fallback is designed, not
+ * an afterthought: a gold head-and-shoulders on emerald inside the pointed
+ * arch, rather than a grey person-icon that reads as an incomplete profile.
  *
  * The frame is three nested arches — a gold hairline, a mat in the surface
  * colour, then the portrait — the way a miniature is mounted. Each layer is its
@@ -19,24 +17,24 @@ import { Arch } from '@/shared/islamic/arch';
  * `className` sizes the outer box, as before, so every call site is unchanged.
  */
 export function MonogramAvatar({
-  name,
   src,
   className,
   sizes = '96px',
   priority = false,
 }: {
-  name: string;
+  /** Kept so call sites read naturally; the silhouette needs no name. */
+  name?: string;
   src?: string | null;
   className?: string;
   sizes?: string;
   priority?: boolean;
 }) {
-  // Honorifics are stripped first — otherwise every Hafiz monograms to "H…".
-  const initials = getInitials(name);
-
-  // The v3 avatar (ADR-013): a solid emerald pointed arch with gold initials.
-  // A real photograph keeps the mounted three-arch frame so a face is not
-  // cropped by a thick border.
+  // The placeholder portrait (ADR-013): a plain head-and-shoulders silhouette in
+  // the arch, used whenever a scholar has not uploaded a photograph. It is a
+  // silhouette, never a stock face, so nothing here can be mistaken for the
+  // person. A real photograph replaces it automatically and keeps the mounted
+  // three-arch frame so a face is not cropped by a thick border. The name sits
+  // beside the avatar everywhere it is used, so the image is decorative.
   if (!src) {
     return (
       <Arch
@@ -45,14 +43,19 @@ export function MonogramAvatar({
           className,
         )}
       >
-        <span className="@container absolute inset-0 flex items-end justify-center pb-[14%]">
-          <span
-            aria-hidden="true"
-            className="font-display text-[clamp(1.25rem,32cqw,3.5rem)] leading-none font-medium text-[var(--color-gold-400)]"
-          >
-            {initials}
-          </span>
-        </span>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 100 120"
+          preserveAspectRatio="xMidYMax slice"
+          className="absolute inset-0 h-full w-full"
+        >
+          <circle cx="50" cy="52" r="19" fill="var(--color-gold-400)" />
+          <path
+            d="M12 120c0-27 17-42 38-42s38 15 38 42z"
+            fill="var(--color-gold-400)"
+            fillOpacity="0.85"
+          />
+        </svg>
       </Arch>
     );
   }
