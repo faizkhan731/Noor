@@ -48,7 +48,7 @@ async function RequestsBody() {
     .filter((b) => ['accepted', 'confirmed', 'in_progress'].includes(b.status))
     .map((b) => b.id);
   const [videoUrls, conversations] = await Promise.all([
-    getLessonUrls(lessonIds),
+    getLessonUrls(lessonIds, { viewerIsScholar: isScholar }),
     getConversationIdsByBooking(lessonIds),
   ]);
 
@@ -112,7 +112,7 @@ async function RequestsBody() {
                         lesson={
                           videoUrls.has(b.id) || conversations.has(b.id)
                             ? {
-                                videoUrl: videoUrls.get(b.id) ?? null,
+                                video: videoUrls.get(b.id) ?? null,
                                 messageHref: conversations.has(b.id)
                                   ? `/dashboard/messages/${conversations.get(b.id)}`
                                   : null,

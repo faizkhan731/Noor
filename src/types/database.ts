@@ -205,6 +205,35 @@ export type Database = {
           },
         ]
       }
+      booking_meetings: {
+        Row: {
+          booking_id: string
+          created_at: string
+          provider: string
+          url: string
+        }
+        Insert: {
+          booking_id: string
+          created_at?: string
+          provider?: string
+          url: string
+        }
+        Update: {
+          booking_id?: string
+          created_at?: string
+          provider?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_meetings_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: true
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       booking_nudges: {
         Row: {
           booking_id: string
@@ -716,6 +745,38 @@ export type Database = {
             foreignKeyName: "email_outbox_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      google_connections: {
+        Row: {
+          created_at: string
+          refresh_token_enc: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          refresh_token_enc: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          refresh_token_enc?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "google_connections_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -2189,6 +2250,7 @@ export type Database = {
           title: string
         }[]
       }
+      my_google_connection: { Args: never; Returns: boolean }
       nudge_pending_scholars: { Args: { p_after?: string }; Returns: number }
       opaque_scholar_slug: { Args: never; Returns: string }
       prayer_cities: {

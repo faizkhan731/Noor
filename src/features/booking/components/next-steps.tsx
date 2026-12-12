@@ -3,12 +3,14 @@ import { MessageSquare } from 'lucide-react';
 
 import { Button } from '@/shared/ui/button';
 import type { BookingStatus } from '../schemas';
+import type { LessonInfo } from '../lesson-types';
+import { ConnectGoogle } from './connect-google';
 import { JoinLesson } from './join-lesson';
 
 /**
  * What to do once an enquiry is accepted: message, then teach.
  *
- * Shown to both people; the wording follows the viewer. `videoUrl` is null when the
+ * Shown to both people; the wording follows the viewer. `lesson` is null when the
  * server did not issue one (wrong status), in which case only the message step shows.
  */
 export function NextSteps({
@@ -16,13 +18,16 @@ export function NextSteps({
   viewerIsScholar,
   counterpartyName,
   messageHref,
-  videoUrl,
+  lesson,
+  googleConnect,
 }: {
   status: BookingStatus;
   viewerIsScholar: boolean;
   counterpartyName: string;
   messageHref: string | null;
-  videoUrl: string | null;
+  lesson: LessonInfo | null;
+  /** Teacher only: Google is set up on the site but they have not connected. */
+  googleConnect?: { next: string } | null;
 }) {
   if (!['accepted', 'confirmed', 'in_progress'].includes(status)) return null;
   const who = viewerIsScholar ? 'the student' : counterpartyName;
@@ -44,14 +49,11 @@ export function NextSteps({
             </Link>
           </Button>
         )}
-        {videoUrl && (
-          <JoinLesson
-            url={videoUrl}
-            viewerIsScholar={viewerIsScholar}
-            label={viewerIsScholar ? 'Start video lesson' : 'Join video lesson'}
-          />
-        )}
+        {lesson && <JoinLesson lesson={lesson} viewerIsScholar={viewerIsScholar} />}
       </div>
+      {viewerIsScholar && googleConnect && lesson?.provider === 'jitsi' && (
+        <ConnectGoogle configured next={googleConnect.next} />
+      )}
     </div>
   );
 }

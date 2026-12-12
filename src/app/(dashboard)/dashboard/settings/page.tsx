@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
 import { DeleteAccount } from '@/features/account/components/delete-account';
+import { GoogleMeetSettings } from '@/features/booking/components/google-meet-settings';
+import { googleMeetReady } from '@/features/booking/video';
 import { EmailPreference } from '@/features/account/components/email-preference';
 import { createClient } from '@/lib/supabase/server';
 import { requireUser } from '@/lib/auth/guards';
@@ -16,7 +18,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function SettingsPage() {
+export default function SettingsPage(props: { searchParams: Promise<{ google?: string }> }) {
   return (
     <div className="max-w-3xl">
       <DashboardHeader
@@ -32,14 +34,17 @@ export default function SettingsPage() {
           </div>
         }
       >
-        <Settings />
+        <Settings searchParams={props.searchParams} />
       </Suspense>
     </div>
   );
 }
 
-async function Settings() {
+async function Settings({ searchParams }: { searchParams: Promise<{ google?: string }> }) {
   const ctx = await requireUser('/dashboard/settings');
+  const { google: flash } = await searchParams;
+  const isTeacher = ctx.role !== 'seeker';
+  const google = isTeacher ? await googleMeetReady() : null;
 
   const supabase = await createClient();
   const { data: profile } = await supabase
@@ -56,6 +61,14 @@ async function Settings() {
         that is hard to find is not a considerate default — it is an obstacle
         dressed as one.
       */}
+      {google && (
+        <GoogleMeetSettings
+          configured={google.configured}
+          connected={google.connected}
+          flash={flash}
+        />
+      )}
+
       <EmailPreference initial={profile?.email_notifications ?? true} />
 
       <DeleteAccount />

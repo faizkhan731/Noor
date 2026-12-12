@@ -40,6 +40,8 @@ export const BUCKETS = {
   contact: { bucket: 'contact', limit: 3, windowSec: 60 * 60 },
   upload: { bucket: 'upload', limit: 20, windowSec: 60 * 60 },
   report: { bucket: 'report', limit: 10, windowSec: 24 * 60 * 60 },
+  lessonStart: { bucket: 'lesson:start', limit: 20, windowSec: 60 * 60 },
+  googleDisconnect: { bucket: 'google:disconnect', limit: 10, windowSec: 60 * 60 },
   accountDelete: { bucket: 'account:delete', limit: 3, windowSec: 24 * 60 * 60 },
 } as const;
 

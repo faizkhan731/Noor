@@ -155,3 +155,32 @@ describe('formatProblems', () => {
     expect(out).toContain('NEXT_PUBLIC_SITE_URL');
   });
 });
+
+describe('Google Meet variables (optional, ADR-015)', () => {
+  const key = Buffer.alloc(32, 1).toString('base64');
+  const GOOGLE = {
+    GOOGLE_CLIENT_ID: 'id',
+    GOOGLE_CLIENT_SECRET: 's',
+    GOOGLE_TOKEN_ENCRYPTION_KEY: key,
+  };
+
+  it('none set: nothing to report, and never an error', () => {
+    expect(checkServerEnv(VALID, { isProduction: true })).toEqual([]);
+  });
+
+  it('all set and well-formed: nothing to report', () => {
+    expect(checkServerEnv({ ...VALID, ...GOOGLE }, { isProduction: true })).toEqual([]);
+  });
+
+  it('partially set degrades with a warning, never a boot failure', () => {
+    const env = { ...VALID, ...GOOGLE, GOOGLE_CLIENT_SECRET: '' };
+    expect(errorsFor(env)).toEqual([]);
+    expect(warningsFor(env)).toEqual(['GOOGLE_CLIENT_SECRET']);
+  });
+
+  it('a key that is not 32 bytes is a warning, not an error', () => {
+    const env = { ...VALID, ...GOOGLE, GOOGLE_TOKEN_ENCRYPTION_KEY: 'c2hvcnQ=' };
+    expect(errorsFor(env)).toEqual([]);
+    expect(warningsFor(env)).toEqual(['GOOGLE_TOKEN_ENCRYPTION_KEY']);
+  });
+});
