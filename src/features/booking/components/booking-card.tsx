@@ -19,6 +19,7 @@ import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent } from '@/shared/ui/card';
 import type { BookingSummary } from '../queries';
+import type { LessonInfo } from '../lesson-types';
 import type { BookingStatus } from '../schemas';
 import { JoinLesson } from './join-lesson';
 
@@ -111,7 +112,7 @@ export function BookingCard({
   href: string;
   viewerIsScholar: boolean;
   /** Where to go once accepted. Computed by the page, on the server, from rows RLS returned. */
-  lesson?: { videoUrl: string | null; messageHref: string | null };
+  lesson?: { video: LessonInfo | null; messageHref: string | null };
 }) {
   const budget = formatSalaryRange(
     booking.budgetMinMinor,
@@ -203,7 +204,7 @@ export function BookingCard({
           </div>
         )}
 
-        {lesson && (lesson.messageHref || lesson.videoUrl) && (
+        {lesson && (lesson.messageHref || lesson.video) && (
           <div className="relative z-10 flex flex-wrap items-start gap-x-6 gap-y-3">
             {lesson.messageHref && (
               <Button asChild variant="neutral" size="md">
@@ -213,17 +214,16 @@ export function BookingCard({
                 </Link>
               </Button>
             )}
-            {lesson.videoUrl && (
+            {lesson.video && (
               <JoinLesson
-                url={lesson.videoUrl}
+                lesson={lesson.video}
                 viewerIsScholar={viewerIsScholar}
-                label={viewerIsScholar ? 'Start video lesson' : 'Join video lesson'}
                 showNote={false}
               />
             )}
           </div>
         )}
-        {lesson?.videoUrl && (
+        {lesson?.video && (
           <p className="text-base leading-relaxed text-muted-foreground">
             Video opens in a new tab. Anyone with the link can join, so only share it with your{' '}
             {viewerIsScholar ? 'student' : 'teacher'}.

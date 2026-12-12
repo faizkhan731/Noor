@@ -159,6 +159,30 @@ export function checkServerEnv(
     );
   }
 
+  // Google Meet lessons (ADR-015) are optional. All three variables or none: with
+  // any missing the feature is simply off and lessons use the Jitsi room. A
+  // present-but-malformed key is a mistake worth naming, but it still only degrades.
+  const googleVars = ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'GOOGLE_TOKEN_ENCRYPTION_KEY'];
+  const googleMissing = googleVars.filter(missing);
+  if (googleMissing.length > 0 && googleMissing.length < googleVars.length) {
+    for (const v of googleMissing) {
+      warn(
+        v,
+        'is not set while other GOOGLE_* variables are. Google Meet lessons are off; ' +
+          'lessons use the Noor video room instead.',
+      );
+    }
+  } else if (!missing('GOOGLE_TOKEN_ENCRYPTION_KEY')) {
+    const key = Buffer.from(env.GOOGLE_TOKEN_ENCRYPTION_KEY!.trim(), 'base64');
+    if (key.length !== 32) {
+      warn(
+        'GOOGLE_TOKEN_ENCRYPTION_KEY',
+        `decodes to ${key.length} bytes; it must be 32 bytes, base64-encoded ` +
+          '(`openssl rand -base64 32`). Google Meet lessons are off until it is fixed.',
+      );
+    }
+  }
+
   return problems;
 }
 

@@ -1486,3 +1486,39 @@ docs/10 §2. The database owns _which bookings are due_ and _that each is told o
 **Email** follows from the `notifications` insert via the outbox trigger (§14), so opt-out,
 suspension and erasure apply unchanged. `supabase/tests/booking_nudges.test.sql` covers selection,
 idempotency across repeated runs, routing, the email preference and client reach.
+
+## 23. Google Meet lessons (migration 0049, ADR-015)
+
+```sql
+create table public.google_connections (
+  user_id uuid primary key references public.profiles(id) on delete cascade,
+  refresh_token_enc text not null,   -- 'v1.<iv>.<ciphertext>.<tag>', AES-256-GCM, bound to user_id
+  status text not null default 'active' check (status in ('active', 'invalid')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table public.booking_meetings (
+  booking_id uuid primary key references public.bookings(id) on delete cascade,
+  provider text not null default 'google-meet',
+  url text not null check (url ~ '^https://meet\.google\.com/[a-z0-9-]+$'),
+  created_at timestamptz not null default now()
+);
+
+my_google_connection() returns boolean   -- security definer; "am I connected?" for the caller only
+```
+
+**`google_connections`** holds a teacher's Google refresh token, encrypted by the application
+(`src/lib/google/crypto.ts`, key `GOOGLE_TOKEN_ENCRYPTION_KEY`) before it is written. RLS is on with
+**no policy and no grant to `anon`/`authenticated`**: only `service_role` reads or writes it, so the
+token cannot be fetched through PostgREST by anyone. It is in the service-role-only set in
+`rls_coverage.test.sql`. Owners learn whether they are connected through `my_google_connection()`,
+whose boolean return type cannot express the token. Account erasure deletes the row via a trigger on
+`profiles.deleted_at` (the profile row itself is kept, so `on delete cascade` would never fire).
+
+**`booking_meetings`, not a column on `bookings`.** `bookings` is table-level `UPDATE` for
+`authenticated` (see §22): a `meeting_url` column would let the teacher point both people at any URL.
+Here the two parties (and staff) get `SELECT` only; the server action writes through the service role,
+and a `CHECK` accepts nothing but a `https://meet.google.com/...` URL.
+`supabase/tests/google_meet.test.sql` proves a user cannot select the token table, sees only their own
+connection state, cannot write a link, and that a stranger cannot read one.

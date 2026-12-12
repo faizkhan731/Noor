@@ -69,7 +69,7 @@ async function Thread({ params }: { params: Promise<{ id: string }> }) {
       </DashboardHeader>
 
       {lesson && (
-        <JoinLesson url={lesson.url} viewerIsScholar={lesson.viewerIsScholar} className="mb-6" />
+        <JoinLesson lesson={lesson} viewerIsScholar={lesson.viewerIsScholar} className="mb-6" />
       )}
 
       <MessageThread
